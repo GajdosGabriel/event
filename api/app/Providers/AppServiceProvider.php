@@ -20,7 +20,10 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\MigrationFailed;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\MigrationStarted;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
@@ -38,8 +41,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Predmet volaní (within) platí len v rámci jednej požiadavky / úlohy.
-        $this->app->scoped(\App\Services\OpenAI\AiUsageRecorder::class);
-        $this->app->singleton(\App\Services\OpenAI\AiUsageSource::class);
+        $this->app->scoped(AiUsageRecorder::class);
+        $this->app->singleton(AiUsageSource::class);
     }
 
     /**
@@ -58,6 +61,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Migrácia mohla pridať či zmazať stĺpec — nacachovaná schéma by klamala.
         \Illuminate\Support\Facades\Event::listen(MigrationsEnded::class, fn () => SchemaCache::flush());
+
+        // Texty hromadne doplnené migráciou neposielame na AI kontrolu — jedna
+        // dávka znamenala stovky volaní OpenAI (viď ContentReviewService).
+        \Illuminate\Support\Facades\Event::listen(MigrationStarted::class, fn () => config(['content_review.paused' => true]));
+        \Illuminate\Support\Facades\Event::listen(
+            [MigrationEnded::class, MigrationFailed::class],
+            fn () => config(['content_review.paused' => false]),
+        );
 
         // Poistka proti N+1: mimo produkcie je lazy load relácie tvrdá chyba,
         // takže sa chýbajúci eager load ukáže pri vývoji a v testoch, nie až

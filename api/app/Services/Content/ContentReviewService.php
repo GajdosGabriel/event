@@ -7,6 +7,7 @@ use App\Enums\ModelStatus;
 use App\Models\ContentReview;
 use App\Notifications\ContentReviewNotice;
 use App\Services\Canals\CanalRecipients;
+use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\OpenAI\ChatGPT;
 use App\Services\Publishing\PublishReadiness;
 use App\Support\EventDateRange;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Log;
  *
  *   schedule()  — beží pri každom uložení, je lacný (jeden zápis) a nič
  *                 nevolá von. Iba povie „tento text bude treba pozrieť".
+ *                 Uloženie z migrácie kontrolu neplánuje.
  *   runDue()    — beží z príkazu v malých dávkach, volá OpenAI a rozosiela.
  *
  * Kontrola sa NIKDY nedotkne obsahu. Nájdené výhrady sú rada, nie zásah —
@@ -79,6 +81,24 @@ class ContentReviewService
         $review = $model->contentReview()->first();
         $body = (string) $model->getAttribute('body');
         $hash = $this->hash($body);
+
+        // Počas migrácie sa kontrola neplánuje. Posudok predošlého textu však
+        // už neplatí, takže sa zruší aj s prípadnou čakajúcou kontrolou.
+        if (config('content_review.paused', false)) {
+            if ($review !== null && $review->content_hash !== $hash) {
+                $review->forceFill([
+                    'content_hash' => $hash,
+                    'due_at' => null,
+                    'score' => null,
+                    'summary' => null,
+                    'issues' => null,
+                    'reviewed_at' => null,
+                    'last_error' => null,
+                ])->save();
+            }
+
+            return;
+        }
 
         // Text kratší než hranica nemá čo rozoberať — to už povedala
         // pripravenosť vo formulári, zadarmo a okamžite.
@@ -146,7 +166,7 @@ class ContentReviewService
         $body = (string) $model->getAttribute('body');
 
         try {
-            $result = app(\App\Services\OpenAI\AiUsageRecorder::class)->within(
+            $result = app(AiUsageRecorder::class)->within(
                 $model,
                 fn () => $this->chatGPT->extractContentReview(
                     (string) $kind,

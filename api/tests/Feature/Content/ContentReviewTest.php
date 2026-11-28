@@ -10,6 +10,9 @@ use App\Models\User;
 use App\Notifications\ContentReviewNotice;
 use App\Services\Content\ContentReviewService;
 use App\Services\OpenAI\ChatGPT;
+use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\MigrationStarted;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\Test;
@@ -128,6 +131,34 @@ class ContentReviewTest extends TestCase
         $canal = $this->canal(ModelStatus::Published->value, '<p>Krátko.</p>');
 
         $this->assertNull($canal->contentReview()->first());
+    }
+
+    #[Test]
+    public function saving_from_a_migration_does_not_schedule_a_review(): void
+    {
+        $existing = $this->canal();
+        $existing->contentReview()->first()->forceFill([
+            'due_at' => null, 'reviewed_at' => now(), 'score' => 80,
+        ])->save();
+
+        $migration = new class extends Migration {};
+        event(new MigrationStarted($migration, 'up'));
+
+        $existing->update(['body' => $this->longBody(' Doplnené migráciou.')]);
+        $created = $this->canal();
+
+        event(new MigrationEnded($migration, 'up'));
+
+        $this->assertNull($created->contentReview()->first());
+
+        // Starý posudok patril starému textu.
+        $review = $existing->contentReview()->first();
+        $this->assertNull($review->due_at);
+        $this->assertNull($review->reviewed_at);
+        $this->assertNull($review->score);
+
+        // Po migrácii sa plánuje ako predtým.
+        $this->assertNotNull($this->canal()->contentReview()->first()?->due_at);
     }
 
     #[Test]
