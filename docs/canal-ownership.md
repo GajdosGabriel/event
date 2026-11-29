@@ -88,7 +88,7 @@ Prihláška, otázka aj správa píšu na kontakt rovnako. Líši sa len to, čo
 | Otázka organizátorovi, správa (`CanalTakeover::addressFor`) | nie | áno, pisateľ anonymný | áno |
 | Rezervácia zdarma (`Event::isReservable` → `CanalTakeover::hasOrganizerContact`) | nie | áno | áno |
 
-- „Bez kontaktu" = ani `canal.email`, ani `event.email`, alebo zberný kanál. Pri otázke a správe aj nedoručiteľná adresa; rezervácia ju kvôli výpisom (bez dotazu na riadok) nekontroluje — oznámenie potom skončí ako `suppressed` a detail návštevníka upozorní (`organizer_unconfirmed`).
+- „Bez kontaktu" = ani `canal.email`, ani `event.email`, alebo zberný kanál. Pri otázke a správe aj nedoručiteľná adresa; rezervácia ju kvôli výpisom (bez dotazu na riadok) nekontroluje — oznámenie potom skončí ako `suppressed`.
 - Lístky, ktoré niekto nastavil ručne, platia vždy — pravidlo sa týka len predvolenej rezervácie.
 - Po skončení akcie sa rezervácia ani otázka e-mailom neponúkajú. Správa kanálu áno.
 - **Neoverený kontakt** (`CanalTakeover::isUnverified`, chýba `email_verified_at`) môže byť hocičia schránka: e-mail o otázke či správe ukáže len skrátené meno pisateľa („Ján N."), bez jeho adresy a bez `Reply-To`. E-mail o prihláške meno ani kontakt účastníka nemá nikdy. Odpoveď organizátora ide cez Account pisateľovi, kontakt sa ňou overí. Admin vidí pisateľa celého.

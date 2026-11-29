@@ -129,22 +129,6 @@ class CanalTakeover
         return $canal !== null && ! $canal->isManaged() && $canal->email_verified_at === null;
     }
 
-    /**
-     * Kanál bez správcu, ktorému nemáme kam napísať (bez e-mailu, len s vrátenou
-     * adresou, zberný kanál): o prihláške sa nedozvie. Návštevník to má vedieť
-     * ešte pred rezerváciou. Neoverená adresa stačí — oznámenie na ňu odíde.
-     */
-    public function organizerUnconfirmed(Event $event): bool
-    {
-        $canal = $this->canalOf($event);
-
-        if ($canal?->isManaged()) {
-            return false;
-        }
-
-        return $this->contact($canal, $event)['reason'] !== null;
-    }
-
     public function invitation(Canal $canal, string $email): CanalInvitation
     {
         return $this->inviter->ensureOwnerInvitation($canal, $email);

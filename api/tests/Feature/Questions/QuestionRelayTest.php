@@ -167,33 +167,6 @@ class QuestionRelayTest extends EventSetupTest
     }
 
     #[Test]
-    public function the_public_detail_warns_only_when_the_organizer_cannot_be_reached(): void
-    {
-        $flag = fn () => $this->getJson("/api/events/{$this->futureEvent->id}")
-            ->assertOk()->json('organizer_unconfirmed');
-
-        $this->assertFalse($flag());
-
-        // Neoverená, ale funkčná adresa: oznámenie odíde, nie je pred čím varovať.
-        $this->futureEvent->canal->forceFill(['email_verified_at' => null])->save();
-        $this->assertFalse($flag());
-
-        EmailSuppression::add('info@organizator.sk', 'bounced');
-        $this->assertTrue($flag());
-
-        // Vrátenú adresu kanála zastúpi funkčný e-mail podujatia.
-        $this->futureEvent->update(['email' => 'akcia@organizator.sk']);
-        $this->assertFalse($flag());
-
-        $this->futureEvent->update(['email' => null]);
-        $this->futureEvent->canal->forceFill(['email' => null])->save();
-        $this->assertTrue($flag());
-
-        $this->futureEvent->canal->forceFill(['claimed_at' => now()])->save();
-        $this->assertFalse($flag());
-    }
-
-    #[Test]
     public function an_unsubscribed_or_claimed_channel_gets_no_relay(): void
     {
         EmailSuppression::add('info@organizator.sk', 'bounced');
