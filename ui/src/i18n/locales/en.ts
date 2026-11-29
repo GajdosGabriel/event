@@ -795,8 +795,6 @@ const en: Messages = {
     questions: {
       relay: {
         title: 'Ask the organiser',
-        lead: 'The organiser has no profile on the portal yet, but we have a verified contact. We will e-mail your question and they will reply to you directly.',
-        unverifiedLead: 'We will e-mail your question to the organiser.',
         loginToAsk: 'Sign in to ask',
         emailShared: 'The organiser will see your account e-mail so they can reply. The question is not published.',
         emailHidden: 'The organiser will not see your e-mail or full name; we will forward their reply to you. The question is not published.',

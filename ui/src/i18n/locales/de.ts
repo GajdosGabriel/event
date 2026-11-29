@@ -795,8 +795,6 @@ const de: Messages = {
     questions: {
       relay: {
         title: 'Den Veranstalter fragen',
-        lead: 'Der Veranstalter hat noch kein Profil auf dem Portal, aber wir haben einen verifizierten Kontakt. Wir senden ihm Ihre Frage per E-Mail und er antwortet Ihnen direkt.',
-        unverifiedLead: 'Wir senden Ihre Frage per E-Mail an den Veranstalter.',
         loginToAsk: 'Anmelden und fragen',
         emailShared: 'Der Veranstalter sieht Ihre Konto-E-Mail, um antworten zu können. Die Frage wird nicht veröffentlicht.',
         emailHidden: 'Der Veranstalter sieht weder Ihre E-Mail noch Ihren vollen Namen; seine Antwort leiten wir an Sie weiter. Die Frage wird nicht veröffentlicht.',

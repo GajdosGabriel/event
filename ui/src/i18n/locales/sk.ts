@@ -845,8 +845,6 @@ const sk = {
     questions: {
       relay: {
         title: 'Opýtať sa organizátora',
-        lead: 'Organizátor zatiaľ nemá na portáli vlastný profil, ale jeho kontakt máme overený. Pošleme mu vašu otázku e-mailom a odpovie vám priamo.',
-        unverifiedLead: 'Otázku pošleme organizátorovi e-mailom.',
         loginToAsk: 'Prihlásiť sa a opýtať',
         emailShared: 'Váš e-mail z účtu uvidí organizátor, aby vám mohol odpovedať. Otázka sa nezverejní.',
         emailHidden: 'Organizátorovi neukážeme váš e-mail ani celé meno, jeho odpoveď vám prepošleme. Otázka sa nezverejní.',

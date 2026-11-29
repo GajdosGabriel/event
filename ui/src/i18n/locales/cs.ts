@@ -794,8 +794,6 @@ const cs: Messages = {
     questions: {
       relay: {
         title: 'Zeptat se organizátora',
-        lead: 'Organizátor zatím nemá na portálu vlastní profil, ale jeho kontakt máme ověřený. Pošleme mu váš dotaz e-mailem a odpoví vám přímo.',
-        unverifiedLead: 'Dotaz pošleme organizátorovi e-mailem.',
         loginToAsk: 'Přihlásit se a zeptat se',
         emailShared: 'Váš e-mail z účtu uvidí organizátor, aby vám mohl odpovědět. Dotaz se nezveřejní.',
         emailHidden: 'Organizátorovi neukážeme váš e-mail ani celé jméno, jeho odpověď vám přepošleme. Dotaz se nezveřejní.',
