@@ -796,7 +796,7 @@ const de: Messages = {
       relay: {
         title: 'Den Veranstalter fragen',
         lead: 'Der Veranstalter hat noch kein Profil auf dem Portal, aber wir haben einen verifizierten Kontakt. Wir senden ihm Ihre Frage per E-Mail und er antwortet Ihnen direkt.',
-        unconfirmedLead: 'Der Veranstalter hat noch kein Profil auf dem Portal. Wir senden Ihre Frage per E-Mail an einen Kontakt aus öffentlichen Quellen, können aber nicht garantieren, dass sie ankommt und beantwortet wird.',
+        unverifiedLead: 'Wir senden Ihre Frage per E-Mail an den Veranstalter.',
         loginToAsk: 'Anmelden und fragen',
         emailShared: 'Der Veranstalter sieht Ihre Konto-E-Mail, um antworten zu können. Die Frage wird nicht veröffentlicht.',
         emailHidden: 'Der Veranstalter sieht weder Ihre E-Mail noch Ihren vollen Namen; seine Antwort leiten wir an Sie weiter. Die Frage wird nicht veröffentlicht.',
@@ -963,6 +963,7 @@ const de: Messages = {
       date: 'Termin',
       deadline: 'Anmeldung bis:',
       registration: 'Anmeldung',
+      eventPage: 'Veranstaltungsseite',
       organizerUnconfirmed: 'Der Veranstalter verwaltet diese Veranstaltung noch nicht auf dem Portal und erfährt möglicherweise nichts von Ihrer Reservierung. Wenn Ihnen der Platz wichtig ist, klären Sie ihn direkt mit ihm.',
       claim: {
         title: 'Veranstalten Sie diese Veranstaltung?',

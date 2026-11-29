@@ -846,7 +846,7 @@ const sk = {
       relay: {
         title: 'Opýtať sa organizátora',
         lead: 'Organizátor zatiaľ nemá na portáli vlastný profil, ale jeho kontakt máme overený. Pošleme mu vašu otázku e-mailom a odpovie vám priamo.',
-        unconfirmedLead: 'Organizátor zatiaľ nemá na portáli vlastný profil. Otázku mu pošleme e-mailom na kontakt z verejných zdrojov — nevieme však zaručiť, že ju dostane a odpovie.',
+        unverifiedLead: 'Otázku pošleme organizátorovi e-mailom.',
         loginToAsk: 'Prihlásiť sa a opýtať',
         emailShared: 'Váš e-mail z účtu uvidí organizátor, aby vám mohol odpovedať. Otázka sa nezverejní.',
         emailHidden: 'Organizátorovi neukážeme váš e-mail ani celé meno, jeho odpoveď vám prepošleme. Otázka sa nezverejní.',
@@ -1018,6 +1018,7 @@ const sk = {
       date: 'Termín',
       deadline: 'Registrácia do:',
       registration: 'Registrácia',
+      eventPage: 'Stránka podujatia',
       organizerUnconfirmed: 'Organizátor toto podujatie na portáli zatiaľ nespravuje a o vašej rezervácii sa nemusí dozvedieť. Ak je pre vás miesto dôležité, overte si ho priamo u neho.',
       claim: {
         title: 'Organizujete túto akciu?',

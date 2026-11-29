@@ -85,8 +85,7 @@ class CanalTakeover
      *
      * Stačí aj neoverený kontakt (z importu, pri podujatí aj záložný e-mail
      * podujatia) — e-mail o otázke ponúka prevzatie a odpoveď organizátora
-     * kontakt overí. Pisateľa vtedy organizátorovi anonymizujeme (CanalRelay)
-     * a návštevníka front upozorní, že odpoveď nemusí prísť (isUnverified).
+     * kontakt overí. Pisateľa vtedy organizátorovi anonymizujeme (CanalRelay).
      */
     public function addressFor(Model $target): ?string
     {
@@ -131,15 +130,19 @@ class CanalTakeover
     }
 
     /**
-     * Kanál bez správcu a bez overeného kontaktu: e-mail o prihláške síce môže
-     * odísť, ale nevieme, či si ho niekto prečíta. Návštevník to má vedieť ešte
-     * pred rezerváciou.
+     * Kanál bez správcu, ktorému nemáme kam napísať (bez e-mailu, len s vrátenou
+     * adresou, zberný kanál): o prihláške sa nedozvie. Návštevník to má vedieť
+     * ešte pred rezerváciou. Neoverená adresa stačí — oznámenie na ňu odíde.
      */
     public function organizerUnconfirmed(Event $event): bool
     {
         $canal = $this->canalOf($event);
 
-        return $canal === null || $this->isUnverified($canal);
+        if ($canal?->isManaged()) {
+            return false;
+        }
+
+        return $this->contact($canal, $event)['reason'] !== null;
     }
 
     public function invitation(Canal $canal, string $email): CanalInvitation

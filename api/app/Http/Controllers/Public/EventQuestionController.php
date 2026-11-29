@@ -72,8 +72,8 @@ class EventQuestionController extends Controller
                 return response()->json([
                     'available' => true,
                     'relay' => true,
-                    // Kontakt sa nám ešte neozval — front upozorní, že odpoveď nemusí prísť.
-                    'unconfirmed' => $this->takeover->organizerUnconfirmed($model),
+                    // Kontakt sa nám ešte neozval — front povie, že mu pisateľa neukážeme.
+                    'unconfirmed' => $this->takeover->isUnverified($this->takeover->canalOf($model)),
                     'ticket' => SubmissionTicket::issue('question:event:'.$model->id),
                 ]);
             }

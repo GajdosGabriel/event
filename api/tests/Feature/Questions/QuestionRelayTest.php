@@ -72,14 +72,14 @@ class QuestionRelayTest extends EventSetupTest
     }
 
     #[Test]
-    public function the_button_is_offered_for_any_contact_with_a_warning_when_unverified(): void
+    public function the_button_is_offered_for_any_contact(): void
     {
         $this->getJson("/api/events/{$this->futureEvent->id}/questions")
             ->assertOk()->assertJsonPath('relay', true)->assertJsonPath('unconfirmed', false);
 
         $this->futureEvent->canal->forceFill(['email_verified_at' => null])->save();
 
-        // Neoverená adresa: otázka odíde, návštevník však vie, že odpoveď nemusí prísť.
+        // Neoverená adresa: otázka odíde, pisateľa však organizátorovi neukážeme.
         $this->getJson("/api/events/{$this->futureEvent->id}/questions")
             ->assertOk()->assertJsonPath('relay', true)->assertJsonPath('unconfirmed', true);
     }
@@ -167,14 +167,26 @@ class QuestionRelayTest extends EventSetupTest
     }
 
     #[Test]
-    public function the_public_detail_warns_only_when_the_organizer_is_unconfirmed(): void
+    public function the_public_detail_warns_only_when_the_organizer_cannot_be_reached(): void
     {
         $flag = fn () => $this->getJson("/api/events/{$this->futureEvent->id}")
             ->assertOk()->json('organizer_unconfirmed');
 
         $this->assertFalse($flag());
 
+        // Neoverená, ale funkčná adresa: oznámenie odíde, nie je pred čím varovať.
         $this->futureEvent->canal->forceFill(['email_verified_at' => null])->save();
+        $this->assertFalse($flag());
+
+        EmailSuppression::add('info@organizator.sk', 'bounced');
+        $this->assertTrue($flag());
+
+        // Vrátenú adresu kanála zastúpi funkčný e-mail podujatia.
+        $this->futureEvent->update(['email' => 'akcia@organizator.sk']);
+        $this->assertFalse($flag());
+
+        $this->futureEvent->update(['email' => null]);
+        $this->futureEvent->canal->forceFill(['email' => null])->save();
         $this->assertTrue($flag());
 
         $this->futureEvent->canal->forceFill(['claimed_at' => now()])->save();

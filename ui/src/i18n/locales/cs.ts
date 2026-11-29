@@ -795,7 +795,7 @@ const cs: Messages = {
       relay: {
         title: 'Zeptat se organizátora',
         lead: 'Organizátor zatím nemá na portálu vlastní profil, ale jeho kontakt máme ověřený. Pošleme mu váš dotaz e-mailem a odpoví vám přímo.',
-        unconfirmedLead: 'Organizátor zatím nemá na portálu vlastní profil. Dotaz mu pošleme e-mailem na kontakt z veřejných zdrojů — nemůžeme však zaručit, že ho dostane a odpoví.',
+        unverifiedLead: 'Dotaz pošleme organizátorovi e-mailem.',
         loginToAsk: 'Přihlásit se a zeptat se',
         emailShared: 'Váš e-mail z účtu uvidí organizátor, aby vám mohl odpovědět. Dotaz se nezveřejní.',
         emailHidden: 'Organizátorovi neukážeme váš e-mail ani celé jméno, jeho odpověď vám přepošleme. Dotaz se nezveřejní.',
@@ -962,6 +962,7 @@ const cs: Messages = {
       date: 'Termín',
       deadline: 'Registrace do:',
       registration: 'Registrace',
+      eventPage: 'Stránka akce',
       organizerUnconfirmed: 'Organizátor tuto akci na portálu zatím nespravuje a o vaší rezervaci se nemusí dozvědět. Pokud je pro vás místo důležité, ověřte si ho přímo u něj.',
       claim: {
         title: 'Pořádáte tuto akci?',

@@ -304,12 +304,15 @@
           <!-- Hlavný stĺpec -->
           <div class="space-y-6">
             <!-- Popis -->
-            <section v-if="event.body" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-6 md:p-8">
+            <section v-if="event.body || eventPageUrl" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-6 md:p-8">
               <h2 class="mb-4 flex items-center gap-3 text-xl font-extrabold tracking-tight text-slate-900">
                 <span class="h-6 w-1.5 rounded-full bg-linear-to-b from-rose-500 to-indigo-500" aria-hidden="true" />
                 {{ t('public.event.about') }}
               </h2>
-              <div class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" />
+              <div v-if="event.body" class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" />
+              <!-- Kontakt patrí webu organizátora; stránka samotnej akcie (pri importe zdroj) je pri popise. -->
+              <ExternalLink v-if="eventPageUrl" :href="eventPageUrl" target="event" :target-id="event.id"
+                class="inline-block text-sm font-semibold text-blue-600 hover:underline" :class="{ 'mt-5': event.body }">{{ t('public.event.eventPage') }} ↗</ExternalLink>
             </section>
 
             <!-- Workshopy (sub-akcie v rámci eventu) -->
@@ -615,7 +618,7 @@
             </section>
 
             <!-- Kontakt -->
-            <section v-if="event.phone || event.website || event.contactable" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-5">
+            <section v-if="event.phone || event.canal?.website || event.website || event.contactable" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-5">
               <h2 class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
@@ -626,11 +629,13 @@
                 <a v-for="phone in [event.phone, ...event.additionalPhones].filter(Boolean)" :key="phone!" :href="`tel:${phone}`" class="flex items-center gap-2 text-slate-700 hover:text-blue-600">
                   {{ phone }}
                 </a>
-                <ExternalLink v-if="event.website" :href="event.website" target="event" :target-id="event.id"
+                <ExternalLink v-if="event.canal?.website" :href="event.canal.website" target="canal" :target-id="event.canal.id"
+                  class="flex items-center gap-2 truncate text-blue-600 hover:underline" />
+                <ExternalLink v-else-if="event.website" :href="event.website" target="event" :target-id="event.id"
                   class="flex items-center gap-2 truncate text-blue-600 hover:underline" />
               </div>
               <ContactButton v-if="event.contactable" target-type="event" :target-id="event.id" :target-name="event.name"
-                :class="{ 'mt-3': event.phone || event.website }" />
+                :class="{ 'mt-3': event.phone || event.canal?.website || event.website }" />
             </section>
 
             <!-- Zdieľanie -->
@@ -917,6 +922,15 @@ const shareText = computed(() => {
   const e = event.value
   if (!e) return null
   return [e.dateRangeLabel, placeLabel.value].filter(Boolean).join(' · ') || null
+})
+
+/** Stránka podujatia pri popise — len keď Kontakt ukazuje (iný) web organizátora. */
+const eventPageUrl = computed(() => {
+  const own = event.value?.website
+  const organizer = event.value?.canal?.website
+  const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+
+  return own && organizer && bare(own) !== bare(organizer) ? own : null
 })
 
 const canonicalUrl = computed(() => (event.value ? absoluteUrl(publicEventPath(event.value)) : ''))
