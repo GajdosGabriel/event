@@ -27,20 +27,20 @@ class TagController extends Controller
     {
         $filters = PublicEventFilters::fromRequest($request);
 
+        $count = fn () => DB::table('event_tag')
+            ->whereIn('event_id', $this->eventRepository->publicFacetQuery($filters))
+            ->groupBy('tag_id')
+            // Aliasy, nie DB::raw priamo v pluck() — pluck si z raw výrazu
+            // nevie odvodiť názov stĺpca.
+            ->selectRaw('tag_id, COUNT(DISTINCT event_id) as events_count')
+            ->pluck('events_count', 'tag_id');
+
         // Cache je krátka: počty sa menia s každým publikovaním aj s tým, ako
         // podujatia prirodzene odchádzajú z „nadchádzajúcich". Kľúč nesie
         // filtre, inak by sa počty z jedného výberu ukazovali v inom.
-        $counts = Cache::remember(
-            'tags:counts:'.md5(json_encode($filters)),
-            now()->addMinutes(15),
-            fn () => DB::table('event_tag')
-                ->whereIn('event_id', $this->eventRepository->publicFacetQuery($filters))
-                ->groupBy('tag_id')
-                // Aliasy, nie DB::raw priamo v pluck() — pluck si z raw výrazu
-                // nevie odvodiť názov stĺpca.
-                ->selectRaw('tag_id, COUNT(DISTINCT event_id) as events_count')
-                ->pluck('events_count', 'tag_id'),
-        );
+        $counts = $this->isWorthCaching($filters)
+            ? Cache::remember('tags:counts:'.md5(json_encode($filters)), now()->addMinutes(15), $count)
+            : $count();
 
         $onlyUsed = $request->boolean('only_used');
         // Zvolený štítok ostáva v ponuke aj pri nulovom počte — inak by pri
@@ -73,5 +73,20 @@ class TagController extends Controller
                 ])
                 ->values(),
         ]);
+    }
+
+    /**
+     * Cachujú sa len výbery, ktoré sa opakujú. Kombinácií štítkov, hľadaných
+     * výrazov a polôh je prakticky neobmedzene — každá by založila vlastný
+     * záznam, ktorý už nikto neprečíta. Robot prechádzajúci filtre tak plnil
+     * disk desaťtisícmi súborov.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function isWorthCaching(array $filters): bool
+    {
+        return count($filters['tags'] ?? []) <= 1
+            && $filters['search'] === null
+            && $filters['latitude'] === null;
     }
 }

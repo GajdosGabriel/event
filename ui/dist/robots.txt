@@ -13,6 +13,11 @@ Disallow: /rsvp/
 Disallow: /pozvanka/
 Disallow: /nahrat-plagat
 
+# Kombinácie štítkov vo filtri — takmer neobmedzený počet adries s tým istým
+# obsahom. Samotný štítok má vlastnú adresu /akcie/tema/… a ostáva povolený.
+Disallow: /akcie?*tags=
+Disallow: /akcie/*?*tags=
+
 # Bot-render vrstva. Crawler ju dostane pod normálnou adresou (prepis podľa
 # User-Agent v .htaccess), priama adresa by bola len duplicita toho istého.
 Disallow: /api/prerender

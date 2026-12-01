@@ -15,18 +15,19 @@
     <!-- Zvolené štítky sú vidno aj pri zbalených skupinách, inak by používateľ
          nevedel, prečo je výsledkov málo. -->
     <div v-if="active.length" class="mt-2 flex flex-wrap items-center gap-2">
-        <RouterLink
+        <component
+          :is="chipFor(tag.slug).is"
           v-for="tag in activeTags"
           :key="tag.slug"
-          :to="linkFor(tag.slug)"
-          class="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-medium text-white no-underline transition-opacity hover:opacity-80"
+          v-bind="chipFor(tag.slug).attrs"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-medium text-white no-underline transition-opacity hover:opacity-80"
         >
           <span aria-hidden="true">{{ tag.emoji || FALLBACK_EMOJI }}</span>
           {{ tagLabel(tag) }}
           <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
             <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
           </svg>
-        </RouterLink>
+        </component>
 
         <RouterLink
           v-if="active.length"
@@ -56,11 +57,12 @@
             </svg>
           </summary>
           <div class="flex flex-wrap gap-1.5 px-2 pt-1.5 pb-2">
-            <RouterLink
+            <component
+              :is="chipFor(tag.slug).is"
               v-for="tag in group.tags"
               :key="tag.slug"
-              :to="linkFor(tag.slug)"
-              class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs no-underline transition-colors"
+              v-bind="chipFor(tag.slug).attrs"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs no-underline transition-colors"
               :class="isActive(tag.slug)
                 ? 'border-slate-900 bg-slate-900 font-medium text-white'
                 : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400 hover:bg-white'"
@@ -68,7 +70,7 @@
               <span aria-hidden="true">{{ tag.emoji || FALLBACK_EMOJI }}</span>
               {{ tagLabel(tag) }}
               <span :class="isActive(tag.slug) ? 'text-slate-300' : 'text-slate-400'">{{ tag.eventsCount }}</span>
-            </RouterLink>
+            </component>
           </div>
         </details>
       </div>
@@ -79,7 +81,7 @@
 <script setup lang="ts">
 import { tagLabel } from '@/utils/tagLabel'
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, type LocationQueryRaw } from 'vue-router'
+import { RouterLink, useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { indexTags } from '@/api/tags'
 import type { TagGroupItem } from '@/types'
 import { PUBLIC_EVENTS, publicTagPath } from '@/utils/publicUrl'
@@ -97,6 +99,7 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 /**
  * Kam vedie „bez štítkov". Na landing stránke obce zostávame na nej — štítok je
@@ -162,6 +165,24 @@ function linkFor(slug: string) {
   }
 
   return { path: basePath.value, query: { ...query, tags: next.join(',') } }
+}
+
+/**
+ * Odkazom (`<a href>`) je len adresa bez `?tags=`. Kombinácie sú tlačidlá —
+ * robot, ktorý zbiera odkazy, by inak z každej našiel ďalšie a prešiel ich
+ * takmer neobmedzený počet. Pre človeka sa klik správa rovnako.
+ */
+function chipFor(slug: string) {
+  const target = linkFor(slug)
+
+  if (!target.query.tags) {
+    return { is: RouterLink, attrs: { to: target } }
+  }
+
+  return {
+    is: 'button',
+    attrs: { type: 'button', 'aria-pressed': isActive(slug), onClick: () => router.push(target) },
+  }
 }
 
 let requestSeq = 0
