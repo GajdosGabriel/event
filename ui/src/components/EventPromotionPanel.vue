@@ -19,22 +19,38 @@
       <ShareButtons :url="pageUrl" :title="event.name" :text="detailLine" />
     </div>
 
+    <!-- Text pozvánky je predpripravený a skrytý; zobrazí sa až po
+         „Upraviť text pozvánky". Úprava ostáva aj po zbalení a kopíruje
+         sa práve tá. -->
     <div class="grid gap-2">
-      <div class="flex items-center justify-between gap-2">
+      <template v-if="editing">
         <p class="field-legend mb-0">{{ t('events.promotion.message') }}</p>
-        <button type="button" class="text-xs font-medium text-blue-600 hover:underline" @click="copyMessage">
-          {{ messageCopied ? t('events.promotion.copied') : t('events.promotion.copyMessage') }}
+        <textarea
+          :value="effectiveMessage"
+          rows="6"
+          class="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+          :aria-label="t('events.promotion.message')"
+          @input="customMessage = ($event.target as HTMLTextAreaElement).value"
+        />
+        <div class="flex items-center gap-3 text-xs font-medium">
+          <button type="button" class="text-blue-600 hover:underline" @click="copyMessage">
+            {{ messageCopied ? t('events.promotion.copied') : t('events.promotion.copyMessage') }}
+          </button>
+          <button v-if="customMessage !== null" type="button" class="text-slate-500 hover:underline" @click="customMessage = null">
+            {{ t('events.promotion.resetMessage') }}
+          </button>
+          <button type="button" class="text-slate-500 hover:underline" @click="editing = false">
+            {{ t('events.promotion.closeEdit') }}
+          </button>
+        </div>
+        <p class="form-hint m-0">{{ t('events.promotion.messageHint') }}</p>
+      </template>
+      <template v-else>
+        <button type="button" class="justify-self-start text-sm font-medium text-blue-600 hover:underline" @click="editing = true">
+          {{ t('events.promotion.editMessage') }}
         </button>
-      </div>
-      <textarea
-        :value="message"
-        readonly
-        rows="5"
-        class="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
-        :aria-label="t('events.promotion.message')"
-        @focus="($event.target as HTMLTextAreaElement).select()"
-      />
-      <p class="form-hint m-0">{{ t('events.promotion.messageHint') }}</p>
+        <p class="form-hint m-0">{{ t('events.promotion.messagePreparedHint') }}</p>
+      </template>
     </div>
 
     <!-- Hotová pozvánka (fotka, údaje a QR v jednom obrázku) — na status,
@@ -116,6 +132,11 @@ const message = computed(() => {
   return [e.name, e.dateRangeLabel, placeLabel.value].filter(Boolean).join('\n') + `\n\n${cta} ${e.reservable ? `${pageUrl.value}#registracia` : pageUrl.value}`
 })
 
+const editing = ref(false)
+// null = nikto text neupravil, platí predpripravený.
+const customMessage = ref<string | null>(null)
+const effectiveMessage = computed(() => customMessage.value ?? message.value)
+
 // Náhľad v menšej veľkosti; na stiahnutie ide plné rozlíšenie na tlač.
 const previewSrc = computed(() => eventQrPngUrl(props.event.id, { size: 336 }))
 const pngDownload = computed(() => eventQrPngUrl(props.event.id, { download: true }))
@@ -127,7 +148,7 @@ let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
 async function copyMessage() {
   try {
-    await navigator.clipboard.writeText(message.value)
+    await navigator.clipboard.writeText(effectiveMessage.value)
     messageCopied.value = true
     if (copiedTimer) clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => { messageCopied.value = false }, 2000)
