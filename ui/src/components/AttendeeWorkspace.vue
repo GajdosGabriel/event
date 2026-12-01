@@ -120,7 +120,7 @@
                 <span class="cell-name font-medium text-slate-900" :title="surnameFirst(ticket.holderName)">{{ surnameFirst(ticket.holderName) || (auth.isSuperAdmin ? ticket.holderEmail : '') }}</span>
                 <!-- Kontakt priamo v riadku; e-mail vidí len super-admin. -->
                 <span class="block text-xs font-normal text-slate-500" @click.stop>
-                  <a v-if="auth.isSuperAdmin && ticket.holderEmail":href="`mailto:${ticket.holderEmail}`" class="text-blue-700 hover:underline">{{ ticket.holderEmail }}</a>
+                  <a v-if="auth.isSuperAdmin && ticket.holderEmail" :href="`mailto:${ticket.holderEmail}`" class="text-blue-700 hover:underline">{{ ticket.holderEmail }}</a>
                   <template v-if="ticket.holderPhone">
                     · <a :href="`tel:${ticket.holderPhone}`" class="text-blue-700 hover:underline">{{ ticket.holderPhone }}</a>
                   </template>
