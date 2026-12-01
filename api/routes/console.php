@@ -126,8 +126,9 @@ $artisan('auth:clear-resets')->dailyAt('03:32');
 // Zlyhané joby po mesiaci, dokončené dávky po dvoch dňoch.
 $artisan('queue:prune-failed', ['--hours' => 24 * 30])->dailyAt('03:34');
 $artisan('queue:prune-batches', ['--hours' => 48])->dailyAt('03:36');
-// Vypršané riadky databázovej cache a zámkov (store ich maže len pri čítaní).
-$artisan('app:cache-prune-expired')->dailyAt('03:38');
+// Vypršané záznamy databázovej aj súborovej cache (story ich mažú len pri
+// čítaní). Každú hodinu: súborov pribúdajú tisíce denne a jeden beh má strop.
+$artisan('app:cache-prune-expired')->hourlyAt(38);
 // Každý zdroj má vlastný beh s vlastným časom. Kým išli všetky v jednom
 // príkaze za sebou, posledný z nich hladoval: 27. 7. 2026 zjedli ecav.sk a
 // tkkbs.sk 13 minút a na vyveska.sk sa už nedostalo — hosting nemá shell,
