@@ -1,0 +1,2486 @@
+[
+    {
+        "type": "venue",
+        "id": 32,
+        "name": "františkánsky kostol",
+        "file": "commons-71da165548a4.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Pečenice-monastery-church.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Pe%C4%8Denice-monastery-church.jpg",
+            "author": "Pe-Jo",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 55,
+        "name": "Busseto, Italy, Námestie SNP, Bratislava",
+        "file": "commons-4f0fce055016.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Stara Tržnica - panoramio.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Stara_Tr%C5%BEnica_-_panoramio.jpg",
+            "author": "Mister No",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 112,
+        "name": "Arcidiecézne centrum pre mládež ACM Vinica",
+        "file": "commons-6df7072e1fdd.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Alstrova 171 02.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Alstrova_171_02.jpg",
+            "author": "Wizzard",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 137,
+        "name": "Višňové",
+        "file": "commons-c0721362b01f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol Višňové - panoramio.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_Vi%C5%A1%C5%88ov%C3%A9_-_panoramio.jpg",
+            "author": "MilanS",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 190,
+        "name": "Martin",
+        "file": "commons-c346a0c8db8c.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Martin Memorandový relief autor Jan Koniarek.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Martin_Memorandov%C3%BD_relief_autor_Jan_Koniarek.jpg",
+            "author": "Ján Koniarek (sculptor) - cc-by-3.0 Peter Zelizňák (photo)",
+            "license": "Public domain",
+            "license_url": null
+        }
+    },
+    {
+        "type": "venue",
+        "id": 819,
+        "name": "exercičný dom sv. Ignáca",
+        "file": "commons-dac8480cc5fc.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Exercičný dom sv. Ignáca z Loyoly, Prešov 25 Slovakia 4.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Exerci%C4%8Dn%C3%BD_dom_sv._Ign%C3%A1ca_z_Loyoly,_Pre%C5%A1ov_25_Slovakia_4.jpg",
+            "author": "Jozef Kotulič",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 986,
+        "name": "Centrum pre rodinu Sigord",
+        "file": "commons-0dcaf9ff57e3.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Centrum. pre rodinu, Sigord. Zlatá Baňa 24 Slovakia 13.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Centrum._pre_rodinu,_Sigord._Zlat%C3%A1_Ba%C5%88a_24_Slovakia_13.jpg",
+            "author": "Ing. Mgr. Jozef Kotulič",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1080,
+        "name": "Evanjelický chrám Boží (Turá Lúka)",
+        "file": "commons-c31416b1094d.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Turá Lúka, evanjelický kostol, interiér (1).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Tur%C3%A1_L%C3%BAka,_evanjelick%C3%BD_kostol,_interi%C3%A9r_(1).jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1082,
+        "name": "Bratislava – mestská časť Dúbravka",
+        "file": "commons-4aca635f18a2.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Stara dubravka.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Stara_dubravka.jpg",
+            "author": "Nick",
+            "license": "Public domain",
+            "license_url": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1302,
+        "name": "CZ ECAV Modra",
+        "file": "commons-08ba968a4b24.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Slovenský evanjelický kostol, Modra.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Slovensk%C3%BD_evanjelick%C3%BD_kostol,_Modra.jpg",
+            "author": "Pavol Frešo",
+            "license": "CC BY 2.0",
+            "license_url": "https://creativecommons.org/licenses/by/2.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 89,
+        "name": "Farnosť Gaboltov",
+        "file": "commons-305a2841be80.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Gaboltov15Slovakia19.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Gaboltov15Slovakia19.JPG",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 43,
+        "name": "Farnosť Nová Ves nad Žitavou – Slepčany",
+        "file": "commons-0f080b8b4a92.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Zsitvaújfalu templom 2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Zsitva%C3%BAjfalu_templom_2.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 619,
+        "name": "Farnosť v Novej Vsi nad Žitavou",
+        "file": "commons-0f080b8b4a92.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Zsitvaújfalu templom 2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Zsitva%C3%BAjfalu_templom_2.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1798,
+        "name": "Farský úrad Nová Ves nad Žitavou",
+        "file": "commons-0f080b8b4a92.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Zsitvaújfalu templom 2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Zsitva%C3%BAjfalu_templom_2.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 62,
+        "name": "Farnosť Kláštor pod Znievom",
+        "file": "commons-c3ebefc5cbc7.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kláštor pod Znievom - Farský kostol svätého Mikuláša.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kl%C3%A1%C5%A1tor_pod_Znievom_-_Farsk%C3%BD_kostol_sv%C3%A4t%C3%A9ho_Mikul%C3%A1%C5%A1a.JPG",
+            "author": "Photograph: Václav Janský",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 647,
+        "name": "Farnosť Kluknava",
+        "file": "commons-1d1e17fc3dad.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kluknava11Slovakia9.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kluknava11Slovakia9.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 167,
+        "name": "Farnosť Rajecká Lesná",
+        "file": "commons-32c87d5e798c.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Rajecká Lesná kostol 02.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Rajeck%C3%A1_Lesn%C3%A1_kostol_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 682,
+        "name": "Farnosť Sedembolestnej Panny Márie",
+        "file": "commons-34a7e2d86a23.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Slovakia Zahradne 2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Slovakia_Zahradne_2.JPG",
+            "author": "Jozef Kotulič",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 607,
+        "name": "Farnosť Záhradné",
+        "file": "commons-34a7e2d86a23.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Slovakia Zahradne 2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Slovakia_Zahradne_2.JPG",
+            "author": "Jozef Kotulič",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 163,
+        "name": "Farnosť Višňové",
+        "file": "commons-c0721362b01f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol Višňové - panoramio.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_Vi%C5%A1%C5%88ov%C3%A9_-_panoramio.jpg",
+            "author": "MilanS",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1201,
+        "name": "Farský úrad vo Višňovom",
+        "file": "commons-c0721362b01f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol Višňové - panoramio.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_Vi%C5%A1%C5%88ov%C3%A9_-_panoramio.jpg",
+            "author": "MilanS",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 730,
+        "name": "Rímskokatolícky farský úrad Branč",
+        "file": "commons-f39b3db1ff00.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Branč kostol 02.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bran%C4%8D_kostol_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 655,
+        "name": "Rímskokatolícka farnosť Skalka nad Váhom",
+        "file": "commons-9a253dc24b62.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Malá skalka kostol sv. Svorada a Beňadika2.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Mal%C3%A1_skalka_kostol_sv._Svorada_a_Be%C5%88adika2.jpg",
+            "author": "Pistal",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 657,
+        "name": "Farnosť Trstená",
+        "file": "commons-743649cd6a6b.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Trstená1.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Trsten%C3%A11.JPG",
+            "author": "Szeder László",
+            "license": "CC BY-SA 3.0",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 420,
+        "name": "farnosť Černová",
+        "file": "commons-4e6a4a399c5c.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol cernova 5.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_cernova_5.jpg",
+            "author": "Laaky",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 932,
+        "name": "Farnosť Domaniža",
+        "file": "commons-86b872b60715.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Domaniža Kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Domani%C5%BEa_Kostol.jpg",
+            "author": "Peter Mikšík (talk)",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 705,
+        "name": "Farnosť sv. Kataríny Alexandrijskej",
+        "file": "commons-1b394a7f8523.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Štefanov kostol 03.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:%C5%A0tefanov_kostol_03.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1475,
+        "name": "Farnosť sv. Márie Magdalény",
+        "file": "commons-8d72271e57d3.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Vyšný Medzev,Rímskokatolícky kostol svätej Márie Magdalény.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Vy%C5%A1n%C3%BD_Medzev,R%C3%ADmskokatol%C3%ADcky_kostol_sv%C3%A4tej_M%C3%A1rie_Magdal%C3%A9ny.jpg",
+            "author": "Rauenstein",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 986,
+        "name": "Farnosť Horné Orešany",
+        "file": "commons-2c635cf285d8.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Horné Orešany kostol 04.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Horn%C3%A9_Ore%C5%A1any_kostol_04.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1793,
+        "name": "Farnosť Rudinská",
+        "file": "commons-9b1a99a34d15.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Rudinska kostol a obec.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Rudinska_kostol_a_obec.jpg",
+            "author": "Bohumil Belák",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 274,
+        "name": "Farnosť Smolník",
+        "file": "commons-fa1feedcda62.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Smolník, kostol 23 Slovakia 7.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Smoln%C3%ADk,_kostol_23_Slovakia_7.jpg",
+            "author": "Ing. Mgr Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 26,
+        "name": "CZ ECAV Levoča",
+        "file": "commons-c26c21108bd2.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Evanjelický kostol, Levoča.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Evanjelick%C3%BD_kostol,_Levo%C4%8Da.jpg",
+            "author": "Bjalek Michal (talk)",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 40,
+        "name": "Farnosť Bobrov",
+        "file": "commons-3d1a90e6c025.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Bobrov Roman Catholic Church.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bobrov_Roman_Catholic_Church.JPG",
+            "author": "Csurla",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1840,
+        "name": "CZ ECAV Svätý Jur",
+        "file": "commons-bc110d231378.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Svätý Jur, evanjelický kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Sv%C3%A4t%C3%BD_Jur,_evanjelick%C3%BD_kostol.jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1075,
+        "name": "Farnosť sv. Vavrinca",
+        "file": "commons-899eaf2ba35b.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:SobranceCatChurh 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:SobranceCatChurh_01.jpg",
+            "author": "Jklamo",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1341,
+        "name": "Farnosť sv. Jakuba",
+        "file": "commons-e02af99d11ee.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kysucké Nové Mesto- pôvodne gotický kostol Sv. Jakuba.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kysuck%C3%A9_Nov%C3%A9_Mesto-_p%C3%B4vodne_gotick%C3%BD_kostol_Sv._Jakuba.jpg",
+            "author": "Rudo Mlich",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1132,
+        "name": "Rímskokatolícka farnosť Kolačkov",
+        "file": "commons-b26882792d05.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kolačkov S1 (2).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kola%C4%8Dkov_S1_(2).jpg",
+            "author": "Jerzy Opioła",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 369,
+        "name": "Farnosť sv. Košických mučeníkov",
+        "file": "commons-73df7fe0451f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:FricovceChurch12Slovakia3.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:FricovceChurch12Slovakia3.JPG",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 685,
+        "name": "Farnosť Fričovce",
+        "file": "commons-73df7fe0451f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:FricovceChurch12Slovakia3.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:FricovceChurch12Slovakia3.JPG",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 626,
+        "name": "farnosť Smižany",
+        "file": "commons-3c505469e26d.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Smižany kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Smi%C5%BEany_kostol.jpg",
+            "author": "Photograph: Robert Jahoda",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 393,
+        "name": "Farnosť Šenkvice",
+        "file": "commons-8775f20a7094.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Šenkvice kostol 22 (cropped).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:%C5%A0enkvice_kostol_22_(cropped).jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1689,
+        "name": "Farnosť Nálepkovo",
+        "file": "commons-0bdbe1d6624b.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Nalepkovo11Slovakia13.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Nalepkovo11Slovakia13.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 928,
+        "name": "Farnosť Radošovce",
+        "file": "commons-be51aa973c67.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Radošovce kostol 08.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Rado%C5%A1ovce_kostol_08.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1189,
+        "name": "farnosť Obišovce",
+        "file": "commons-120955bb368a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Obišovce, katolícky kostol 22 Slovakia.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Obi%C5%A1ovce,_katol%C3%ADcky_kostol_22_Slovakia.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1210,
+        "name": "Farnosť Ružencovej Panny Márie",
+        "file": "commons-120955bb368a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Obišovce, katolícky kostol 22 Slovakia.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Obi%C5%A1ovce,_katol%C3%ADcky_kostol_22_Slovakia.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1704,
+        "name": "CZ ECAV v Sobotišti",
+        "file": "commons-3f771e7fb415.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Sobotište evkostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Soboti%C5%A1te_evkostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1005,
+        "name": "Farnosť Ľutina",
+        "file": "commons-4c96f3852a8c.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Bazilika Ľutina, WMP 20 Slovakia.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bazilika_%C4%BDutina,_WMP_20_Slovakia.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 749,
+        "name": "Farnosť Brezno",
+        "file": "commons-1c5270374eb8.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Brezno - katolícky kostol - fasáda.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Brezno_-_katol%C3%ADcky_kostol_-_fas%C3%A1da.JPG",
+            "author": "Photograph: Patrik Kunec (talk)",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 234,
+        "name": "Farnosť Terchová",
+        "file": "commons-859380c3c91f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Church of Saints Cyril and Methodius in Terchová, 2014, 2.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Church_of_Saints_Cyril_and_Methodius_in_Terchov%C3%A1,_2014,_2.jpg",
+            "author": "BronislavaD",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 252,
+        "name": "Farnosť v Terchovej",
+        "file": "commons-859380c3c91f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Church of Saints Cyril and Methodius in Terchová, 2014, 2.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Church_of_Saints_Cyril_and_Methodius_in_Terchov%C3%A1,_2014,_2.jpg",
+            "author": "BronislavaD",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1779,
+        "name": "Rímskokatolícka cirkev farnosť Vyšné Ružbachy",
+        "file": "commons-a69f4ebfabb8.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Vyšné Ružbachy 9MS4.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Vy%C5%A1n%C3%A9_Ru%C5%BEbachy_9MS4.jpg",
+            "author": "Jerzy Opioła",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1289,
+        "name": "CZ ECAV Banská Štiavnica",
+        "file": "commons-637957d8c481.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Banská Štiavnica - evanjelický kostol.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_%C5%A0tiavnica_-_evanjelick%C3%BD_kostol.JPG",
+            "author": "Photograph: Patrik Kunec (talk)",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1807,
+        "name": "CZ ECAV Pliešovce",
+        "file": "commons-049e74824190.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol ev. a.v. Pliešovce 2.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_ev._a.v._Plie%C5%A1ovce_2.jpg",
+            "author": "Sajbanovazuzana",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1048,
+        "name": "Farnosť vo Vajnoroch",
+        "file": "commons-852df05b9677.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Church of Virgin Mary of Sorrows, Vajnory, Bratislava.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Church_of_Virgin_Mary_of_Sorrows,_Vajnory,_Bratislava.jpg",
+            "author": "Bratislavcan85",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 725,
+        "name": "Farnosť Bratislava-Vajnory",
+        "file": "commons-852df05b9677.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Church of Virgin Mary of Sorrows, Vajnory, Bratislava.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Church_of_Virgin_Mary_of_Sorrows,_Vajnory,_Bratislava.jpg",
+            "author": "Bratislavcan85",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1885,
+        "name": "Saleziáni don Bosca a Farnosť Vajnory",
+        "file": "commons-852df05b9677.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Church of Virgin Mary of Sorrows, Vajnory, Bratislava.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Church_of_Virgin_Mary_of_Sorrows,_Vajnory,_Bratislava.jpg",
+            "author": "Bratislavcan85",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1816,
+        "name": "Cirkevný zbor v Ružomberku",
+        "file": "commons-5e22f84e6c13.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Evanjelický kostol v Ružomberku.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Evanjelick%C3%BD_kostol_v_Ru%C5%BEomberku.jpg",
+            "author": "Branork",
+            "license": "CC BY-SA 3.0",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 288,
+        "name": "CZ ECAV Kobeliarovo",
+        "file": "commons-79d59c4b9e83.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kobeliarovo (2).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kobeliarovo_(2).jpg",
+            "author": "PosoniumAster",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 289,
+        "name": "Rímskokatolícky farský úrad v Pozbe",
+        "file": "commons-572ec53a41f1.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol v obci Pozba.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_v_obci_Pozba.jpg",
+            "author": "Gcenkei",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1569,
+        "name": "Trstínska farnosť",
+        "file": "commons-96538b5a5fa4.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Trstín kostol 02.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Trst%C3%ADn_kostol_02.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 296,
+        "name": "CZ ECAV Liptovský Ján",
+        "file": "commons-c9e1c7df335b.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Liptovský Ján - evanjelický kostol.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Liptovsk%C3%BD_J%C3%A1n_-_evanjelick%C3%BD_kostol.JPG",
+            "author": "Patrik Kunec",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1577,
+        "name": "CZ ECAV Beckov",
+        "file": "commons-02655657a15a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Beckov - Evanjelický kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Beckov_-_Evanjelick%C3%BD_kostol.jpg",
+            "author": "Patrik Kunec",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1579,
+        "name": "ECAV Nitra",
+        "file": "commons-7c09ec084cf7.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Nitra-kostel-svateho-Ducha2024a.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Nitra-kostel-svateho-Ducha2024a.jpg",
+            "author": "Ben Skála",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 300,
+        "name": "Farnosť sv.Ignáca z Loyoly",
+        "file": "commons-5fd195794417.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Leopoldov kostol 03.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Leopoldov_kostol_03.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1324,
+        "name": "CZ ECAV Betliar",
+        "file": "commons-4d6c90b031c4.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Betliar ev. kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Betliar_ev._kostol.jpg",
+            "author": "PosoniumAster",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1325,
+        "name": "farnosť Miloslavov",
+        "file": "commons-8e4759b8257c.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Miloslavov kostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Miloslavov_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 816,
+        "name": "Farnosť Obetovania Pána",
+        "file": "commons-f1efec07f408.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Slovenska Ves kostel2.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Slovenska_Ves_kostel2.JPG",
+            "author": "Petr Vilgus",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1330,
+        "name": "farnosť pod Braniskom",
+        "file": "commons-af815555e58e.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Polanovce15Slovakia.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Polanovce15Slovakia.JPG",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 51,
+        "name": "Farnosť Dolný Kubín",
+        "file": "commons-042c99e5d26a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Rimskokatolícky kostol sv.Katariny Alexandrijskej v noci, Dolný Kubín, Slovensko.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Rimskokatol%C3%ADcky_kostol_sv.Katariny_Alexandrijskej_v_noci,_Doln%C3%BD_Kub%C3%ADn,_Slovensko.jpg",
+            "author": "Oto Zapletal",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 819,
+        "name": "Farnosť sv. Jána Krstiteľa v Pavlovciach nad Uhom",
+        "file": "commons-72cdf219ec3a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Pavlovce nad Uhom.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Pavlovce_nad_Uhom.JPG",
+            "author": "Szeder László",
+            "license": "CC BY-SA 3.0",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 310,
+        "name": "Farnosť Svätý Jur",
+        "file": "commons-953159b550cf.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol Svateho Juraja a Drevena zvonica Svaty Jur.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_Svateho_Juraja_a_Drevena_zvonica_Svaty_Jur.jpg",
+            "author": "Tomáš Bartovič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1865,
+        "name": "CZ ECAV Zvolen",
+        "file": "commons-55fe8daf7191.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Zvolen - evanjelický kostol - 2015.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Zvolen_-_evanjelick%C3%BD_kostol_-_2015.JPG",
+            "author": "Patrik Kunec (talk)",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1354,
+        "name": "CZ ECAV Dúbravka",
+        "file": "commons-feb15b382ffc.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Evanjelické centrum štvrtého bratislavského obvodu.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Evanjelick%C3%A9_centrum_%C5%A1tvrt%C3%A9ho_bratislavsk%C3%A9ho_obvodu.JPG",
+            "author": "BranoDD",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1608,
+        "name": "CZ ECAV Bratislava-Dúbravka",
+        "file": "commons-feb15b382ffc.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Evanjelické centrum štvrtého bratislavského obvodu.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Evanjelick%C3%A9_centrum_%C5%A1tvrt%C3%A9ho_bratislavsk%C3%A9ho_obvodu.JPG",
+            "author": "BranoDD",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 591,
+        "name": "Farnosť Lučenec-mesto",
+        "file": "commons-2f9ca1b0adb2.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Lučenec - Rímskokatolícky kostol Navštívenia Panny Márie.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Lu%C4%8Denec_-_R%C3%ADmskokatol%C3%ADcky_kostol_Nav%C5%A1t%C3%ADvenia_Panny_M%C3%A1rie.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 83,
+        "name": "Farnosť Rybany",
+        "file": "commons-5e6447aed737.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Rybany kostol 06.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Rybany_kostol_06.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 599,
+        "name": "Rímskokatolícka farnosť v Nadliciach",
+        "file": "commons-a7f676c773ea.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Nadlice kostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Nadlice_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1887,
+        "name": "farnosť Vrútky",
+        "file": "commons-c228e8532478.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Vrútky Roman Catholic church04.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Vr%C3%BAtky_Roman_Catholic_church04.jpg",
+            "author": "Kamil Korecz",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 612,
+        "name": "Farský úrad v Lúčnici nad Žitavou",
+        "file": "commons-aaedc01a7496.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kostol sv. Jána Nepomuckého, Lúčnica nad Žitavou.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_sv._J%C3%A1na_Nepomuck%C3%A9ho,_L%C3%BA%C4%8Dnica_nad_%C5%BDitavou.jpg",
+            "author": "Milan Plevka",
+            "license": "CC0",
+            "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 696,
+        "name": "Farnosť Dubovce",
+        "file": "commons-16d7f4453bde.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Dubovce kostol 02 02.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Dubovce_kostol_02_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 894,
+        "name": "filiálka Farnosti Radošovce Dubovce",
+        "file": "commons-83f258355cc8.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Dubovce kostol 02 05.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Dubovce_kostol_02_05.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1151,
+        "name": "Farnosť Všetkých svätých vo Veľkej Lodine",
+        "file": "commons-ed7539c2778b.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Veľká Lodina, kostol - panoramio.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Ve%C4%BEk%C3%A1_Lodina,_kostol_-_panoramio.jpg",
+            "author": "Jan Starec",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1665,
+        "name": "Farnosť Jablonica",
+        "file": "commons-f15e6afd085f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Jablonica kostol 09.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Jablonica_kostol_09.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1416,
+        "name": "Farnosť sv. Martina z Tours",
+        "file": "commons-0a48c0a28c5a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Bošany - kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bo%C5%A1any_-_kostol.jpg",
+            "author": "Mutichou",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1165,
+        "name": "Farnosť Bratislava-Podunajské Biskupice",
+        "file": "commons-0e07dddc78ef.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Podunajské Biskupice kostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Podunajsk%C3%A9_Biskupice_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1960,
+        "name": "CZ ECAV Kežmarok",
+        "file": "commons-944a67c9de9a.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kežmarok (evanjelický kostol).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Ke%C5%BEmarok_(evanjelick%C3%BD_kostol).jpg",
+            "author": "J.Dncsn",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 937,
+        "name": "Farnosť Kúty",
+        "file": "commons-4acfdcd53fff.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kúty kostol 04.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:K%C3%BAty_kostol_04.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 947,
+        "name": "farnosť Vaďovce",
+        "file": "commons-87389d9c82cd.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Vaďovce church of Saint Michael.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Va%C4%8Fovce_church_of_Saint_Michael.jpg",
+            "author": "Rastislav",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 453,
+        "name": "Farnosť sv. Kataríny",
+        "file": "commons-8f938dd575f6.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Veľká Lomnica kostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Ve%C4%BEk%C3%A1_Lomnica_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1498,
+        "name": "farnosť Bôrka",
+        "file": "commons-be383d9caa44.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Borka kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Borka_kostol.jpg",
+            "author": "Lukáč Peter",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1499,
+        "name": "farnosť Banská Belá",
+        "file": "commons-0a6696fcb664.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Banská Belá - kostol Panny Márie Karmelskej.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bel%C3%A1_-_kostol_Panny_M%C3%A1rie_Karmelskej.JPG",
+            "author": "Photograph: Patrik Kunec (talk)",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 220,
+        "name": "Farnosť sv. Jozefa",
+        "file": "commons-27b26d692cb6.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Kriva kostol MF2.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kriva_kostol_MF2.jpg",
+            "author": "Jerzy Opioła",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 222,
+        "name": "Farnosť Staré Hory",
+        "file": "commons-bb78f18414bc.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Slovakia Stare Hory 1.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Slovakia_Stare_Hory_1.JPG",
+            "author": "Jozef Kotulič",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1254,
+        "name": "farnosť Stropkov",
+        "file": "commons-9a6038b48fcd.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Stropkov WMP 17 Slovakia.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Stropkov_WMP_17_Slovakia.jpg",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 231,
+        "name": "Farnosť Borský Svätý Mikuláš",
+        "file": "commons-adeff7a1f2bf.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Borský Mikuláš kostol 01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Borsk%C3%BD_Mikul%C3%A1%C5%A1_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1781,
+        "name": "Farský úrad v Pohronskej Polhore",
+        "file": "commons-e2b9e1966711.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Pohronská Polhora (Erdőköz) - kostol sv. Michala.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Pohronsk%C3%A1_Polhora_(Erd%C5%91k%C3%B6z)_-_kostol_sv._Michala.JPG",
+            "author": "Pudelek (Marcin Szala)",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 766,
+        "name": "Farnosť sv. Antona Paduánskeho",
+        "file": "commons-8f8e0da9f5d1.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Modrý Kameň - Kostol sv. Antona Paduánskeho-4.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Modr%C3%BD_Kame%C5%88_-_Kostol_sv._Antona_Padu%C3%A1nskeho-4.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1261,
+        "name": "farnosť Bernolákovo",
+        "file": "commons-daeb154d704d.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Bernolákovo kostol 05.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bernol%C3%A1kovo_kostol_05.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 238,
+        "name": "Rímskokatolícky farský úrad v Bojnej",
+        "file": "commons-ab603fbb2f2f.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Bojná - Catholic church.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bojn%C3%A1_-_Catholic_church.jpg",
+            "author": "Patrik Kunec",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1811,
+        "name": "Rímskokatolícky farský úrad sv. Klimenta Močenok",
+        "file": "commons-ab9ee84582cc.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "commons_title": "File:Mocenok kostol 1.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Mocenok_kostol_1.jpg",
+            "author": "Taz",
+            "license": "Public domain",
+            "license_url": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 9,
+        "name": "Rada pre mládež a univerzity KBS",
+        "file": "canal-9.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://narodnestretnutiemladeze.sk/wp-content/uploads/2025/10/zjednoduseny_modry_transparentny-1.png",
+            "source_page": "https://narodnestretnutiemladeze.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 18,
+        "name": "SNM – Múzeum Ľudovíta Štúra",
+        "file": "canal-18.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.snm.sk/swift_data/source/v2/img/logo-p.png",
+            "source_page": "https://www.snm.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 30,
+        "name": "Žilinská diecéza",
+        "file": "canal-30.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://www.dcza.sk/icons/dcza-apple.png",
+            "source_page": "https://www.dcza.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 36,
+        "name": "Spišská diecéza",
+        "file": "canal-36.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.kapitula.sk/out/resources/images/logo.png",
+            "source_page": "https://www.kapitula.sk/sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 46,
+        "name": "Farnosť Nadlice",
+        "file": "canal-46.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.farnostnadlice.sk/wp-content/uploads/2025/06/erb.png",
+            "source_page": "https://www.farnostnadlice.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 54,
+        "name": "Misijná spoločnosť sv. Vincenta de Paul",
+        "file": "canal-54.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.vincentini.sk/wp-content/uploads/2025/05/logo-o-scaled.png",
+            "source_page": "https://www.vincentini.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 58,
+        "name": "Farnosť Dunajská Lužná",
+        "file": "canal-58.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.farnostdl.sk/static/images/erb_farnost_new.png",
+            "source_page": "https://www.farnostdl.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 70,
+        "name": "Katolícke spoločenstvo Marana Tha",
+        "file": "canal-70.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://maranathapo.sk/icon.png",
+            "source_page": "https://maranathapo.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 74,
+        "name": "Sociálna subkomisia Teologickej komisie KBS",
+        "file": "canal-74.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://social.kbs.sk/bundles/q7front/img/logo.png",
+            "source_page": "https://social.kbs.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 78,
+        "name": "ZD ECAV",
+        "file": "canal-78.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.zdecav.sk/wp-content/uploads/2020/12/logo-zdecav-web2.png",
+            "source_page": "https://www.zdecav.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 98,
+        "name": "Bratislavská arcidiecéza",
+        "file": "canal-98.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://www.abu.sk/img/favicon/apple-icon-72x72.png",
+            "source_page": "https://www.abu.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 144,
+        "name": "Rehoľná rodina Vteleného Slova",
+        "file": "canal-144.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://storage.e.jimdo.com/image/305831844/2e0e92ea-6be9-438b-bb81-33f9a7ebb847.png",
+            "source_page": "https://duchovne-cvicenia.jimdosite.com"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 152,
+        "name": "Informačné centrum Mir Medjugorje CZ",
+        "file": "canal-152.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://medjugorje.cz/wp-content/uploads/2023/11/medjugorje-logo-1.png",
+            "source_page": "https://medjugorje.cz/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 158,
+        "name": "Kongregácia bratov Tešiteľov z Gethseman",
+        "file": "canal-158.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://tesitelia.sk/images/logo.jpg",
+            "source_page": "https://tesitelia.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 216,
+        "name": "Aliancia za rodinu",
+        "file": "canal-216.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://www.alianciazarodinu.sk/wp-content/uploads/2023/02/AZR_Logo_orezane.jpeg",
+            "source_page": "https://www.alianciazarodinu.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 243,
+        "name": "Pápežská nadácia ACN – Pomoc trpiacej Cirkvi",
+        "file": "canal-243.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://acnslovensko.sk/wp-content/uploads/2017/07/acn-logo.png",
+            "source_page": "https://acnslovensko.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 272,
+        "name": "Vatikánske observatórium",
+        "file": "canal-272.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://www.vaticanobservatory.org/wp-content/uploads/2025/06/VOF-Logo-Bold-for-QR-scaled.png",
+            "source_page": "https://www.vaticanobservatory.org"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 278,
+        "name": "Dom Quo Vadis",
+        "file": "canal-278.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://www.domquovadis.sk/wp-content/uploads/2026/01/logo.png",
+            "source_page": "https://www.domquovadis.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 302,
+        "name": "Spoločenstvo Extrémnej krížovej cesty (EKC) na Slovensku",
+        "file": "canal-302.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://0f781d9822.clvaw-cdnwnd.com/47dfd7fbe78ef514251a877e9d4774f2/200011313-5531f55321/EKC%20kr%C3%AD%C5%BE%20-%20%C4%8Dierne%20pozadie-9.png?ph=0f781d9822",
+            "source_page": "https://www.ekc.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 306,
+        "name": "Spoločenstvo Christoforus",
+        "file": "canal-306.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.christoforus.sk/wp-content/uploads/2026/09/ChristoforusLogo-3.png",
+            "source_page": "https://www.christoforus.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 123,
+        "name": "Katedrála sv. Jána Krstiteľa (Trnava)",
+        "file": "venue-123.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "wikidata": "Q1048587",
+            "commons_title": "File:Trnava - Cathedral of St. John the Baptist.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Trnava_-_Cathedral_of_St._John_the_Baptist.jpg",
+            "author": "Ingo Mehling",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "remote_attachment",
+            "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Trnava_-_Cathedral_of_St._John_the_Baptist.jpg/1280px-Trnava_-_Cathedral_of_St._John_the_Baptist.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "source_name": "Trnava - Cathedral of St. John the Baptist.jpg",
+            "source_link_text": null,
+            "source_size": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 336,
+        "name": "Milujúca náruč, n.o",
+        "file": "canal-336.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.milujucanaruc.sk/wp-content/uploads/2021/05/Asset-2.png",
+            "source_page": "https://www.milujucanaruc.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 373,
+        "name": "Univerzitné kolégium Antona Neuwirtha",
+        "file": "canal-373.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://kolegium.org/wp-content/uploads/2021/04/KAN-logo-copy.jpg",
+            "source_page": "https://kolegium.org/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 403,
+        "name": "Powertabory o.z",
+        "file": "canal-403.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.powertabory.sk/wp-content/uploads/elementor/thumbs/power-logo-ld-q56wkjuipvsuzgj6wab62cxsmvns53haiyqabhyflu.png",
+            "source_page": "https://www.powertabory.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 458,
+        "name": "Farnosť Šaľa",
+        "file": "canal-458.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.farnostsala.sk/img/logo.php",
+            "source_page": "https://www.farnostsala.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 463,
+        "name": "MiSeVi Slovakia",
+        "file": "canal-463.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://596c4d193c.clvaw-cdnwnd.com/006fdc1aa2acde029981e4f66c111b2e/200002808-cb146cb148/logo%20definitive.png?ph=596c4d193c",
+            "source_page": "https://www.misevi.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 477,
+        "name": "Vydavateľstvo Dobrá kniha",
+        "file": "canal-477.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.dobrakniha.sk/image/cache//logo-300x153.png",
+            "source_page": "https://www.dobrakniha.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 482,
+        "name": "Štátna vedecká knižnica",
+        "file": "canal-482.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://svkbb.eu/wp-content/uploads/2017/09/svkbb-logo-new-2.png",
+            "source_page": "https://svkbb.eu/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 485,
+        "name": "Rada KBS pre rodinu",
+        "file": "canal-485.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://rodina.kbs.sk/bundles/q7front/img/touch-icon-iphone.png",
+            "source_page": "https://rodina.kbs.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 490,
+        "name": "Spoločenstvo Pavol z Levoče",
+        "file": "canal-490.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://spolpavol.sk/wp-content/uploads/2026/04/logo_800px_white_transparent-150x150.png",
+            "source_page": "https://spolpavol.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 503,
+        "name": "Kresťania v meste (KvM)",
+        "file": "canal-503.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://krestaniavmeste.sk/wp-content/uploads/2016/01/KVM_LOGO_3_-300x76.jpg",
+            "source_page": "https://krestaniavmeste.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 525,
+        "name": "Duchovná správa Baziliky sv. Benedikta opáta",
+        "file": "canal-525.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://farnosthronskybenadik.sk/wp-content/uploads/2020/07/cropped-Farnosť-Hronský-Beňadik-erb-farebný-1-180x180.jpg",
+            "source_page": "https://farnosthronskybenadik.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 558,
+        "name": "Gréckokatolícka rómska misia",
+        "file": "canal-558.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://romskamisia.sk/wp-content/uploads/2018/04/logo-weby-1.png",
+            "source_page": "https://romskamisia.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 637,
+        "name": "Mesto Trnava",
+        "file": "canal-637.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://www.trnava.sk/content/assets/img/favicon/apple-touch-icon.png",
+            "source_page": "https://www.trnava.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 640,
+        "name": "CK Hvězda mořská",
+        "file": "canal-640.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://hvezdamorska.cz/wp-content/uploads/2025/01/HvezdaMorska-Google.png",
+            "source_page": "https://hvezdamorska.cz"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 643,
+        "name": "Farnosť Banská Bystrica-mesto",
+        "file": "canal-643.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.katedralabb.sk/images/logo1.gif",
+            "source_page": "https://www.katedralabb.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 656,
+        "name": "Spoločnosť dcér kresťanskej lásky",
+        "file": "canal-656.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.vincentky.sk/wp-content/uploads/2023/10/cropped-Spolocnost-dcer-krestanskej-lasky-svateho-Vincenta-de-Paul-3.png",
+            "source_page": "https://www.vincentky.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 717,
+        "name": "Banskobystrické biskupstvo",
+        "file": "canal-717.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://bbdieceza.sk/wp-content/uploads/2020/04/Logo-BB-dieceza-nove.png",
+            "source_page": "https://bbdieceza.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 744,
+        "name": "Plamienok",
+        "file": "canal-744.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.plamienok.sk/img/logo.png?v=0.2",
+            "source_page": "https://www.plamienok.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 780,
+        "name": "Národná banka Slovenska",
+        "file": "canal-780.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://nbs.sk/wp-content/uploads/2021/08/LOGO-NBS-EUROSYSTEM-SK-A-BLUE-RGB.jpg",
+            "source_page": "https://nbs.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 868,
+        "name": "Tlakový hrniec",
+        "file": "canal-868.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://tlakovyhrniec.sk/wp-content/uploads/2018/03/tlakovy-hrniec-logo.png",
+            "source_page": "https://tlakovyhrniec.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 803,
+        "name": "Katedrála sv. Františka Xaverského (Banská Bystrica)",
+        "file": "venue-803.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "wikidata": "Q1736160",
+            "commons_title": "File:P1020599.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:P1020599.JPG",
+            "author": "Xpucmo",
+            "license": "CC BY-SA 3.0",
+            "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+            "source": "remote_attachment",
+            "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/P1020599.JPG/1280px-P1020599.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "source_name": "P1020599.JPG",
+            "source_link_text": null,
+            "source_size": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 871,
+        "name": "Nadácia OPORA",
+        "file": "canal-871.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://www.nadaciaopora.sk/wp-content/uploads/2024/01/LogoOpora.png",
+            "source_page": "https://www.nadaciaopora.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 873,
+        "name": "Familiaris občianske združenie",
+        "file": "canal-873.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://familiaris.sk/wp-content/uploads/2021/11/transparent_logo.png",
+            "source_page": "https://familiaris.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 914,
+        "name": "Spoločenstvo Lachaj Roi",
+        "file": "canal-914.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://lachajroi.sk/wp-content/uploads/2019/09/logo.png",
+            "source_page": "https://lachajroi.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 924,
+        "name": "Rodina BB",
+        "file": "canal-924.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "http://rodinabb.sk/wp-content/uploads/2022/07/logo10.png",
+            "source_page": "https://rodinabb.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 930,
+        "name": "Incheba Expo Bratislava",
+        "file": "canal-930.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "icon",
+            "source_url": "https://www.incheba.sk/wp-content/themes/goshop_child/images/favicons/128x128_a.png",
+            "source_page": "https://www.incheba.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 944,
+        "name": "Pútnický kostol Panny Márie Snežnej (Bratislava)",
+        "file": "venue-944.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "wikidata": "Q12769549",
+            "commons_title": "File:Kostol Panny Marie Sneznej01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Kostol_Panny_Marie_Sneznej01.jpg",
+            "author": "Lure",
+            "license": "CC BY 3.0",
+            "license_url": "https://creativecommons.org/licenses/by/3.0",
+            "source": "remote_attachment",
+            "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Kostol_Panny_Marie_Sneznej01.jpg/1280px-Kostol_Panny_Marie_Sneznej01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "source_name": "Kostol Panny Marie Sneznej01.jpg",
+            "source_link_text": null,
+            "source_size": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1041,
+        "name": "psychologicko-fyziatrické centrum Enoia",
+        "file": "canal-1041.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://enoia.sk/wp-content/uploads/2021/05/Prezentacia1-scaled.png",
+            "source_page": "https://enoia.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1082,
+        "name": "Opus Dei",
+        "file": "canal-1082.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://opusdei.org/logo-opusdei.png",
+            "source_page": "https://opusdei.org/en-us/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1096,
+        "name": "Projekt Radostná",
+        "file": "canal-1096.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "http://www.radostna.sk/wp-content/uploads/2021/04/header2.png",
+            "source_page": "https://www.radostna.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1120,
+        "name": "Správa Tatranského národného parku",
+        "file": "canal-1120.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.tanap.sk/wp-content/uploads/logo_TANAP_SK_horizontalne_podklad_PNG_maly.png",
+            "source_page": "https://www.tanap.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1006,
+        "name": "Pálffyho palác (Zámocká 47)",
+        "file": "venue-1006.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "wikidata": "Q7264050",
+            "commons_title": "File:Pálfiho palác na Zámockej 1.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:P%C3%A1lfiho_pal%C3%A1c_na_Z%C3%A1mockej_1.jpg",
+            "author": "Wizzard",
+            "license": "Public domain",
+            "license_url": null,
+            "source": "remote_attachment",
+            "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/P%C3%A1lfiho_pal%C3%A1c_na_Z%C3%A1mockej_1.jpg/1280px-P%C3%A1lfiho_pal%C3%A1c_na_Z%C3%A1mockej_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "source_name": "Pálfiho palác na Zámockej 1.jpg",
+            "source_link_text": null,
+            "source_size": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1193,
+        "name": "Vydavateľstvo Nové mesto",
+        "file": "canal-1193.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://nm.sk/wp-content/uploads/2022/02/logo-NM.sk_.png",
+            "source_page": "https://nm.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1195,
+        "name": "Železničná spoločnosť Slovensko, a. s",
+        "file": "canal-1195.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "og_image",
+            "source_url": "https://www.zssk.sk/wp-content/uploads/2021/06/20210610_Logo-ZSSK_1200x628px_v1-1.png",
+            "source_page": "https://www.zssk.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1255,
+        "name": "Slovenská filharmónia",
+        "file": "canal-1255.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.filharmonia.sk/sites/default/files/inline-images/stream-logo-bordova.png",
+            "source_page": "https://www.filharmonia.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1263,
+        "name": "WorldPriest",
+        "file": "canal-1263.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://www.worldpriest.com/wp-content/uploads/2025/12/WP.comFavIcon-300x300.png",
+            "source_page": "https://www.worldpriest.com"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1016,
+        "name": "Auditorium Conciliazione",
+        "file": "venue-1016.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "wikidata": "Q5650373",
+            "commons_title": "File:Auditorium Conciliazione 25 10 2020.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Auditorium_Conciliazione_25_10_2020.jpg",
+            "author": "Gustavo La Pizza",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "remote_attachment",
+            "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Auditorium_Conciliazione_25_10_2020.jpg/1280px-Auditorium_Conciliazione_25_10_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "source_name": "Auditorium Conciliazione 25 10 2020.jpg",
+            "source_link_text": null,
+            "source_size": null
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1337,
+        "name": "Katolícke hnutie žien Slovenska",
+        "file": "canal-1337.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.podelmesa.org/wp-content/uploads/2023/02/logo-postna-polievka.png",
+            "source_page": "https://www.podelmesa.org"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1358,
+        "name": "Miništranti",
+        "file": "canal-1358.jpg",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "og_image",
+            "source_url": "https://lh7-rt.googleusercontent.com/rd-sitesv-images-rt/APXyLQeyA3Bx0lrUIjElXZJNPKxpbjta4_Eded0z6ycPhjG0qfEm9uLqxsHT30oXty2qZupbCbmq3a5IpyhFbYVpodduT9-_nD8euHNtC3F7udjwYKZoenZAHPO3Ne42-AxdiaBBw4_TXQEMHzI1vZsa_iQdMR6XgISiY7qez_JLizJBwLbXk-5TkMsyGQDz3BYqGnwEmhuMmUzvAHgRwK8JR8A8wvqu4JIHjGLbBHOkkCE8SzSFpmhy86c-LErmLMydVsQ6ee60M5DdO6HabUaIjQ2M3lUybGIGwNCwtb5QwTZ7SAi-SMLJZqIoLMdf_kjUK0VSM3ctOtmiHtak2Yw=w16383",
+            "source_page": "https://sites.google.com/domka.sk/ministranti/info"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1455,
+        "name": "Iniciatíva Kresťan na vidieku",
+        "file": "canal-1455.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://krestannavidieku.sk/app/uploads/2021/01/cropped-cropped-knv_logo_obyc-1-300x300.png",
+            "source_page": "https://krestannavidieku.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1460,
+        "name": "Kongregácia sestier dominikánok bl. Imeldy",
+        "file": "canal-1460.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://dominikanky.sk/wp-content/uploads/2014/06/logo-OP-01.gif",
+            "source_page": "https://dominikanky.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1481,
+        "name": "PRE ŠUŇAVU o. z",
+        "file": "canal-1481.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://www.zajazerom.sk/wp-content/themes/zajazerom/img/favicon/apple-touch-icon.png",
+            "source_page": "https://www.zajazerom.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1503,
+        "name": "Jugend für das Leben",
+        "file": "canal-1503.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://jugendfuerdasleben.at/wp-content/uploads/2023/06/cropped-Favicon-180x180.png",
+            "source_page": "https://jugendfuerdasleben.at"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1557,
+        "name": "Považské múzeum v Žiline",
+        "file": "canal-1557.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://pmza.sk/wp-content/uploads/2022/01/logo_PM_horizontal.jpg",
+            "source_page": "https://www.pmza.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1583,
+        "name": "VIDES",
+        "file": "canal-1583.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://vides.sk/wp-content/uploads/2021/04/logo-mini-removebg-preview.png",
+            "source_page": "https://vides.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1690,
+        "name": "Dikastérium pre laikov, rodinu a život",
+        "file": "canal-1690.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.laityfamilylife.va/content/dam/laityfamilylife/sito/logo/internal-logo-it.png/_jcr_content/renditions/cq5dam.web.1280.1280.png",
+            "source_page": "https://www.laityfamilylife.va/content/laityfamilylife/it.html"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1693,
+        "name": "Rada mladez a univerzity",
+        "file": "canal-1693.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://mladez.kbs.sk/bundles/q7front/img/touch-icon-iphone.png",
+            "source_page": "https://mladez.kbs.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1764,
+        "name": "Deti Afriky",
+        "file": "canal-1764.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://detiafriky.sk/wp-content/uploads/2022/11/logo-deti-afriky-white.png",
+            "source_page": "https://detiafriky.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1766,
+        "name": "Medzinárodná federácia pre slobodu voľby terapie a sprevádzania",
+        "file": "canal-1766.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://iftccorg-aabc.kxcdn.com/wp-content/uploads/2023/10/iftcc-learning-logo-white.png",
+            "source_page": "https://iftcc.org/?v=7885444af42e"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1818,
+        "name": "Nitriansky samosprávny kraj",
+        "file": "canal-1818.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.unsk.sk/images/logo3.png",
+            "source_page": "https://www.unsk.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1857,
+        "name": "Evanjelická bohoslovecká fakulta UK v Bratislave",
+        "file": "canal-1857.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://fevth.uniba.sk/fileadmin/templates/img/logos/ebfuk_logo_h95.png",
+            "source_page": "https://fevth.uniba.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1860,
+        "name": "ProChrist",
+        "file": "canal-1860.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://prochrist20.evs.sk/wp-content/uploads/2020/01/unnamed.png",
+            "source_page": "https://prochrist20.evs.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1871,
+        "name": "Confraternity Sancti Iacobi",
+        "file": "canal-1871.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.caminodesantiago.sk/wp-content/uploads/logo-svatojakubska-cesta-na-slovensku-camino-biele.png",
+            "source_page": "https://www.caminodesantiago.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1883,
+        "name": "Kongregácia sestier Služobníčok Najsvätejšej Panny Márie Nepoškvrnene počatej",
+        "file": "canal-1883.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://sluzobnicky.sk/wp-content/uploads/2018/12/edmund20middle.png",
+            "source_page": "https://sluzobnicky.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1896,
+        "name": "Coworking Poprad",
+        "file": "canal-1896.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.coworkingpoprad.sk/wp-content/uploads/2021/12/logo.png",
+            "source_page": "https://www.coworkingpoprad.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1899,
+        "name": "katedrálny zbor Kyrillomethodeon, o. z",
+        "file": "canal-1899.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://kyrillomethodeon.grkatba.sk/wp-content/uploads/2024/12/kyrillomethodeon_logo.png",
+            "source_page": "https://kyrillomethodeon.grkatba.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1933,
+        "name": "Bratislava Mozart Festival",
+        "file": "canal-1933.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://bratislavamozartfestival.sk/apple-touch-icon.png",
+            "source_page": "https://bratislavamozartfestival.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1935,
+        "name": "Farnosť Bolešov",
+        "file": "canal-1935.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.farnostbolesov.sk/sites/default/files/Farsky_Urad_Bolesov-logo120.png",
+            "source_page": "https://www.farnostbolesov.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1952,
+        "name": "Premonštráti",
+        "file": "canal-1952.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "touch_icon",
+            "source_url": "https://premonstratike.sk/wp-content/uploads/2024/10/cropped-site2-180x180.png",
+            "source_page": "https://premonstratike.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1957,
+        "name": "CZ ECAV Poltár",
+        "file": "canal-1957.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://ecavpoltar.sk/wp-content/uploads/2023/09/cropped-cropped-Luthers-Rose-4.jpg",
+            "source_page": "https://ecavpoltar.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1964,
+        "name": "LOS ECAV",
+        "file": "canal-1964.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://ecavlos.sk/wp-content/uploads/2022/09/logo2.png",
+            "source_page": "https://www.ecavlos.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1982,
+        "name": "Kongregácia sestier Božského Vykupiteľa",
+        "file": "canal-1982.png",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "img",
+            "source_url": "https://www.sdr.sk/wp-content/uploads/2020/11/cropped-Znak_SDR-01-2.png",
+            "source_page": "https://www.sdr.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 770,
+        "name": "Gymnázium sv. Františka z Assisi",
+        "file": "canal-770.jpg",
+        "meta": {
+            "origin": "canal_website_photo",
+            "photo_source": "content",
+            "source_url": "https://www.gsf.sk/wp-content/uploads/2017/03/foto-uvod-onas.jpg",
+            "source_page": "https://www.gsf.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1046,
+        "name": "Obecný úrad Kostoľany pod Tribečom",
+        "file": "canal-1046.png",
+        "meta": {
+            "origin": "canal_website_photo",
+            "photo_source": "content",
+            "source_url": "https://www.kostolanypodtribecom.sk/data/1383/1383-info.png",
+            "source_page": "https://www.kostolanypodtribecom.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1153,
+        "name": "komunita Eben Ezer",
+        "file": "canal-1153.jpg",
+        "meta": {
+            "origin": "canal_website_photo",
+            "photo_source": "hero",
+            "source_url": "https://eben-ezer.sk/wp-content/uploads/2025/02/Eben-podcast-15002.jpg",
+            "source_page": "https://eben-ezer.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1997,
+        "name": "KB kouč - Mgr. Katarína Bujnová",
+        "file": "canal-1997.jpg",
+        "meta": {
+            "origin": "canal_website_logo",
+            "logo_source": "json_ld",
+            "source_url": "https://kbkouc.sk/assets/img/logo.jpg",
+            "source_page": "https://kbkouc.sk/"
+        }
+    }
+]
