@@ -39,6 +39,10 @@ return [
     // Timeout schválne krátky — Account nesmie brzdiť Event.
     'timeout' => (int) env('ACCOUNT_TIMEOUT', 4),
 
+    // Zápisy do Emailingu idú z fronty a z konzoly, nikto na ne nečaká.
+    // Prvé volanie po nečinnosti sa do 4 sekúnd nemusí zmestiť.
+    'mailing_timeout' => (int) env('ACCOUNT_MAILING_TIMEOUT', 15),
+
     // Vyhľadanie IČO je iná disciplína: Account pri ňom čaká na štátny register
     // (RPO/ARES) a sám si dáva 10 sekúnd. So spoločným 4-sekundovým stropom by
     // Event spojenie utínal skôr, než register stihne odpovedať — a hlásil by

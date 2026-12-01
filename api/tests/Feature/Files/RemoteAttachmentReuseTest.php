@@ -7,11 +7,13 @@ use App\Jobs\GenerateFileVariantsJob;
 use App\Models\Event;
 use App\Models\File;
 use App\Models\User;
+use App\Services\Files\FileDuplicator;
 use App\Services\Files\RemoteAttachmentPersister;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -105,6 +107,31 @@ class RemoteAttachmentReuseTest extends TestCase
         $this->assertNotSame($first->path, $second->path);
         $this->assertTrue(Storage::disk('public')->exists($first->path));
         $this->assertTrue(Storage::disk('public')->exists($second->path));
+    }
+
+    /** Originál zmazaný po variantoch pri kopírovaní nechýba — nie je čo hlásiť. */
+    #[Test]
+    public function a_deleted_original_is_skipped_without_a_warning(): void
+    {
+        Storage::fake('public');
+        Bus::fake();
+        $this->fakeDownload();
+
+        $first = $this->persist($this->event());
+        Storage::disk('public')->put('variants/large.png', 'large');
+        Storage::disk('public')->delete($first->path);
+        $first->update([
+            'large' => 'variants/large.png',
+            'meta' => array_merge($first->meta ?? [], ['variant_generation' => ['original_deleted' => true]]),
+        ]);
+
+        Log::spy();
+        $copy = app(FileDuplicator::class)->copyTo($first->fresh(), $this->event());
+
+        $this->assertNotNull($copy);
+        $this->assertTrue(Storage::disk('public')->exists($copy->large));
+        $this->assertSame($copy->large, $copy->path);
+        Log::shouldNotHaveReceived('warning');
     }
 
     /** Iný obsah na tom istom odkaze sa musí uložiť nanovo. */

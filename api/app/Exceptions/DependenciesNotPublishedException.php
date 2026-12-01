@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\JsonResponse;
 
@@ -10,8 +11,10 @@ use Illuminate\Http\JsonResponse;
  *
  * Nie je to obyčajné 422: front z neho stavia ponuku „publikovať aj ich",
  * takže okrem vety potrebuje aj strojovo čitateľný zoznam. Chytá sa na `code`.
+ *
+ * Je to bežná odpoveď používateľovi, nie porucha — do logu sa nehlási.
  */
-class DependenciesNotPublishedException extends \RuntimeException implements Responsable
+class DependenciesNotPublishedException extends \RuntimeException implements Responsable, ShouldntReport
 {
     public const CODE = 'dependencies_not_published';
 

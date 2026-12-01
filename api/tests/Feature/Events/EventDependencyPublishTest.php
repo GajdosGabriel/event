@@ -6,6 +6,7 @@ use App\Enums\ModelStatus;
 use App\Exceptions\DependenciesNotPublishedException;
 use App\Models\Event;
 use App\Models\Venue;
+use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestSupport\EventSetupTest;
 
@@ -36,6 +37,7 @@ class EventDependencyPublishTest extends EventSetupTest
     public function publishing_over_a_draft_venue_is_refused_with_a_machine_readable_code(): void
     {
         $event = $this->draftVenueEvent();
+        Exceptions::fake();
 
         $this->postJson('/api/dashboard/events/'.$event->id.'/publish')
             ->assertStatus(422)
@@ -43,6 +45,7 @@ class EventDependencyPublishTest extends EventSetupTest
             ->assertJsonPath('dependencies.0.type', 'venue');
 
         $this->assertSame(ModelStatus::Draft, $event->fresh()->status);
+        Exceptions::assertNothingReported();
     }
 
     #[Test]

@@ -261,7 +261,7 @@ class AccountClient
                 'email' => $email,
                 'unsubscribed' => true,
                 'changed_at' => now()->format(DATE_ATOM),
-            ]]);
+            ]], config('account.timeout')); // volá sa z požiadavky návštevníka
         } catch (\Throwable $e) {
             Log::warning('Account: odhlasenie z emailingu sa nepodarilo nahlasit', ['email' => $email, 'error' => $e->getMessage()]);
         }
@@ -297,7 +297,7 @@ class AccountClient
     ): int {
         $this->assertWritesAllowed();
 
-        return (int) $this->request()->post('/api/v1/mailing/events', array_filter([
+        return (int) $this->mailingRequest()->post('/api/v1/mailing/events', array_filter([
             'event' => $event,
             'email' => $email,
             'name' => $name,
@@ -319,7 +319,7 @@ class AccountClient
     {
         $this->assertWritesAllowed();
 
-        return (int) $this->request()->post('/api/v1/mailing/events/cancel', [
+        return (int) $this->mailingRequest()->post('/api/v1/mailing/events/cancel', [
             'ref' => ['type' => $refType, 'id' => (string) $refId],
             'except' => $except,
         ])->throw()->json('data.skipped');
@@ -335,7 +335,7 @@ class AccountClient
     {
         $this->assertWritesAllowed();
 
-        $this->request()->put('/api/v1/mailing/triggers', ['triggers' => $triggers])->throw();
+        $this->mailingRequest()->put('/api/v1/mailing/triggers', ['triggers' => $triggers])->throw();
     }
 
     /**
@@ -348,7 +348,7 @@ class AccountClient
     {
         $this->assertWritesAllowed();
 
-        $this->request()->put('/api/v1/mailing/tags', ['tags' => $tags])->throw();
+        $this->mailingRequest()->put('/api/v1/mailing/tags', ['tags' => $tags])->throw();
     }
 
     /**
@@ -358,11 +358,11 @@ class AccountClient
      * @param  array<int, array{email: string, name?: ?string, tags?: array<int, string>, attributes?: array<string, scalar>, permission_note?: string, permission_at?: string, organization_id?: string}>  $contacts
      * @return array{added: int, updated: int}
      */
-    public function upsertMailingContacts(array $contacts): array
+    public function upsertMailingContacts(array $contacts, ?int $timeout = null): array
     {
         $this->assertWritesAllowed();
 
-        return $this->request()->post('/api/v1/mailing/contacts', ['contacts' => $contacts])->throw()->json('data');
+        return $this->mailingRequest($timeout)->post('/api/v1/mailing/contacts', ['contacts' => $contacts])->throw()->json('data');
     }
 
     /**
@@ -375,7 +375,7 @@ class AccountClient
     {
         $this->assertWritesAllowed();
 
-        $this->request()->post('/api/v1/mailing/contacts/remove', ['emails' => $emails])->throw();
+        $this->mailingRequest()->post('/api/v1/mailing/contacts/remove', ['emails' => $emails])->throw();
     }
 
     /* ---------------------------------------------------------------
@@ -450,6 +450,12 @@ class AccountClient
             ->withHeaders(['Accept-Language' => app()->getLocale()])
             ->timeout($timeout ?? config('account.timeout'))
             ->baseUrl(config('account.url'));
+    }
+
+    /** Volania Emailingu bežia na pozadí, preto dlhší strop. */
+    protected function mailingRequest(?int $timeout = null): PendingRequest
+    {
+        return $this->request($timeout ?? config('account.mailing_timeout'));
     }
 
     protected function throwValidationErrors(Response $response): void

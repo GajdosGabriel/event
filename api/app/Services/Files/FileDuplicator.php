@@ -70,10 +70,14 @@ class FileDuplicator
 
         $paths = [];
 
+        // Originál zmazaný po vygenerovaní variantov: `path` v riadku ostáva,
+        // ale na disku nič nie je a byť nemá (viď GenerateFileVariantsJob).
+        $originalDeleted = data_get($file->meta, 'variant_generation.original_deleted') === true;
+
         foreach (['path', 'thumb', 'large'] as $column) {
             $original = (string) ($file->{$column} ?? '');
 
-            if ($original === '') {
+            if ($original === '' || ($column === 'path' && $originalDeleted)) {
                 continue;
             }
 
