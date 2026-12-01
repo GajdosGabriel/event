@@ -427,6 +427,20 @@ function saveFilters(query: Record<string, string>, page: number) {
   } catch { /* bez úložiska si zoznam filtre len nepamätá */ }
 }
 
+/**
+ * Filter platí len v zozname, kde bol nastavený. Pri prechode z kanálov do
+ * eventov či miest sa uložené filtre ostatných zoznamov zahodia; detail a
+ * „Späť" na ten istý zoznam ich nechá.
+ */
+function clearOtherListFilters() {
+  try {
+    const prefix = 'resource-index-filters:'
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix) && key !== storageKey.value) localStorage.removeItem(key)
+    }
+  } catch { /* bez úložiska nie je čo čistiť */ }
+}
+
 function savedFilters(): LocationQuery | null {
   try {
     const raw = localStorage.getItem(storageKey.value)
@@ -526,6 +540,7 @@ watch(() => [props.resource, scope.value], () => {
 
 /** Adresa bez parametrov = návrat na zoznam, nie žiadosť o čistý výpis. */
 function loadFromQueryOrSaved() {
+  clearOtherListFilters()
   const saved = Object.keys(route.query).length === 0 ? savedFilters() : null
   if (saved) {
     filtersFromQuery(saved)

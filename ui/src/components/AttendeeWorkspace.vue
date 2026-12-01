@@ -117,10 +117,10 @@
                 <span class="tabular-nums">{{ ticket.id }}</span>
               </td>
               <td class="px-4 py-3">
-                <span class="cell-name font-medium text-slate-900" :title="surnameFirst(ticket.holderName)">{{ surnameFirst(ticket.holderName) || ticket.holderEmail }}</span>
-                <!-- Kontakt priamo v riadku — organizátor sa môže ozvať bez rozbaľovania. -->
+                <span class="cell-name font-medium text-slate-900" :title="surnameFirst(ticket.holderName)">{{ surnameFirst(ticket.holderName) || (auth.isSuperAdmin ? ticket.holderEmail : '') }}</span>
+                <!-- Kontakt priamo v riadku; e-mail vidí len super-admin. -->
                 <span class="block text-xs font-normal text-slate-500" @click.stop>
-                  <a v-if="ticket.holderEmail" :href="`mailto:${ticket.holderEmail}`" class="text-blue-700 hover:underline">{{ ticket.holderEmail }}</a>
+                  <a v-if="auth.isSuperAdmin && ticket.holderEmail":href="`mailto:${ticket.holderEmail}`" class="text-blue-700 hover:underline">{{ ticket.holderEmail }}</a>
                   <template v-if="ticket.holderPhone">
                     · <a :href="`tel:${ticket.holderPhone}`" class="text-blue-700 hover:underline">{{ ticket.holderPhone }}</a>
                   </template>
@@ -370,6 +370,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppPaginator from '@/components/AppPaginator.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useClientPagination } from '@/composables/useClientPagination'
 import FormField from '@/components/FormField.vue'
 import ResourceFilterBar, { type FilterOption } from '@/components/ResourceFilterBar.vue'
@@ -410,6 +411,7 @@ import type { EventInterestItem, EventMessageItem, PaginatedResponse, QuestionIt
 import { formatPrice } from '@/utils/money'
 import { seatName, surnameFirst } from '@/utils/userDisplay'
 
+const auth = useAuthStore()
 const props = defineProps<{ eventId: number; eventName?: string }>()
 /** Zoznam sa zmenil — stránka si obnoví svoje počty a prehľad. */
 const emit = defineEmits<{ changed: [] }>()
