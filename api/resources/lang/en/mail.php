@@ -543,7 +543,7 @@ return [
         ],
         'organizer' => [
             'owner' => 'Organiser notified: :email',
-            'invitation' => 'Nobody manages the channel — a takeover invitation was sent to :email.',
+            'invitation' => 'Nobody manages the channel — a takeover invitation was sent to :email. The channel is waiting to be taken over – if the organizer replies, ask them to register and take it over. They can then communicate directly with the registered visitor and answer their questions about the event.',
             'none' => 'The organiser could not be reached — no email on the event or channel. Please contact them manually.',
             'muted' => 'The organiser was not notified — the channel owners turned off sign-up notifications.',
             'collection' => 'The organiser was not notified — the event is in a collection channel, which cannot be taken over. Please contact them manually.',

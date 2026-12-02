@@ -542,7 +542,7 @@ return [
         ],
         'organizer' => [
             'owner' => 'Veranstalter benachrichtigt: :email',
-            'invitation' => 'Niemand verwaltet den Kanal — Übernahme-Einladung an :email gesendet.',
+            'invitation' => 'Niemand verwaltet den Kanal — Übernahme-Einladung an :email gesendet. Der Kanal wartet auf Übernahme – antwortet der Veranstalter, bitten Sie ihn, sich zu registrieren und den Kanal zu übernehmen. Danach kann er direkt mit dem angemeldeten Besucher kommunizieren und auch dessen Fragen zur Veranstaltung beantworten.',
             'none' => 'Veranstalter nicht erreichbar — keine E-Mail bei Veranstaltung oder Kanal. Bitte manuell kontaktieren.',
             'muted' => 'Veranstalter nicht benachrichtigt — die Kanalinhaber haben Anmeldebenachrichtigungen deaktiviert.',
             'collection' => 'Veranstalter nicht benachrichtigt — die Veranstaltung liegt in einem Sammelkanal, der nicht übernommen werden kann. Bitte manuell kontaktieren.',

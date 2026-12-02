@@ -579,7 +579,7 @@ return [
         ],
         'organizer' => [
             'owner' => 'Organizátor dostal správu: :email',
-            'invitation' => 'Kanál nikto nespravuje – ponuka prevzatia odišla na :email.',
+            'invitation' => 'Kanál nikto nespravuje – ponuka prevzatia odišla na :email. Kanál čaká na prevzatie – ak organizátor odpovie, napíšte mu, nech sa zaregistruje a kanál prevezme. Potom môže s prihláseným návštevníkom komunikovať priamo a zodpovedať aj jeho otázky o akcii.',
             'none' => 'Organizátora sa nepodarilo osloviť – pri podujatí ani kanáli chýba e-mail. Kontaktujte organizátora ručne.',
             'muted' => 'Organizátorovi správa neodišla – vlastníci kanála si upozornenia na prihlášky vypli.',
             'collection' => 'Organizátorovi správa neodišla – podujatie je v zbernom kanáli, ktorý sa prevziať nedá. Kontaktujte organizátora ručne.',
