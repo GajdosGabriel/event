@@ -446,6 +446,12 @@ const en: Messages = {
     },
   },
   organizations: {
+    accountLink: {
+      pendingOwner: 'A company with this ID number is already on record. We sent a confirmation request to its billing e-mail. Until it is confirmed, billing details are neither saved nor shown.',
+      pendingOperator: 'A company with this ID number is already on record. The registry operator will review the request. Until then, billing details are neither saved nor shown.',
+      rejected: 'The link to the company with this ID number was rejected. Check the ID number. The same request can be sent again in a week.',
+      conflict: 'The link was confirmed, but another organisation here already uses this company.',
+    },
     list: {
       title: 'Organizations',
       create: 'New organization',

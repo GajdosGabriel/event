@@ -7,6 +7,7 @@ return [
     ],
 
     'account' => [
+        'already_linked' => 'Firma s tímto IČO je tu už zavedena jako jiná organizace.',
         'disabled' => 'Napojení na Account není nastaveno.',
         'lookup_timeout' => 'Rejstřík neodpověděl včas. Zkus to znovu nebo údaje vyplň ručně.',
         'lookup_failed' => 'Rejstřík je momentálně nedostupný.',

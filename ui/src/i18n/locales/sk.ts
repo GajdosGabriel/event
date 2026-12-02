@@ -470,6 +470,12 @@ const sk = {
   // Formulár organizácie. Zoznam chýbajúcich údajov ({fields}) skladá Account
   // a posiela ho už preložený — tu je len veta okolo neho.
   organizations: {
+    accountLink: {
+      pendingOwner: 'Firma s týmto IČO už v evidencii je. Na jej fakturačný e-mail sme poslali žiadosť o potvrdenie. Kým ju nepotvrdí, fakturačné údaje sa neukladajú ani nezobrazujú.',
+      pendingOperator: 'Firma s týmto IČO už v evidencii je. Žiadosť o napojenie posúdi prevádzkovateľ evidencie. Dovtedy sa fakturačné údaje neukladajú ani nezobrazujú.',
+      rejected: 'Napojenie na firmu s týmto IČO bolo zamietnuté. Skontroluj IČO. Tú istú žiadosť možno poslať znova o týždeň.',
+      conflict: 'Napojenie bolo potvrdené, ale túto firmu tu už používa iná organizácia.',
+    },
     list: {
       title: 'Organizácie',
       create: 'Nová organizácia',

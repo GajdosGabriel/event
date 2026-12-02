@@ -502,6 +502,12 @@ export interface MunicipalityItem {
 }
 
 // Organization
+export interface OrganizationAccountLink {
+  status: 'pending' | 'rejected' | 'conflict'
+  /** Komu žiadosť prišla: majiteľovi firmy, alebo prevádzkovateľovi evidencie. */
+  delivery: 'owner' | 'operator' | null
+}
+
 export interface OrganizationItem {
   id: number
   title: string
@@ -522,6 +528,8 @@ export interface OrganizationItem {
   accountSyncedAt: string | null
   /** Fakturačné údaje z Accountu. Vyplnené len v detaile, nie vo výpise. */
   account: OrganizationAccountData | null
+  /** Nevybavená žiadosť o napojenie na firmu, ktorú používa niekto iný. */
+  accountLink: OrganizationAccountLink | null
   /** Počet kanálov, ktoré pod firmou fakturujú. Vo výpise aj v detaile. */
   canalsCount: number
   /** Kanály aj s tímom. Naplnené len v detaile — vo výpise je prázdne pole. */

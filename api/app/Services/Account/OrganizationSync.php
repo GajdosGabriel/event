@@ -46,6 +46,14 @@ class OrganizationSync
         'invoice_language', 'invoice_delivery', 'supplier_number',
     ];
 
+    /** Stav žiadosti o napojenie (`organizations.account_link_status`). */
+    public const LINK_PENDING = 'pending';
+
+    public const LINK_REJECTED = 'rejected';
+
+    /** Schválená, ale firmu tu medzitým drží iná organizácia. */
+    public const LINK_CONFLICT = 'conflict';
+
     public function __construct(private readonly AccountClient $account) {}
 
     /**
@@ -57,11 +65,17 @@ class OrganizationSync
      * @param  array<string, mixed>  $input  fakturačné polia z formulára
      * @return array<string, mixed>|null údaje firmy z Accountu
      *
-     * @throws \Illuminate\Validation\ValidationException chyby validácie z Accountu
+     * @throws ValidationException chyby validácie z Accountu
      */
     public function push(Organization $organization, array $input): ?array
     {
         if (! $this->account->enabled()) {
+            return null;
+        }
+
+        // Kým žiadosť o napojenie nie je vybavená, uloženie bez IČO nesmie
+        // v Accounte potichu založiť druhú, prázdnu firmu.
+        if ($organization->account_link_status !== null && blank(Arr::get($input, 'ico'))) {
             return null;
         }
 
@@ -76,7 +90,12 @@ class OrganizationSync
         try {
             $data = $organization->isLinkedToAccount()
                 ? $this->account->updateOrganization($organization->account_uuid, $payload)
-                : $this->account->createOrLinkOrganization($payload + ['external_ref' => (string) $organization->id]);
+                : $this->account->createOrLinkOrganization($payload + [
+                    'external_ref' => (string) $organization->id,
+                    // Do e-mailu majiteľovi firmy, keby bolo treba jeho súhlas.
+                    'requester_name' => auth()->user()?->displayName(),
+                    'requester_email' => auth()->user()?->email,
+                ]);
         } catch (ValidationException $e) {
             throw $this->prefixErrors($e);
         } catch (HttpException $e) {
@@ -113,12 +132,89 @@ class OrganizationSync
                 );
         }
 
-        $organization->forceFill([
-            'account_uuid' => $data['id'] ?? $organization->account_uuid,
-            'account_synced_at' => now(),
-        ])->save();
+        if (isset($data['request_id'])) {
+            $this->rememberRequest($organization, $data);
+
+            return null;
+        }
+
+        $uuid = $data['id'] ?? $organization->account_uuid;
+
+        // Account firmu podľa IČO nezakladá druhýkrát. Ak ju tu už drží iná
+        // organizácia, bez tejto kontroly by to skončilo porušením unikátneho kľúča.
+        if ($uuid !== null && $this->linkedElsewhere($organization, $uuid)) {
+            throw ValidationException::withMessages([
+                'account.ico' => __('organizations.account.already_linked'),
+            ]);
+        }
+
+        $this->link($organization, $uuid);
 
         return $data;
+    }
+
+    /**
+     * Spýta sa Accountu, ako dopadla čakajúca žiadosť o napojenie. Po
+     * schválení vznikne väzba a údaje firmy sa začnú čítať z Accountu.
+     */
+    public function refreshLinkRequest(Organization $organization): void
+    {
+        if ($organization->account_link_status !== self::LINK_PENDING) {
+            return;
+        }
+
+        $request = $this->account->linkRequest($organization->account_request_uuid);
+        $status = $request['status'] ?? null;
+
+        if ($status === 'rejected') {
+            $organization->forceFill(['account_link_status' => self::LINK_REJECTED])->save();
+
+            return;
+        }
+
+        $uuid = $request['organization_id'] ?? null;
+
+        if ($status !== 'approved' || $uuid === null) {
+            return;
+        }
+
+        if ($this->linkedElsewhere($organization, $uuid)) {
+            $organization->forceFill(['account_link_status' => self::LINK_CONFLICT])->save();
+
+            return;
+        }
+
+        $this->link($organization, $uuid);
+    }
+
+    /** @param  array<string, mixed>  $request */
+    protected function rememberRequest(Organization $organization, array $request): void
+    {
+        $organization->forceFill([
+            'account_request_uuid' => $request['request_id'],
+            'account_link_status' => $request['status'] === 'rejected' ? self::LINK_REJECTED : self::LINK_PENDING,
+            'account_request_delivery' => $request['delivery'] ?? null,
+        ])->save();
+    }
+
+    protected function link(Organization $organization, ?string $uuid): void
+    {
+        $organization->forceFill([
+            'account_uuid' => $uuid,
+            'account_synced_at' => now(),
+            'account_request_uuid' => null,
+            'account_link_status' => null,
+            'account_request_delivery' => null,
+        ])->save();
+    }
+
+    /** Drží väzbu na tú istú firmu v Accounte už iná organizácia? */
+    protected function linkedElsewhere(Organization $organization, string $uuid): bool
+    {
+        return Organization::withTrashed()
+            ->where('account_uuid', $uuid)
+            ->whereKeyNot($organization->getKey())
+            ->exists();
     }
 
     /** Fakturačné údaje firmy na zobrazenie v Evente (z cache, ak sa dá). */

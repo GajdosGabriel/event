@@ -446,6 +446,12 @@ const de: Messages = {
     },
   },
   organizations: {
+    accountLink: {
+      pendingOwner: 'Eine Firma mit dieser Identifikationsnummer ist bereits erfasst. Wir haben eine Bestätigungsanfrage an ihre Rechnungs-E-Mail geschickt. Bis zur Bestätigung werden Rechnungsdaten weder gespeichert noch angezeigt.',
+      pendingOperator: 'Eine Firma mit dieser Identifikationsnummer ist bereits erfasst. Der Betreiber des Verzeichnisses prüft die Anfrage. Bis dahin werden Rechnungsdaten weder gespeichert noch angezeigt.',
+      rejected: 'Die Verknüpfung mit der Firma mit dieser Identifikationsnummer wurde abgelehnt. Prüfe die Nummer. Dieselbe Anfrage kann in einer Woche erneut gesendet werden.',
+      conflict: 'Die Verknüpfung wurde bestätigt, aber eine andere Organisation nutzt diese Firma hier bereits.',
+    },
     list: {
       title: 'Organisationen',
       create: 'Neue Organisation',

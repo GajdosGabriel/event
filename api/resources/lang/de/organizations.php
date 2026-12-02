@@ -7,6 +7,7 @@ return [
     ],
 
     'account' => [
+        'already_linked' => 'Eine Firma mit dieser Identifikationsnummer ist hier bereits als andere Organisation erfasst.',
         'disabled' => 'Die Anbindung an Account ist nicht eingerichtet.',
         'lookup_timeout' => 'Das Register hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut oder tragen Sie die Daten manuell ein.',
         'lookup_failed' => 'Das Register ist derzeit nicht erreichbar.',

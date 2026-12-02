@@ -52,6 +52,7 @@ class OrganizationController extends Controller
     {
         $organization = $this->organizationRepository->adminShow($id);
         $this->authorize('view', $organization);
+        $this->accountSync->refreshLinkRequest($organization);
 
         return response()->json(
             (new OrganizationResource($organization))->withAccount($this->accountSync->pull($organization))

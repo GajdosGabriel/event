@@ -68,6 +68,30 @@ class AccountClient
     }
 
     /**
+     * Stav žiadosti o napojenie na cudziu firmu. Zlyhanie vráti `null` –
+     * žiadosť ostáva čakať a spýtame sa nabudúce.
+     *
+     * @return array{status: string, organization_id: ?string}|null
+     */
+    public function linkRequest(string $uuid): ?array
+    {
+        if (! $this->enabled()) {
+            return null;
+        }
+
+        try {
+            return $this->request()->get("/api/v1/link-requests/{$uuid}")->throw()->json('data');
+        } catch (\Throwable $e) {
+            Log::warning('Account: stav ziadosti o napojenie sa nepodarilo nacitat', [
+                'request' => $uuid,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
      * Vyhľadanie firmy v registri (RPO pre SK, ARES pre CZ) podľa IČO.
      * Slúži na predvyplnenie formulára, preto zlyhanie nie je chyba —
      * používateľ údaje jednoducho dopíše ručne.
@@ -125,6 +149,9 @@ class AccountClient
      * projektu, iba sa na ňu naviažeme. Preto sa NIKDY nevolá vlastné
      * "create"; inak by tá istá firma vznikla trikrát a centrálna
      * evidencia by stratila zmysel.
+     *
+     * Keď firmu používa už niekto iný, Account ju hneď nenapojí: odpovie 202
+     * a namiesto firmy vráti `request_id` a stav žiadosti.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

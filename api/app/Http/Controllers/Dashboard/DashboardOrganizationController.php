@@ -63,9 +63,13 @@ class DashboardOrganizationController extends Controller
         // Fakturačné údaje (IČO, DIČ, IBAN) nie sú pre celý tím — dramaturg
         // vidí profil organizátora, ale nie firemné doklady. Account sa preto
         // ani nevolá, keď na ne používateľ právo nemá.
-        $account = $this->authorizesBilling($organization)
-            ? $this->accountSync->pull($organization)
-            : null;
+        $account = null;
+
+        if ($this->authorizesBilling($organization)) {
+            // Rozhodnutie o čakajúcej žiadosti sa zistí pri otvorení detailu.
+            $this->accountSync->refreshLinkRequest($organization);
+            $account = $this->accountSync->pull($organization);
+        }
 
         return response()->json(
             (new OrganizationResource($organization))->withAccount($account)

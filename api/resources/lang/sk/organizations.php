@@ -10,6 +10,7 @@ return [
     // Napojenie na Account (App\Services\Account). Vidí ich používateľ vo
     // formulári firmy, preto sú v jeho jazyku, nie v jazyku servera.
     'account' => [
+        'already_linked' => 'Firma s týmto IČO je tu už zavedená ako iná organizácia.',
         'disabled' => 'Napojenie na Account nie je nastavené.',
         'lookup_timeout' => 'Register neodpovedal načas. Skús to znova alebo údaje vyplň ručne.',
         'lookup_failed' => 'Register je momentálne nedostupný.',

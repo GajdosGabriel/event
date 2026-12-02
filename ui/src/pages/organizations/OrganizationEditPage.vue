@@ -10,6 +10,13 @@
       </p>
       <p v-if="serverError" ref="errorBanner" class="text-red-600 mt-2">{{ serverError }}</p>
 
+      <!-- Firmu s týmto IČO používa už niekto iný: kým napojenie nepotvrdí,
+           fakturačné údaje sa neukladajú ani nezobrazujú. -->
+      <div v-if="accountLinkMessage" role="status"
+        class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        {{ accountLinkMessage }}
+      </div>
+
       <!-- Chýbajúce fakturačné údaje patria nad formulár: inak si ich všimne
            až ten, kto sa doscrolluje k fakturačnému bloku. -->
       <div v-if="missingBilling.length"
@@ -279,7 +286,7 @@ import {
   detachCanalFromOrganization,
 } from '@/api/organizations'
 import { indexCanals } from '@/api/canals'
-import type { CanalItem, OrganizationAccountData, OrganizationCanal } from '@/types'
+import type { CanalItem, OrganizationAccountData, OrganizationAccountLink, OrganizationCanal } from '@/types'
 import { t, plural } from '@/i18n'
 import { useToast } from '@/composables/useToast'
 import { useFormOptions } from '@/composables/useFormOptions'
@@ -348,6 +355,18 @@ const subjectHint = computed(() =>
 
 const account = ref(accountToForm(null))
 const accountData = ref<OrganizationAccountData | null>(null)
+const accountLink = ref<OrganizationAccountLink | null>(null)
+
+const accountLinkMessage = computed(() => {
+  const link = accountLink.value
+  if (!link) return null
+  if (link.status === 'rejected') return t('organizations.accountLink.rejected')
+  if (link.status === 'conflict') return t('organizations.accountLink.conflict')
+
+  return link.delivery === 'operator'
+    ? t('organizations.accountLink.pendingOperator')
+    : t('organizations.accountLink.pendingOwner')
+})
 
 /* Kanály firmy a ich tímy. Ľudia sa k firme nepriraďujú priamo — členom
    sa je v kanáli, preto sa tu pripája a odpája kanál, nie používateľ. */
@@ -519,6 +538,7 @@ onMounted(async () => {
       status: o.status,
     }
     accountData.value = o.account
+    accountLink.value = o.accountLink
     account.value = accountToForm(o.account)
     canals.value = o.canals
     applyWebsiteIssue(o)
@@ -590,11 +610,14 @@ async function submit() {
   try {
     if (isCreate.value) {
       const o = await createOrganization(scope.value, payload)
+      // Čakajúcu žiadosť vysvetlí upozornenie na stránke úpravy.
       toast.success(t(o.accountUuid ? 'organizations.form.createdAndSent' : 'organizations.form.created'))
+      accountLink.value = o.accountLink
       router.replace(`${prefix.value}/organizations/${o.id}/edit`)
     } else {
       const o = await updateOrganization(scope.value, Number(route.params['id']), payload)
       accountData.value = o.account
+      accountLink.value = o.accountLink
       toast.success(t('organizations.form.saved'))
       await reloadWebsiteIssue()
     }

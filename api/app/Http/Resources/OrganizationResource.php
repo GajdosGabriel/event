@@ -62,6 +62,10 @@ class OrganizationResource extends JsonResource
             'account_uuid' => $this->account_uuid,
             'account_synced_at' => $this->account_synced_at,
             'account' => $this->account,
+            // Nevybavená žiadosť o napojenie na firmu, ktorú používa niekto iný.
+            'account_link' => $this->account_link_status
+                ? ['status' => $this->account_link_status, 'delivery' => $this->account_request_delivery]
+                : null,
 
             /*
              * Komu firma patrí. Ľudia pod ňou nevisia priamo — členstvo drží

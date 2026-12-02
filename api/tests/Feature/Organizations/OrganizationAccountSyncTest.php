@@ -449,4 +449,123 @@ class OrganizationAccountSyncTest extends UserSetupTest
             'organization_id' => $organization->getKey(),
         ])->save();
     }
+
+    #[Test]
+    public function a_company_used_by_someone_else_waits_for_approval(): void
+    {
+        $status = 'pending';
+
+        Http::fake([
+            'https://account.test/api/v1/organizations' => Http::response(['data' => [
+                'request_id' => '5f0c1a52-0000-4000-8000-000000000001',
+                'status' => 'pending', 'delivery' => 'owner', 'organization_id' => null,
+            ]], 202),
+            'https://account.test/api/v1/link-requests/*' => function () use (&$status) {
+                return Http::response(['data' => [
+                    'request_id' => '5f0c1a52-0000-4000-8000-000000000001',
+                    'status' => $status, 'delivery' => 'owner',
+                    'organization_id' => $status === 'approved' ? '11111111-2222-3333-4444-555555555555' : null,
+                ]]);
+            },
+            'https://account.test/api/v1/organizations/*' => Http::response([
+                'data' => ['id' => '11111111-2222-3333-4444-555555555555', 'identifiers' => ['ico' => '00312037']],
+            ]),
+        ]);
+
+        $id = $this->postJson('/api/dashboard/organizations', [
+            'title' => 'Cudzia firma',
+            'status' => 'draft',
+            'account' => ['ico' => '00312037'],
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('account_uuid', null)
+            ->assertJsonPath('account_link.status', 'pending')
+            ->json('id');
+
+        $organization = Organization::findOrFail($id);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://account.test/api/v1/organizations'
+            && $request['external_ref'] === (string) $organization->id
+            && filled($request['requester_name'])
+            && filled($request['requester_email']));
+
+        $this->getJson("/api/dashboard/organizations/{$organization->id}")
+            ->assertOk()
+            ->assertJsonPath('account_uuid', null)
+            ->assertJsonPath('account', null)
+            ->assertJsonPath('account_link.status', 'pending');
+
+        $status = 'approved';
+
+        $this->getJson("/api/dashboard/organizations/{$organization->id}")
+            ->assertOk()
+            ->assertJsonPath('account_uuid', '11111111-2222-3333-4444-555555555555')
+            ->assertJsonPath('account.identifiers.ico', '00312037')
+            ->assertJsonPath('account_link', null);
+    }
+
+    #[Test]
+    public function a_rejected_request_never_links_the_company(): void
+    {
+        Http::fake([
+            'https://account.test/api/v1/organizations' => Http::response(['data' => [
+                'request_id' => '5f0c1a52-0000-4000-8000-000000000001',
+                'status' => 'pending', 'delivery' => 'operator', 'organization_id' => null,
+            ]], 202),
+            'https://account.test/api/v1/link-requests/*' => Http::response(['data' => [
+                'request_id' => '5f0c1a52-0000-4000-8000-000000000001',
+                'status' => 'rejected', 'delivery' => 'operator', 'organization_id' => null,
+            ]]),
+        ]);
+
+        $id = $this->postJson('/api/dashboard/organizations', [
+            'title' => 'Cudzia firma',
+            'status' => 'draft',
+            'account' => ['ico' => '00312037'],
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('account_uuid', null)
+            ->assertJsonPath('account_link.status', 'pending')
+            ->json('id');
+
+        $organization = Organization::findOrFail($id);
+
+        $this->getJson("/api/dashboard/organizations/{$organization->id}")
+            ->assertOk()
+            ->assertJsonPath('account_uuid', null)
+            ->assertJsonPath('account_link.status', 'rejected');
+    }
+
+    /** Uloženie profilu bez IČO nesmie v Accounte založiť druhú, prázdnu firmu. */
+    #[Test]
+    public function saving_without_ico_while_waiting_sends_nothing(): void
+    {
+        Http::fake([
+            'https://account.test/api/v1/organizations' => Http::response(['data' => [
+                'request_id' => '5f0c1a52-0000-4000-8000-000000000001',
+                'status' => 'pending', 'delivery' => 'owner', 'organization_id' => null,
+            ]], 202),
+        ]);
+
+        $id = $this->postJson('/api/dashboard/organizations', [
+            'title' => 'Cudzia firma',
+            'status' => 'draft',
+            'account' => ['ico' => '00312037'],
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('account_uuid', null)
+            ->assertJsonPath('account_link.status', 'pending')
+            ->json('id');
+
+        $organization = Organization::findOrFail($id);
+
+        $this->putJson("/api/dashboard/organizations/{$organization->id}", [
+            'title' => 'Cudzia firma',
+            'status' => 'draft',
+            'account' => ['ico' => '', 'country' => 'SK'],
+        ])->assertOk();
+
+        Http::assertSentCount(1);
+        $this->assertSame('pending', $organization->fresh()->account_link_status);
+    }
 }

@@ -446,6 +446,12 @@ const cs: Messages = {
     },
   },
   organizations: {
+    accountLink: {
+      pendingOwner: 'Firma s tímto IČO už v evidenci je. Na její fakturační e-mail jsme poslali žádost o potvrzení. Dokud ji nepotvrdí, fakturační údaje se neukládají ani nezobrazují.',
+      pendingOperator: 'Firma s tímto IČO už v evidenci je. Žádost o napojení posoudí provozovatel evidence. Do té doby se fakturační údaje neukládají ani nezobrazují.',
+      rejected: 'Napojení na firmu s tímto IČO bylo zamítnuto. Zkontroluj IČO. Stejnou žádost lze poslat znovu za týden.',
+      conflict: 'Napojení bylo potvrzeno, ale tuto firmu tu už používá jiná organizace.',
+    },
     list: {
       title: 'Organizace',
       create: 'Nová organizace',

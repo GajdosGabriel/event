@@ -34,6 +34,7 @@ function mapOrg(raw: Record<string, unknown>): OrganizationItem {
     accountUuid: (raw['account_uuid'] as string) ?? null,
     accountSyncedAt: (raw['account_synced_at'] as string) ?? null,
     account: (raw['account'] as OrganizationAccountData) ?? null,
+    accountLink: (raw['account_link'] as OrganizationItem['accountLink']) ?? null,
     // Kanály nesie len detail — výpis vracia iba počet, inak by to bol
     // dotaz na riadok.
     canalsCount: (raw['canals_count'] as number) ?? 0,

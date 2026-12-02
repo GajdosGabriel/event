@@ -7,6 +7,7 @@ return [
     ],
 
     'account' => [
+        'already_linked' => 'A company with this ID number is already registered here as another organisation.',
         'disabled' => 'The Account integration is not configured.',
         'lookup_timeout' => 'The register did not answer in time. Try again or fill the data in manually.',
         'lookup_failed' => 'The register is currently unavailable.',
