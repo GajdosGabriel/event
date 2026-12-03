@@ -1,0 +1,402 @@
+[
+ {
+  "type": "canal",
+  "id": 20,
+  "name": "OZ Rodinné spoločenstvo ECAV na Slovensku",
+  "file": "canal-20.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://vdecav.sk/wp-content/uploads/2019/02/cropped-lutheran-rose-1-180x180.png",
+   "page": "https://vdecav.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 63,
+  "name": "Pápežské misijné diela na Slovensku",
+  "file": "canal-63.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://misijnediela.sk/wp-content/uploads/2018/09/cropped-pmd-logo-transparent-180x180.png",
+   "page": "https://misijnediela.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 75,
+  "name": "Duchovné centrum Lukov dvor",
+  "file": "canal-75.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://misionari.sk/base/logo/msc.png",
+   "page": "https://misionari.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 85,
+  "name": "Katolícka univerzita v Ružomberku",
+  "file": "canal-85.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.ku.sk/favicons/apple-touch-icon.png",
+   "page": "https://www.ku.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 90,
+  "name": "Konferencia biskupov Slovenska",
+  "file": "canal-90.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.kbs.sk/img/default/apple-touch-icon.png",
+   "page": "https://www.kbs.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 91,
+  "name": "tkkbs.sk",
+  "file": "canal-91.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.tkkbs.sk/Apple-Touch-Icon.png",
+   "page": "https://www.tkkbs.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 99,
+  "name": "Rádio Mária Slovensko",
+  "file": "canal-99.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.radiomaria.sk/wp-content/themes/radiomaria/img/LogoSK.png",
+   "page": "https://www.radiomaria.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 133,
+  "name": "Misionári Najsvätejšieho Srdca Ježišovho",
+  "file": "canal-133.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://misionari.sk/base/logo/msc.png",
+   "page": "https://misionari.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 151,
+  "name": "Občianske združenie Nenápadní hrdinovia",
+  "file": "canal-151.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.november89.eu/wp-content/themes/Minimal/images/logo.png",
+   "page": "https://www.november89.eu"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 159,
+  "name": "Ústav pamäti národa",
+  "file": "canal-159.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.upn.gov.sk/assets/upn/images/upn-logo-smaller.png",
+   "page": "https://www.upn.gov.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 161,
+  "name": "Rehoľa menších bratov (františkáni)",
+  "file": "canal-161.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://frantiskani.sk/wp-content/uploads/2023/05/fav-icon-300x300.png",
+   "page": "https://frantiskani.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 162,
+  "name": "Exercičný dom svätého Ignáca z Loyoly",
+  "file": "canal-162.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://jezuiti.sk/wp-content/uploads/2018/02/jezuiti-logo.png",
+   "page": "https://jezuiti.sk/duchovne-cvicenia/exercicny-dom-presov/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 196,
+  "name": "Sigord - Centrum pre rodinu",
+  "file": "canal-196.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://centrumsigord.sk/wp-content/uploads/2016/08/cpr-logo.png",
+   "page": "https://centrumsigord.sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 467,
+  "name": "Tlačová kancelária Konferencie biskupov Slovenska (TK KBS)",
+  "file": "canal-467.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.tkkbs.sk/Apple-Touch-Icon.png",
+   "page": "https://www.tkkbs.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 492,
+  "name": "Kongregácia sestier Matky Božieho Milosrdenstva",
+  "file": "canal-492.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.milosrdenstvo.sk/wp-content/faustyna-redesign/v2/assets/logo_zmbm.png?v=20260913b",
+   "page": "https://www.milosrdenstvo.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 553,
+  "name": "Rada pre spoločenské komunikačné prostriedky Konferencie biskupov Slovenska (KBS)",
+  "file": "canal-553.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.kbs.sk/img/default/apple-touch-icon.png",
+   "page": "https://www.kbs.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 566,
+  "name": "Teologická fakulta Katolíckej univerzity v Ružomberku – Katedra spoločenských vied",
+  "file": "canal-566.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.ku.sk/image-handler/9592/294567dacb1071cb3/tf-logo-new.png",
+   "page": "https://www.ku.sk/fakulty-katolickej-univerzity/teologicka-fakulta/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 688,
+  "name": "Spoločenstvo Ladislava Hanusa",
+  "file": "canal-688.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://hanusovedni.sk/static/img/favicon/apple-touch-icon.png?v=9B9EG6BgG4",
+   "page": "https://hanusovedni.sk/sk/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 926,
+  "name": "Konferencia biskupov Slovenska – Rada pre vedu, vzdelanie a kultúru",
+  "file": "canal-926.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.kbs.sk/img/default/apple-touch-icon.png",
+   "page": "https://www.kbs.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 1208,
+  "name": "Nádej - spoločenstvo slobodných",
+  "file": "canal-1208.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://singlekatolici.sk/wp-content/uploads/2021/05/logo.png",
+   "page": "https://singlekatolici.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 1271,
+  "name": "rímskokatolícka farnosť v Šaštíne",
+  "file": "canal-1271.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.bazilika.sk/images/fb_image.jpg",
+   "page": "https://www.bazilika.sk"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 1849,
+  "name": "Teologická fakulta KU v Košiciach",
+  "file": "canal-1849.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.ku.sk/image-handler/9592/294567dacb1071cb3/tf-logo-new.png",
+   "page": "https://www.ku.sk/fakulty-katolickej-univerzity/teologicka-fakulta/"
+  }
+ },
+ {
+  "type": "canal",
+  "id": 1876,
+  "name": "Slovenská provincia Spoločnosti Ježišovej",
+  "file": "canal-1876.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://jezuiti.sk/wp-content/uploads/2018/02/jezuiti-logo.png",
+   "page": "https://jezuiti.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 54,
+  "name": "Hotel Javorná (Drienica)",
+  "file": "venue-54.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://hoteljavorna.sk/wp-content/uploads/2019/07/konferencne_z.jpg",
+   "page": "https://hoteljavorna.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 59,
+  "name": "Martindom (Bratislava)",
+  "file": "venue-59.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.martindom.sk/wp-content/uploads/2025/02/PPM4-.jpg",
+   "page": "https://www.martindom.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 121,
+  "name": "Coworking Poprad",
+  "file": "venue-121.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.coworkingpoprad.sk/wp-content/uploads/2022/01/cropped-channels4_profile-180x180.jpg",
+   "page": "https://www.coworkingpoprad.sk/"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 918,
+  "name": "Skalné sanktuárium Božieho milosrdenstva",
+  "file": "venue-918.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://www.krizbutkov.sk/images/hlavna_stranka/3.jpg",
+   "page": "https://www.krizbutkov.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1005,
+  "name": "Rodinkovo, Beluša",
+  "file": "venue-1005.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://6567fedc62.clvaw-cdnwnd.com/44537d7b09cff850cbdeaadd21364758/200000000-9fb679fb68/LOGO%20Rodinkova%20s%20textom.jpg?ph=6567fedc62",
+   "page": "https://www.rodinkovo.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1057,
+  "name": "Pútnický dom",
+  "file": "venue-1057.jpg",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://bazilikamarianka.sk/wp-content/uploads/2026/08/pohlad-_na_PD.jpeg",
+   "page": "https://bazilikamarianka.sk/putnicky-dom/"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1142,
+  "name": "Farnosti Svätej rodiny",
+  "file": "venue-1142.png",
+  "meta": {
+   "origin": "website",
+   "source_url": "https://svrodina.sk/wp-content/uploads/2019/06/cropped-Screenshot-2019-06-25-at-21.26.43.png",
+   "page": "https://svrodina.sk"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1144,
+  "name": "Košice – mestská časť Lorinčík",
+  "file": "venue-1144.jpg",
+  "meta": {
+   "origin": "wikimedia_commons",
+   "commons_title": "File:Lorinčík - kostol - panoramio.jpg",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Lorin%C4%8D%C3%ADk_-_kostol_-_panoramio.jpg",
+   "author": "Jan Starec",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1145,
+  "name": "Františkánske námestie (Bratislava)",
+  "file": "venue-1145.jpg",
+  "meta": {
+   "origin": "wikimedia_commons",
+   "commons_title": "File:Františkánske námestie 3 april.jpg",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Franti%C5%A1k%C3%A1nske_n%C3%A1mestie_3_april.jpg",
+   "author": "Wizzard",
+   "license": "Public domain",
+   "license_url": ""
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1146,
+  "name": "Kostol Nanebovzatia Panny Márie",
+  "file": "venue-1146.jpg",
+  "meta": {
+   "origin": "wikimedia_commons",
+   "commons_title": "File:Turzovka, kostol, Noc kostolov 2015.jpg",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Turzovka,_kostol,_Noc_kostolov_2015.jpg",
+   "author": "Samuel Mudrík",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1147,
+  "name": "Adventné mestečko na Svätoplukovom námestí",
+  "file": "venue-1147.jpg",
+  "meta": {
+   "origin": "wikimedia_commons",
+   "commons_title": "File:Nitra - Svätoplukovo námestie (1).jpg",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Nitra_-_Sv%C3%A4toplukovo_n%C3%A1mestie_(1).jpg",
+   "author": "Ladislav Luppa",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ },
+ {
+  "type": "venue",
+  "id": 1148,
+  "name": "Piaristický kostol svätého Ladislava",
+  "file": "venue-1148.jpg",
+  "meta": {
+   "origin": "wikimedia_commons",
+   "commons_title": "File:Nyitra, piarista templom belső tere 2025 01.jpg",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Nyitra,_piarista_templom_bels%C5%91_tere_2025_01.jpg",
+   "author": "Pasztilla aka Attila Terbócs",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ }
+]
