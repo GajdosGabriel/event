@@ -315,6 +315,9 @@
                 class="inline-block text-sm font-semibold text-blue-600 hover:underline" :class="{ 'mt-5': event.body }">{{ t('public.event.eventPage') }} ↗</ExternalLink>
             </section>
 
+            <!-- Kto na podujatí pôsobí -->
+            <EventPeople v-if="event.persons.length" :persons="event.persons" />
+
             <!-- Workshopy (sub-akcie v rámci eventu) -->
             <section v-if="workshops.length" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-6">
               <div class="mb-4 flex items-center gap-2">
@@ -735,6 +738,7 @@ import EventWorkshops from '@/components/EventWorkshops.vue'
 import ContactButton from '@/components/ContactButton.vue'
 import RemindMeButton from '@/components/RemindMeButton.vue'
 import EventQuestions from '@/components/EventQuestions.vue'
+import EventPeople from '@/components/persons/EventPeople.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import TicketRequestForm from '@/components/TicketRequestForm.vue'
 import ShareButtons from '@/components/ShareButtons.vue'

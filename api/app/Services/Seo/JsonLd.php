@@ -5,10 +5,12 @@ namespace App\Services\Seo;
 use App\Enums\TicketTypeKind;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\Person;
 use App\Models\Question as QuestionModel;
 use App\Models\TicketType;
 use App\Models\Venue;
 use App\Support\EventTimeframe;
+use App\Support\NationwideCoordinates;
 use App\Support\PublicUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -211,6 +213,22 @@ class JsonLd
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function person(Person $person, string $name): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Person',
+            'name' => $name,
+            'givenName' => $person->first_name,
+            'familyName' => $person->last_name,
+            'url' => PublicUrl::person($person),
+            'description' => $person->bio ?: null,
+        ], fn ($value) => $value !== null);
+    }
+
+    /**
      * Omrvinky dvíhajú CTR vo výsledkoch a dávajú crawlerovi cestu späť na
      * nadradený výpis.
      *
@@ -384,7 +402,7 @@ class JsonLd
     {
         // Zástupný stred Slovenska (AlwaysHasCoordinates) by vyhľadávačom
         // tvrdil polohu, ktorú nepoznáme — radšej žiadna.
-        if (\App\Support\NationwideCoordinates::needsLookup($latitude, $longitude)
+        if (NationwideCoordinates::needsLookup($latitude, $longitude)
             || ! is_numeric($latitude) || ! is_numeric($longitude)) {
             return null;
         }

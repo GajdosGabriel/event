@@ -50,7 +50,7 @@ class ResourceMerger
             // two different channels, so their links are united instead of compared (below).
             $supported = ['events', 'canal_venue'];
             if ($class === Canal::class) {
-                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach'];
+                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach', 'persons'];
                 // Neprijatá pozvánka na prevzatie ide s kanálom (nižšie); prijatá znamená,
                 // že kanál niekto spravuje, a zlúčenie nech posúdi človek.
                 if (! DB::table('canal_invitations')->where('canal_id', $sourceId)->whereNotNull('accepted_at')->exists()) {
@@ -93,6 +93,9 @@ class ResourceMerger
             DB::table('events')->where($key, $sourceId)->update([$key => $targetId, 'updated_at' => now()]);
             $moved['files'] = $this->moveFiles([$class, $source->getMorphClass()], $sourceId, $targetId);
             if ($class === Canal::class) {
+                // Profil osoby vedený ako vlastný kanál ide s kanálom.
+                $moved['persons'] = DB::table('persons')->where('canal_id', $sourceId)->lockForUpdate()->pluck('id')->all();
+                DB::table('persons')->where('canal_id', $sourceId)->update(['canal_id' => $targetId]);
                 $moved['users'] = DB::table('users')->where('canal_id', $sourceId)->lockForUpdate()->pluck('id')->all();
                 DB::table('users')->where('canal_id', $sourceId)->update(['canal_id' => $targetId]);
                 // Addresses of the source become additional ones; the target keeps its primary.

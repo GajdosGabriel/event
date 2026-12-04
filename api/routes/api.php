@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\FileController as AdminFileController;
 use App\Http\Controllers\Admin\ImpersonationController as AdminImpersonationController;
 use App\Http\Controllers\Admin\MunicipalityController as AdminMunicipalityController;
 use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
+use App\Http\Controllers\Admin\PersonController as AdminPersonController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\RecordInsightsController as AdminRecordInsightsController;
 use App\Http\Controllers\Admin\ResourceMergeController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\Dashboard\DashboardTicketController;
 use App\Http\Controllers\Dashboard\DashboardTicketTypeController;
 use App\Http\Controllers\Dashboard\DashboardUserController;
 use App\Http\Controllers\Dashboard\DashboardVenueController;
+use App\Http\Controllers\EventPersonController;
 use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Me\NotificationController;
@@ -67,6 +69,7 @@ use App\Http\Controllers\Public\EventQuestionController as PublicEventQuestionCo
 use App\Http\Controllers\Public\EventSignupController as PublicEventSignupController;
 use App\Http\Controllers\Public\MessageController as PublicMessageController;
 use App\Http\Controllers\Public\MunicipalityController as PublicMunicipalityController;
+use App\Http\Controllers\Public\PersonController as PublicPersonController;
 use App\Http\Controllers\Public\PosterController as PublicPosterController;
 use App\Http\Controllers\Public\PrerenderController;
 use App\Http\Controllers\Public\QuestionBoardController as PublicQuestionBoardController;
@@ -389,6 +392,11 @@ Route::post('{resource}/{id}/view', PublicViewController::class)
     ->whereNumber('id')
     ->name('public.views.store')
     ->middleware('throttle:views');
+// Osoby, ktoré na podujatiach pôsobia (nie používatelia).
+Route::get('persons', [PublicPersonController::class, 'index'])->name('public.persons.index');
+Route::get('persons/{slug}', [PublicPersonController::class, 'show'])->name('public.persons.show');
+Route::get('canals/{id}/persons', [PublicPersonController::class, 'forCanal'])
+    ->whereNumber('id')->name('public.canals.persons');
 Route::get('venues/{id}', [PublicVenueController::class, 'show'])->name('public.venues.show');
 Route::get('venues/{id}/events', [PublicVenueController::class, 'events'])->name('public.venues.events');
 Route::get('venues/{id}/files', [PublicVenueController::class, 'files'])->name('public.venues.files');
@@ -417,6 +425,16 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
 });
 
 Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->group(function () {
+    // Osoby podujatia; konkrétny kanál overuje controller.
+    Route::get('persons-search', [EventPersonController::class, 'search'])
+        ->name('persons.search')->middleware(['permission:event.update', 'throttle:60,1']);
+    Route::middleware('permission:event.update')->prefix('events/{event}/persons')->name('events.persons.')->group(function () {
+        Route::get('/', [EventPersonController::class, 'index'])->name('index');
+        Route::post('/', [EventPersonController::class, 'store'])->name('store');
+        Route::post('detect', [EventPersonController::class, 'detect'])->name('detect');
+        Route::delete('{person}', [EventPersonController::class, 'destroy'])->name('destroy');
+    });
+
     Route::get('{resource}/similar', ResourceSimilarityController::class)
         ->whereIn('resource', ['canals', 'venues', 'organizations'])->name('resources.similar')->middleware('throttle:60,1');
 
@@ -821,6 +839,22 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
         ->whereIn('resource', ['canals', 'venues'])->whereNumber('id')->name('resources.merge');
 
     Route::get('/', [AdminDashboardController::class, 'index'])->name('home');
+    Route::get('persons-search', [EventPersonController::class, 'search'])->name('persons.search');
+    Route::prefix('events/{event}/persons')->name('events.persons.')->group(function () {
+        Route::get('/', [EventPersonController::class, 'index'])->name('index');
+        Route::post('/', [EventPersonController::class, 'store'])->name('store');
+        Route::post('detect', [EventPersonController::class, 'detect'])->name('detect');
+        Route::delete('{person}', [EventPersonController::class, 'destroy'])->name('destroy');
+    });
+    Route::get('persons/duplicates', [AdminPersonController::class, 'duplicates'])->name('persons.duplicates');
+    Route::get('persons/settings', [AdminPersonController::class, 'settings'])->name('persons.settings.show');
+    Route::put('persons/settings', [AdminPersonController::class, 'updateSettings'])->name('persons.settings.update');
+    Route::post('persons/{person}/merge', [AdminPersonController::class, 'merge'])->name('persons.merge');
+    Route::get('persons', [AdminPersonController::class, 'index'])->name('persons.index');
+    Route::post('persons', [AdminPersonController::class, 'store'])->name('persons.store');
+    Route::get('persons/{person}', [AdminPersonController::class, 'show'])->whereNumber('person')->name('persons.show');
+    Route::put('persons/{person}', [AdminPersonController::class, 'update'])->whereNumber('person')->name('persons.update');
+    Route::delete('persons/{person}', [AdminPersonController::class, 'destroy'])->whereNumber('person')->name('persons.destroy');
     Route::get('municipalities/all', [AdminMunicipalityController::class, 'all']);
     Route::post('geocode', GeocodeController::class)
         ->name('geocode')

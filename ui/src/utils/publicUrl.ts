@@ -20,6 +20,9 @@ export const PUBLIC_EVENTS_LEGACY = '/podujatia'
 export const PUBLIC_VENUES = '/miesta'
 export const PUBLIC_CANALS = '/organizatori'
 
+/** Osoby pôsobiace na podujatiach; detail je `osoby/{slug}`. */
+export const PUBLIC_PERSONS = '/osoby'
+
 /**
  * Nástenka otázok z publika. Zámerne nie slovenské slovo ako ostatné cesty —
  * táto adresa sa premieta na plátno a ľudia si ju prepisujú rukou.
@@ -54,6 +57,10 @@ export function publicVenuePath(venue: Sluggable): string {
 
 export function publicCanalPath(canal: Sluggable): string {
   return `${PUBLIC_CANALS}/${segment(canal)}`
+}
+
+export function publicPersonPath(slug: string): string {
+  return `${PUBLIC_PERSONS}/${slug}`
 }
 
 export function publicMunicipalityPath(slug: string): string {

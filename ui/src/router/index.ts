@@ -63,6 +63,9 @@ const router = createRouter({
         },
         { path: 'miesta/:slugId', name: 'venue-public-show', component: () => import('@/pages/venues/VenuePublicShowPage.vue') },
         { path: 'organizatori/:slugId', name: 'canal-public-show', component: () => import('@/pages/canals/CanalPublicShowPage.vue') },
+        // Ľudia, ktorí na podujatiach pôsobia — zrkadlo `PublicUrl::PERSONS`.
+        { path: 'osoby', name: 'persons-public-index', component: () => import('@/pages/persons/PersonPublicIndexPage.vue') },
+        { path: 'osoby/:slug', name: 'person-public-show', component: () => import('@/pages/persons/PersonPublicShowPage.vue') },
 
         // Pôvodný prefix podujatí `/podujatia/*`. Adresy sú zaindexované,
         // rozposlané v e-mailoch a zdieľané, takže musia ostať funkčné.
@@ -235,6 +238,7 @@ const router = createRouter({
         // Výrazy, ktoré AI chýbali v číselníku štítkov. Slovenská cesta
         // zámerne — rovnako ako `oznamy` nižšie.
         { path: 'navrhy-stitkov', name: 'admin-tag-suggestions', component: () => import('@/pages/admin/AdminTagSuggestionsPage.vue') },
+        { path: 'osoby', name: 'admin-persons', component: () => import('@/pages/admin/AdminPersonsPage.vue') },
         { path: 'prevzatia', name: 'admin-canal-claims', component: () => import('@/pages/admin/AdminCanalClaimsPage.vue') },
         { path: 'podpora', name: 'admin-support', component: () => import('@/pages/admin/AdminSupportPage.vue') },
         { path: 'podpora/:id(\\d+)', name: 'admin-support-ticket', component: () => import('@/pages/admin/AdminSupportPage.vue') },

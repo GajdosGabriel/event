@@ -88,6 +88,9 @@ $artisan('app:registrations-expire-pending')->everyTenMinutes();
 // Obsahové štítky podujatí. Malá dávka a vlastný časový strop — všetky príkazy
 // bežia sekvenčne v jednom webcron requeste spolu s app:ai-detector.
 $artisan('app:events-ai-tag')->everyTwoMinutes()->withoutOverlapping();
+// Osoby pôsobiace na podujatiach (pozvánky, názvy, plagáty). Pravidlá sú
+// zadarmo a majú vlastný časový strop; AI len po pár podujatí, v dennom limite.
+$artisan('app:persons-detect')->everyFiveMinutes()->withoutOverlapping(10);
 // Overovanie uložených hodnôt, ktoré môžu prestať fungovať (webové adresy).
 // Krátke dávky každých päť minút namiesto jednej veľkej v noci: každý beh
 // obsahuje cudzie HTTP dotazy a musí sa zmestiť do webcron requestu spolu

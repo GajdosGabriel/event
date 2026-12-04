@@ -85,6 +85,10 @@ class Event extends Model implements HasQuestionBoard, Messageable
         'body_rewritten_at',
         // Interná poistka app:canal-followers-notify — návštevníka nezaujíma.
         'followers_notified_at',
+        // Stav rozpoznávania osôb (app:persons-detect).
+        'persons_checked_at',
+        'persons_hash',
+        'persons_ai_at',
         // Pomocné príznaky z withTicketCtaFlags(); von ide z nich ticket_cta.
         'has_active_ticket_types',
         'has_paid_ticket_types',
@@ -116,6 +120,15 @@ class Event extends Model implements HasQuestionBoard, Messageable
     {
         $this->attributes['name'] = $value;
         $this->attributes['slug'] = Str::slug($value);
+    }
+
+    /** Osoby, ktoré na podujatí pôsobia (nie účastníci ani používatelia). */
+    public function persons()
+    {
+        return $this->belongsToMany(Person::class, 'event_person')
+            ->withPivot(['role', 'role_label', 'source', 'confidence', 'removed_at'])
+            ->wherePivotNull('removed_at')
+            ->withTimestamps();
     }
 
     public function canal()

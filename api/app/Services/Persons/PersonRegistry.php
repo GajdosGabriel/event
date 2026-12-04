@@ -1,0 +1,345 @@
+<?php
+
+namespace App\Services\Persons;
+
+use App\Models\Person;
+use App\Models\PersonAlias;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Register známych osôb v pamäti: všetky pádové podoby mien v jednej mape,
+ * takže prejsť text znamená len pozrieť sa na jeho dvojice a trojice slov —
+ * bez regulárneho výrazu pre každú z tisícov osôb.
+ */
+class PersonRegistry
+{
+    private const MAX_NAME_WORDS = 4;
+
+    /** @var array<string, array<int, bool>>|null podoba mena → [id => je to základný tvar] */
+    private ?array $forms = null;
+
+    /** @var array<string, array<int, true>> podoba priezviska → id */
+    private array $surnames = [];
+
+    /** @var array<int, string> id → krstné meno (normalizované) */
+    private array $firsts = [];
+
+    public function __construct(private readonly NameInflector $inflector = new NameInflector) {}
+
+    public function forget(): void
+    {
+        $this->forms = null;
+        $this->surnames = [];
+        $this->firsts = [];
+    }
+
+    /**
+     * Osoba k menu; neznámu založí (ak `$create`). Iniciálu priradí len k jedinej
+     * osobe, ktorej sedí aj priezvisko, a nikdy z nej nezakladá.
+     */
+    public function resolve(PersonName $name, bool $create = true, ?int $canalId = null): ?int
+    {
+        $this->load();
+
+        if ($name->isInitial()) {
+            return $this->bySurname($name->last, PersonName::normalize($name->first));
+        }
+
+        $normalized = $name->normalized();
+        $reversed = PersonName::normalize($name->last.' '.$name->first);
+        $id = $this->pick($normalized) ?? $this->pick($reversed);
+        if ($id !== null) {
+            $this->preferDiacritics($id, $name);
+
+            return $id;
+        }
+
+        $id = $this->adoptDeclined($name);
+        if ($id !== null) {
+            return $id;
+        }
+
+        $id = $this->variant($name, $canalId);
+        if ($id !== null) {
+            return $id;
+        }
+
+        // Neznáme meno v páde sa zakladá v základnom tvare.
+        $base = $this->inflector->nominative($name->first, $name->last);
+        // Priezvisko, ktoré na -a končí už v základnom tvare („Martina Kramaru" je
+        // v poriadku, ale „Martina Kramara" môže byť Martin Kramara, nie Kramar).
+        if ($base !== null && $base[1] !== $name->last
+            && ($id = $this->pick(PersonName::normalize($base[0].' '.$name->last))) !== null) {
+            return $id;
+        }
+        if ($base !== null) {
+            $name = new PersonName($base[0], $base[1], $name->prefix, $name->suffix);
+            $id = $this->pick($name->normalized()) ?? $this->variant($name, $canalId);
+            if ($id !== null) {
+                return $id;
+            }
+        }
+
+        // Neznáme dve slová zakladáme, len keď niečo hovorí, že je to človek.
+        if (! $create || ! (PersonName::isFirstName($name->first) || $name->prefix !== null || $name->suffix !== null
+            || preg_match('~(ová|ský|cký|ák|ík|ek)$~u', $name->last))) {
+            return null;
+        }
+
+        $person = Person::create([
+            'first_name' => $name->first,
+            'last_name' => $name->last,
+            'prefix' => $name->prefix,
+            'suffix' => $name->suffix,
+        ]);
+        $this->add($person->id, $name->first, $name->last);
+
+        return $person->id;
+    }
+
+    /**
+     * Známe osoby, ktorých meno (v ľubovoľnom páde) v texte stojí.
+     *
+     * @return list<array{id: int, offset: int, length: int, text: string}> pozície v bajtoch
+     */
+    public function scan(string $text): array
+    {
+        $this->load();
+        preg_match_all('~[\p{L}\p{M}]+(?:[\'’][\p{L}]+)?~u', $text, $matches, PREG_OFFSET_CAPTURE);
+        $words = [];
+        foreach ($matches[0] as [$word, $offset]) {
+            $words[] = [
+                'raw' => $word,
+                'key' => str_replace(' ', '', PersonName::normalize($word)),
+                'offset' => $offset,
+                'end' => $offset + strlen($word),
+                'capital' => preg_match('~^\p{Lu}~u', $word) === 1,
+            ];
+        }
+
+        $hits = [];
+        $count = count($words);
+        for ($i = 0; $i < $count; $i++) {
+            if (! $words[$i]['capital']) {
+                continue;
+            }
+            for ($n = min(self::MAX_NAME_WORDS, $count - $i); $n >= 2; $n--) {
+                $slice = array_slice($words, $i, $n);
+                if (! $slice[$n - 1]['capital'] || ! $this->adjacent($text, $slice)) {
+                    continue;
+                }
+                $id = $this->pick(implode(' ', array_column($slice, 'key')), true);
+                if ($id === null) {
+                    continue;
+                }
+                $offset = $slice[0]['offset'];
+                $length = $slice[$n - 1]['end'] - $offset;
+                $hits[] = ['id' => $id, 'offset' => $offset, 'length' => $length, 'text' => substr($text, $offset, $length)];
+                $i += $n - 1;
+                break;
+            }
+        }
+
+        return $hits;
+    }
+
+    /** Jediná osoba s týmto priezviskom (v páde), prípadne zúžená iniciálou. */
+    public function bySurname(string $surname, string $initial = ''): ?int
+    {
+        $this->load();
+        $ids = array_keys($this->surnames[PersonName::normalize($surname)] ?? []);
+        if ($initial !== '') {
+            $ids = array_values(array_filter($ids, fn ($id) => str_starts_with($this->firsts[$id] ?? '', $initial[0])));
+        }
+
+        return count($ids) === 1 ? $ids[0] : null;
+    }
+
+    /**
+     * Tá istá osoba pod inou podobou mena: domáce či české meno („Janka
+     * Zibalová"), meno navyše uprostred („Roman Hawran Lacho"), alebo skrátené
+     * meno osoby, ktorá už v tomto kanáli pôsobí.
+     */
+    private function variant(PersonName $name, ?int $canalId): ?int
+    {
+        $first = PersonName::normalize($name->first);
+        $canonical = config('persons.nicknames', [])[$first] ?? null;
+        if ($canonical !== null && ($id = $this->pick($canonical.' '.PersonName::normalize($name->last))) !== null) {
+            return $id;
+        }
+
+        $words = explode(' ', $name->normalized());
+        if (str_contains($name->last, ' ') && count($words) === 3
+            && ($id = $this->pick($words[0].' '.$words[2])) !== null) {
+            return $id;
+        }
+
+        if ($canalId !== null && count($words) === 2 && strlen($words[0]) >= 3) {
+            $ids = DB::table('persons')
+                ->join('event_person', 'event_person.person_id', '=', 'persons.id')
+                ->join('events', 'events.id', '=', 'event_person.event_id')
+                ->where('events.canal_id', $canalId)
+                ->where('persons.normalized_name', 'like', $words[0].'% '.$words[1])
+                ->distinct()
+                ->pluck('persons.normalized_name', 'persons.id')
+                // Aspoň tri písmená rozdielu, aby sa „Jan" nezamenil s „Jana".
+                ->filter(fn (string $other) => strlen(explode(' ', $other)[0]) - strlen($words[0]) >= 3);
+
+            return $ids->count() === 1 ? (int) $ids->keys()->first() : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Manželský pár podľa priezviska: len keď je známy práve jeden muž a práve
+     * jedna žena.
+     *
+     * @return list<int>
+     */
+    public function couple(string $surname): array
+    {
+        $this->load();
+        $men = array_keys($this->surnames[PersonName::normalize($surname)] ?? []);
+        $women = array_keys($this->surnames[PersonName::normalize(CoupleReader::feminine($surname))] ?? []);
+
+        return count($men) === 1 && count($women) === 1 && $men[0] !== $women[0] ? [$men[0], $women[0]] : [];
+    }
+
+    /** Priezvisko z množného čísla („Kuffovci" → „Kuffa"), prednostne známe. */
+    public function surnameFromPlural(string $stem): string
+    {
+        $this->load();
+        $candidates = [$stem, $stem.'a', $stem.'o', mb_substr($stem, 0, -1).'ek', mb_substr($stem, 0, -1).'ec'];
+        foreach ($candidates as $candidate) {
+            if (isset($this->surnames[PersonName::normalize($candidate)])) {
+                return $candidate;
+            }
+        }
+
+        return $stem;
+    }
+
+    private function adjacent(string $text, array $slice): bool
+    {
+        for ($i = 1; $i < count($slice); $i++) {
+            $gap = substr($text, $slice[$i - 1]['end'], $slice[$i]['offset'] - $slice[$i - 1]['end']);
+            if (! preg_match('~^(?:[ \t-]|\xC2\xA0)+$~', $gap)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function pick(string $form, bool $inText = false): ?int
+    {
+        $ids = $this->forms[$form] ?? [];
+        if (count($ids) > 1) {
+            // Základný tvar má prednosť pred pádom iného mena.
+            $ids = array_filter($ids);
+        }
+        if ($ids === []) {
+            return null;
+        }
+        // Pri zhode dvoch rovnako menovaných osôb text nič neurčí.
+        if (count($ids) > 1 && $inText) {
+            return null;
+        }
+
+        return array_key_first($ids);
+    }
+
+    /**
+     * Už založená osoba má meno v páde („Petra Beňa") a teraz prišiel základný
+     * tvar: neoverenú premenujeme a pôvodný zápis necháme ako inú podobu.
+     */
+    private function adoptDeclined(PersonName $name): ?int
+    {
+        if (! PersonName::isFirstName($name->first)) {
+            return null;
+        }
+        foreach (array_slice($this->inflector->forms($name->first, $name->last), 1) as $form) {
+            foreach ($this->forms[$form] ?? [] as $id => $base) {
+                if (! $base) {
+                    continue;
+                }
+                $person = Person::find($id);
+                if (! $person || $person->verified_at || $person->normalized_name !== $form
+                    || PersonName::isFirstName($person->first_name) && $this->inflector->isFemale($person->first_name, $person->last_name)
+                        !== $this->inflector->isFemale($name->first, $name->last)) {
+                    continue;
+                }
+                $old = $person->name;
+                $person->update(['first_name' => $name->first, 'last_name' => $name->last]);
+                PersonAlias::firstOrCreate(['person_id' => $id, 'name' => $old]);
+                $this->add($id, $name->first, $name->last);
+
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /** „Jurcakova" doplnené o diakritiku, keď ju neskorší zdroj uvádza. */
+    private function preferDiacritics(int $id, PersonName $name): void
+    {
+        if (strlen($name->full()) === mb_strlen($name->full())) {
+            return;
+        }
+        $person = Person::find($id);
+        if ($person && ! $person->verified_at && $person->normalized_name === $name->normalized()
+            && $this->accents($name->full()) > $this->accents($person->name)) {
+            $person->update(['first_name' => $name->first, 'last_name' => $name->last]);
+        }
+    }
+
+    private function accents(string $text): int
+    {
+        return strlen($text) - mb_strlen($text);
+    }
+
+    private function load(): void
+    {
+        if ($this->forms !== null) {
+            return;
+        }
+        $this->forms = [];
+        $this->surnames = [];
+        $this->firsts = [];
+
+        foreach (DB::table('persons')->get(['id', 'first_name', 'last_name']) as $person) {
+            $this->add($person->id, $person->first_name, $person->last_name);
+        }
+        foreach (DB::table('person_aliases')->get(['person_id', 'name']) as $alias) {
+            $parts = explode(' ', $alias->name, 2);
+            if (count($parts) === 2) {
+                $this->addForms($alias->person_id, $parts[0], $parts[1]);
+            }
+        }
+    }
+
+    private function add(int $id, string $first, string $last): void
+    {
+        $this->addForms($id, $first, $last);
+        $this->firsts[$id] = PersonName::normalize($first);
+
+        $surname = PersonName::normalize($last);
+        if (strlen($surname) >= 4 && ! str_contains($surname, ' ') && ! PersonName::isFirstName($surname)
+            && ! in_array($surname, config('persons.ambiguous_surnames', []), true)) {
+            foreach ($this->inflector->forms($first, $last) as $form) {
+                $this->surnames[substr($form, strrpos($form, ' ') + 1)][$id] = true;
+            }
+        }
+    }
+
+    private function addForms(int $id, string $first, string $last): void
+    {
+        $base = PersonName::normalize($first.' '.$last);
+        $this->forms[$base][$id] = true;
+        foreach ($this->inflector->forms($first, $last) as $form) {
+            $this->forms[$form][$id] ??= false;
+        }
+    }
+}

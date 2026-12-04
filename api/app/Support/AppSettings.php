@@ -22,6 +22,7 @@ final class AppSettings
         'profile_enrichment.enabled' => 'bool',
         'profile_enrichment.monthly_limit_usd' => 'float',
         'canals.emails.discovery.ai' => 'bool',
+        'persons.ai.enabled' => 'bool',
     ];
 
     public static function get(string $key, mixed $default = null): mixed

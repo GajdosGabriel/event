@@ -51,7 +51,27 @@ class ChatGPT
         private readonly PromptContentReview $promptContentReview = new PromptContentReview,
         private readonly PromptHtmlFormatter $promptHtmlFormatter = new PromptHtmlFormatter,
         private readonly PromptDuplicate $promptDuplicate = new PromptDuplicate,
+        private readonly PromptPersons $promptPersons = new PromptPersons,
     ) {}
+
+    /**
+     * Kto na podujatí pôsobí — z textu pozvánky a z obrázkov plagátu.
+     *
+     * @param  array<int, string>  $imageDataUrls
+     * @return list<array{name: string, role: string, role_label: ?string, certain: bool}>
+     */
+    public function extractPersons(string $text, array $imageDataUrls = []): array
+    {
+        $messages = $this->promptPersons->prompt($this->sanitizeUtf8($text));
+        if ($imageDataUrls !== []) {
+            $messages = $this->attachImages($messages, $imageDataUrls);
+        }
+
+        $data = $this->decodeJson($this->chatComplete(0, $messages, $this->promptPersons->jsonSchema(), timeout: 90));
+
+        return array_values(array_filter((array) ($data['persons'] ?? []), fn ($person) => is_array($person)
+            && is_string($person['name'] ?? null) && is_string($person['role'] ?? null)));
+    }
 
     /**
      * Hotový (už prepísaný či rozšírený) text do HTML — bez zmeny obsahu.

@@ -113,6 +113,7 @@
              ďalej kvôli odkazom z vyhľadávača a zo zdieľaní — pätička je to
              miesto, odkiaľ na ne vedie odkaz z celého portálu. -->
         <RouterLink :to="publicArchivePath()" class="text-slate-600 hover:text-slate-900">{{ t('public.seo.archiveHeading') }}</RouterLink>
+        <RouterLink to="/osoby" class="text-slate-600 hover:text-slate-900">{{ t('nav.persons') }}</RouterLink>
         <RouterLink to="/pre-organizatorov" class="text-slate-600 hover:text-slate-900">{{ t('nav.forOrganizers') }}</RouterLink>
         <RouterLink to="/obchodne-podmienky" class="text-slate-600 hover:text-slate-900">{{ t('legal.terms') }}</RouterLink>
         <RouterLink to="/ochrana-osobnych-udajov" class="text-slate-600 hover:text-slate-900">{{ t('legal.privacy') }}</RouterLink>

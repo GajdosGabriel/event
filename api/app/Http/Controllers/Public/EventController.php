@@ -10,6 +10,7 @@ use App\Models\Event;
 use App\Repositories\Contracts\EventRepository;
 use App\Services\Calendar\IcsGenerator;
 use App\Services\Canals\CanalClaims;
+use App\Services\Persons\EventPersons;
 use App\Support\EventDateRange;
 use App\Support\PublicEventFilters;
 use App\Support\PublicUrl;
@@ -106,6 +107,10 @@ class EventController extends Controller
         // publikované a len tie, ktoré ešte len budú: uplynulý termín
         // návštevníkovi neponúkne nič, na čo by sa dal kúpiť lístok.
         $data['series_occurrences'] = $this->seriesOccurrences($event);
+
+        // Kto na podujatí pôsobí (celebrant, rečník, účinkujúci…) — nie
+        // účastníci ani prihlásení používatelia.
+        $data['persons'] = app(EventPersons::class)->forPublic($event);
 
         return response()->json($data);
     }

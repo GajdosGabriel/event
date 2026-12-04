@@ -21,6 +21,7 @@ class AiUsageRecorder
     public const FEATURES = [
         'extractData' => 'event_detection',
         'extractDataFromPoster' => 'poster_detection',
+        'extractPersons' => 'person_detection',
         'extractCopywriter' => 'copywriter',
         'copywriteChunk' => 'copywriter',
         'copywriteLongText' => 'copywriter',

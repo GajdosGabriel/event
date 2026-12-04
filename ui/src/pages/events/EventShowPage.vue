@@ -72,6 +72,11 @@
             <p v-else class="text-sm text-slate-400">{{ t('events.show.noBody') }}</p>
           </div>
 
+          <!-- Kto na podujatí pôsobí. Upraviť smie ten, kto smie upraviť aj
+               podujatie; admin vždy (aj skončené). -->
+          <EventPersonsPanel v-if="!event.deletedAt && (scope === 'admin' || event.permissions.update || event.permissions.viewTickets)"
+            :scope="scope" :event-id="Number(route.params.id)" />
+
           <!-- Workshopy (sub-akcie eventu) -->
           <div v-if="workshops.length" class="show-card">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -299,6 +304,7 @@ import ImageGallery from '@/components/ImageGallery.vue'
 import EventDateRange from '@/components/EventDateRange.vue'
 import EventWorkshops from '@/components/EventWorkshops.vue'
 import EventSeriesPanel from '@/components/EventSeriesPanel.vue'
+import EventPersonsPanel from '@/components/persons/EventPersonsPanel.vue'
 import ContactButton from '@/components/ContactButton.vue'
 import EventPromotionPanel from '@/components/EventPromotionPanel.vue'
 import ResourceActionsMenu from '@/components/ResourceActionsMenu.vue'

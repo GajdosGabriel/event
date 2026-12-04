@@ -6,6 +6,7 @@ use App\Enums\ViewSource;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Municipality;
+use App\Models\Person;
 use App\Models\Tag;
 use App\Models\Venue;
 use Illuminate\Support\Str;
@@ -50,6 +51,9 @@ final class PublicUrl
 
     /** Prvý segment detailu kanála (organizátora). */
     public const CANALS = 'organizatori';
+
+    /** Prvý segment osôb; detail je `osoby/{slug}`. */
+    public const PERSONS = 'osoby';
 
     /** Landing „podujatia v meste". */
     public const BY_MUNICIPALITY = 'mesto';
@@ -170,6 +174,16 @@ final class PublicUrl
     public static function canal(Canal $canal): string
     {
         return self::absolute(self::canalPath($canal));
+    }
+
+    public static function persons(): string
+    {
+        return self::absolute(self::PERSONS);
+    }
+
+    public static function person(Person $person): string
+    {
+        return self::absolute(self::PERSONS.'/'.$person->slug);
     }
 
     /** Skener pre dobrovoľníkov pri vchode (CheckinLink) — mimo sitemapy, token je autorizácia. */

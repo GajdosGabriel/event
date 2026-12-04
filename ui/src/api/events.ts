@@ -1,5 +1,6 @@
 import http, { BASE_URL } from './index'
 import { mapAttributeIssues } from './attributeIssues'
+import { mapEventPerson } from './persons'
 import { fmtEventRange } from '@/utils/dateFormat'
 import type { EventItem, EventTicketCta, FilterParams, PaginatedResponse, MunicipalityOverviewItem } from '@/types'
 
@@ -109,6 +110,7 @@ export function mapEvent(raw: Record<string, unknown>): EventItem {
       dateRangeLabel: (item['date_range_label'] as string) ?? null,
       url: (item['url'] as string) ?? null,
     })),
+    persons: ((raw['persons'] as Record<string, unknown>[] | undefined) ?? []).map(mapEventPerson),
     registrationDeadlineAt: (raw['registration_deadline_at'] as string) ?? null,
     ticketsEnabled: Boolean(raw['tickets_enabled']),
     reservable: Boolean(raw['reservable'] ?? raw['tickets_enabled']),

@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Services\Persons;
+
+/**
+ * Manželia a rodiny v texte pozvánky: „Peter a Jana Steinerovci",
+ * „Steinerovci (Peter a Jana)", „Peter a Jana Steiner", „manželia
+ * Steinerovci". Z páru sa čítajú dve samostatné mená v základnom tvare.
+ */
+class CoupleReader
+{
+    private const PLURAL = 'ovci|ovcov|ovcom|ovcami|ovcoch';
+
+    private const WORD = '\p{Lu}[\p{Ll}\'’]+';
+
+    public function __construct(
+        private readonly NameInflector $inflector = new NameInflector,
+        private ?PersonRegistry $registry = null,
+    ) {}
+
+    /**
+     * @return list<array{names: list<string>, surname: string, offset: int, length: int, text: string}>
+     *                                                                                                   `names` je prázdne, keď text krstné mená neuvádza
+     */
+    public function find(string $line): array
+    {
+        $found = [];
+        $pair = '('.self::WORD.') (?:a|&) ('.self::WORD.')';
+        $plural = '('.self::WORD.'?)(?:'.self::PLURAL.')(?![\p{L}])';
+
+        // „Peter a Jana Steinerovci" aj „Peter a Jana Steiner".
+        if (preg_match_all('~(?<![\p{L}])'.$pair.' ('.self::WORD.')(?![\p{L}])~u', $line, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            foreach ($matches as $m) {
+                $last = $m[3][0];
+                $isPlural = preg_match('~^(.{2,}?)(?:'.self::PLURAL.')$~u', $last, $stem) === 1;
+                $firsts = $this->firsts($m[1][0], $m[2][0]);
+                if ($firsts === null) {
+                    continue;
+                }
+                // Bez množného čísla len muž a žena s neprechýleným priezviskom.
+                if (! $isPlural && (preg_match('~(ová|á)$~u', $last) || $this->female($firsts[0]) === $this->female($firsts[1]))) {
+                    continue;
+                }
+                $surname = $isPlural ? $this->surname($stem[1]) : $last;
+                $found[] = $this->couple($this->names($firsts, $surname), $surname, $m[0]);
+            }
+        }
+
+        // „Steinerovci (Peter a Jana)", „manželia Steinerovci".
+        if (preg_match_all('~(?<![\p{L}])(?:((?i:manželia|manželov|manželmi|manželom|rodina)) )?'.$plural.'(?:\s*[\(\-–:,]\s*'.$pair.'\)?)?~u', $line, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            foreach ($matches as $m) {
+                foreach ($found as $earlier) {
+                    if ($m[0][1] < $earlier['offset'] + $earlier['length'] && $earlier['offset'] < $m[0][1] + strlen($m[0][0])) {
+                        continue 2;
+                    }
+                }
+                $surname = $this->surname($m[2][0]);
+                $firsts = isset($m[4]) && $m[3][0] !== '' ? $this->firsts($m[3][0], $m[4][0]) : null;
+                if ($firsts !== null) {
+                    $found[] = $this->couple($this->names($firsts, $surname), $surname, $m[0]);
+                } elseif (($m[1][0] ?? '') !== '' && mb_strtolower($m[1][0]) !== 'rodina') {
+                    $found[] = $this->couple([], $surname, $m[0]);
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    public static function feminine(string $surname): string
+    {
+        if (preg_match('~(ová|á)$~u', $surname)) {
+            return $surname;
+        }
+        if (str_ends_with($surname, 'ý')) {
+            return mb_substr($surname, 0, -1).'á';
+        }
+
+        return preg_replace('~[ao]$~u', '', $surname).'ová';
+    }
+
+    /** @return array{0: string, 1: string}|null obe krstné mená v základnom tvare */
+    private function firsts(string $one, string $two): ?array
+    {
+        $base = [];
+        foreach ([$one, $two] as $word) {
+            if (PersonName::isFirstName($word)) {
+                $base[] = $word;
+
+                continue;
+            }
+            // „s Petrom a Janou" — pád sa overí na pomocnom priezvisku.
+            $nominative = $this->inflector->nominative($word, 'Novákom')
+                ?? $this->inflector->nominative($word, 'Novákovou')
+                ?? $this->inflector->nominative($word, 'Nováka');
+            if ($nominative === null) {
+                return null;
+            }
+            $base[] = $nominative[0];
+        }
+
+        return $base;
+    }
+
+    private function female(string $first): bool
+    {
+        return $this->inflector->isFemale($first, '');
+    }
+
+    /** @return list<string> */
+    private function names(array $firsts, string $surname): array
+    {
+        return array_map(fn (string $first) => $first.' '.($this->female($first) ? self::feminine($surname) : $surname), $firsts);
+    }
+
+    private function surname(string $stem): string
+    {
+        $this->registry ??= app(PersonRegistry::class);
+
+        return $this->registry->surnameFromPlural($stem);
+    }
+
+    private function couple(array $names, string $surname, array $match): array
+    {
+        return ['names' => $names, 'surname' => $surname, 'offset' => $match[1], 'length' => strlen($match[0]), 'text' => trim($match[0], ' -–:,(')];
+    }
+}

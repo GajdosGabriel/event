@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Municipality;
+use App\Models\Person;
 use App\Models\Tag;
 use App\Models\Venue;
 use App\Support\EventTimeframe;
@@ -14,6 +15,7 @@ use App\Support\PublicUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -63,7 +65,8 @@ class SitemapController extends Controller
             ->merge($this->municipalities())
             ->merge($this->tags())
             ->merge($this->venues())
-            ->merge($this->canals());
+            ->merge($this->canals())
+            ->merge($this->persons());
 
         return '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
@@ -72,7 +75,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function events()
     {
@@ -92,7 +95,7 @@ class SitemapController extends Controller
      * Archív. `changefreq` je `yearly` a priorita nízka — obsah sa už nemení
      * a robot nemá dôvod chodiť si po neho častejšie než po to, čo sa deje.
      *
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function pastEvents()
     {
@@ -114,7 +117,7 @@ class SitemapController extends Controller
      * Len obce, ktoré naozaj majú čo ukázať — landing bez podujatí je pre
      * vyhľadávač prázdna stránka a stiahne dole hodnotenie zvyšku portálu.
      *
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function municipalities()
     {
@@ -138,7 +141,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function tags()
     {
@@ -155,7 +158,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function venues()
     {
@@ -167,7 +170,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     private function canals()
     {
@@ -176,6 +179,14 @@ class SitemapController extends Controller
             ->orderBy('id')
             ->get(['id', 'name', 'slug', 'updated_at'])
             ->map(fn (Canal $canal) => $this->url(PublicUrl::canal($canal), $canal->updated_at, 'weekly', '0.5'));
+    }
+
+    /** Len osoby z katalógu — jednorazová neoverená zmienka sa neindexuje. */
+    private function persons()
+    {
+        return Person::query()->listed()->orderBy('id')->get(['id', 'slug', 'updated_at'])
+            ->map(fn (Person $person) => $this->url(PublicUrl::person($person), $person->updated_at, 'weekly', '0.4'))
+            ->whenNotEmpty(fn ($urls) => $urls->prepend($this->url(PublicUrl::persons(), null, 'daily', '0.6')));
     }
 
     /**

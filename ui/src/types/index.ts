@@ -1,3 +1,4 @@
+import type { EventPerson } from '@/api/persons'
 export type ModelStatus =
   | 'draft'
   | 'pending_review'
@@ -234,6 +235,8 @@ export interface EventItem {
   seriesUpcomingCount: number | null
   /** Ostatné nadchádzajúce termíny série — len na verejnom detaile. */
   seriesOccurrences: SeriesOccurrence[]
+  /** Kto na podujatí pôsobí (celebrant, rečník…) — len na verejnom detaile. */
+  persons: EventPerson[]
   registrationDeadlineAt: string | null
   ticketsEnabled: boolean
   /** Dá sa rezervovať — nastavené lístky alebo predvolená rezervácia zdarma (Event::isReservable). */

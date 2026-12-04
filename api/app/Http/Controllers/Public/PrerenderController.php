@@ -7,10 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Municipality;
+use App\Models\Person;
 use App\Models\Question;
 use App\Models\Tag;
 use App\Models\Venue;
 use App\Services\Imports\HtmlBodyCleaner;
+use App\Services\Persons\EventPersons;
 use App\Services\Seo\JsonLd;
 use App\Support\EventTimeframe;
 use App\Support\PublicUrl;
@@ -108,6 +110,8 @@ class PrerenderController extends Controller
             $first === PublicUrl::LEGACY_EVENTS => $this->eventsBranch($segments, $jsonLd),
             $first === PublicUrl::VENUES || $first === 'venues' => $this->venue($segments[1] ?? '', $jsonLd),
             $first === PublicUrl::CANALS || $first === 'canals' => $this->canal($segments[1] ?? '', $jsonLd),
+            $first === PublicUrl::PERSONS && isset($segments[1]) => $this->person($segments[1], $jsonLd),
+            $path === PublicUrl::PERSONS => $this->personList($jsonLd),
             $first === 'events' => $this->event($segments[1] ?? '', $jsonLd),
             $path === PublicUrl::FOR_ORGANIZERS => $this->forOrganizers(),
             default => null,
@@ -318,6 +322,63 @@ class PrerenderController extends Controller
             'structuredData' => [
                 $jsonLd->canal($canal),
                 $jsonLd->eventList($events, PublicUrl::canal($canal), __('seo.list.of_name', ['name' => $canal->name])),
+            ],
+        ]);
+    }
+
+    /** Katalóg osôb — odkazy na tie, ktoré majú vlastné miesto v indexe. */
+    private function personList(JsonLd $jsonLd): View
+    {
+        $persons = Person::query()
+            ->listed()
+            ->withCount('publicEvents')
+            ->orderByDesc('public_events_count')
+            ->limit(self::LIST_LIMIT * 5)
+            ->get();
+
+        return view('prerender.persons', [
+            'meta' => $this->meta(
+                title: __('persons.seo_title'),
+                description: __('persons.seo_list_description'),
+                canonical: PublicUrl::persons(),
+            ),
+            'persons' => $persons,
+            'structuredData' => [],
+        ]);
+    }
+
+    /**
+     * Profil osoby. Len tie, ktoré sú v katalógu — neoverená osoba s jediným
+     * podujatím býva aj omyl rozpoznávania a do indexu nepatrí.
+     */
+    private function person(string $slug, JsonLd $jsonLd): ?View
+    {
+        $person = Person::query()->listed()->where('slug', $slug)->first();
+
+        if (! $person) {
+            return null;
+        }
+
+        $ids = $person->publicEvents()->pluck('events.id');
+        $only = fn (Builder $query) => $query->whereIn('id', $ids);
+        $events = $this->upcomingEvents($only);
+        $name = app(EventPersons::class)->summary($person)['display_name'];
+        $description = $this->description($person->bio, __('persons.seo_description', ['name' => $name]));
+
+        return view('prerender.person', [
+            'meta' => $this->meta(
+                title: $name,
+                description: $description,
+                canonical: PublicUrl::person($person),
+                type: 'profile',
+            ),
+            'name' => $name,
+            'person' => $person,
+            'events' => $events,
+            'pastEvents' => $this->pastEvents($only, self::PAST_ON_PROFILE),
+            'structuredData' => [
+                $jsonLd->person($person, $name),
+                $jsonLd->eventList($events, PublicUrl::person($person), __('seo.list.of_name', ['name' => $name])),
             ],
         ]);
     }

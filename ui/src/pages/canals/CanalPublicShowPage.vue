@@ -92,6 +92,8 @@
               <AppPaginator v-if="!eventsLoading" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
             </div>
 
+            <CanalPeople :canal-id="canal.id" />
+
             <!-- Miesta -->
             <div v-if="canal.venuesList.length" class="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t('public.canal.venues') }}</h2>
@@ -161,6 +163,7 @@ import type { CanalItem } from '@/types'
 import ContactButton from '@/components/ContactButton.vue'
 import RemindMeButton from '@/components/RemindMeButton.vue'
 import CanalClaimBox from '@/components/CanalClaimBox.vue'
+import CanalPeople from '@/components/persons/CanalPeople.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import EventCard from '@/components/EventCard.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
