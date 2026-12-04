@@ -183,6 +183,7 @@ const de: LegalDocuments = {
         paragraphs: [
           'Wir verarbeiten die Daten innerhalb der Europäischen Union und des Europäischen Wirtschaftsraums.',
           'Käme es bei einem Dienst (etwa bei der Anmeldung über ein Google- oder Facebook-Konto) zu einer Übermittlung außerhalb des EWR, erfolgt sie auf Grundlage eines Angemessenheitsbeschlusses der Kommission oder der von der Europäischen Kommission genehmigten Standardvertragsklauseln.',
+          'Zum automatischen Lesen von Veranstaltungstexten und Plakaten (Abschnitt 10) nutzen wir den Dienst OpenAI; der Inhalt einer Einladung kann dabei auf Grundlage von Garantien nach Art. 44 ff. DSGVO, insbesondere Standardvertragsklauseln, in den USA verarbeitet werden.',
         ],
       },
       {
@@ -212,7 +213,19 @@ const de: LegalDocuments = {
         ],
       },
       {
-        heading: '10. Änderungen dieses Dokuments',
+        heading: '10. Bei Veranstaltungen genannte Personen',
+        paragraphs: [
+          'Bei Veranstaltungen zeigen wir die Menschen, die daran mitwirken (zum Beispiel Zelebrant, Prediger, Referent, Musiker, Moderator oder Gast), auch wenn sie kein Konto im Portal haben.',
+          'Wir verarbeiten Vor- und Nachnamen, Titel, die bei der Veranstaltung genannte Rolle oder Funktion und eine Übersicht der Veranstaltungen und Veranstalter, bei denen die Person genannt ist, gegebenenfalls eine kurze Beschreibung durch die Portalverwaltung. Fotos, Telefonnummern oder E-Mail-Adressen speichern wir in diesen Profilen nicht.',
+          'Die Daten stammen aus Titeln, Texten und Plakaten von Veranstaltungen, die Veranstalter im Portal veröffentlicht haben oder die wir aus öffentlich zugänglichen Quellen übernommen haben, sowie aus manuellen Ergänzungen durch Veranstalter oder Verwaltung. Namen erkennen wir darin automatisch; bei manchen bevorstehenden Veranstaltungen nutzen wir dafür den KI-Dienst OpenAI. Die automatische Erkennung kann Fehler enthalten.',
+          'Rechtsgrundlage ist das berechtigte Interesse nach Art. 6 Abs. 1 lit. f DSGVO — die Öffentlichkeit darüber zu informieren, wer bei öffentlichen Veranstaltungen auftritt, und die Suche nach Personen zu ermöglichen.',
+          'Der Name erscheint bei der Veranstaltung und auf der Seite der Person. In das öffentliche Personenverzeichnis und in Suchmaschinen nehmen wir bestätigte Personen und solche auf, die bei mindestens zwei Veranstaltungen genannt sind.',
+          'Wir speichern die Daten, solange die betreffenden Veranstaltungen im Portal veröffentlicht oder archiviert sind. Ein unbestätigtes Profil ohne Veranstaltung wird automatisch gelöscht.',
+          'Sie können der Verarbeitung jederzeit widersprechen oder eine Berichtigung unter {email} verlangen. Nach einem Widerspruch blenden wir das Profil aus und zeigen den Namen nicht mehr in Personenlisten; damit die automatische Erkennung ihn nicht erneut anlegt, behalten wir einen nicht öffentlichen Vermerk. Eine Änderung des Einladungstextes oder Plakats können Sie auf demselben Weg verlangen.',
+        ],
+      },
+      {
+        heading: '11. Änderungen dieses Dokuments',
         paragraphs: [
           'Die aktuelle Fassung ist stets auf dieser Seite verfügbar. Über wesentliche Änderungen informieren wir registrierte Nutzer per E-Mail oder durch einen Hinweis auf dem Portal.',
           'Diese Fassung gilt ab {effectiveFrom} (Version {version}). Maßgeblich ist der slowakische Wortlaut; andere Sprachfassungen sind eine informative Übersetzung.',

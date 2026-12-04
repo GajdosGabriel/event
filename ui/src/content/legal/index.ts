@@ -20,10 +20,10 @@ import en from './en'
  * tá hodnota sa ukladá ku každému súhlasu, takže po zmene textu treba
  * zvýšiť obe naraz, inak sa staré súhlasy tvária ako nové.
  */
-export const LEGAL_VERSION = '2026-11-13'
+export const LEGAL_VERSION = '2026-12-04'
 
 /** Deň, od ktorého je aktuálne znenie účinné. */
-export const LEGAL_EFFECTIVE_FROM = '13. 11. 2026'
+export const LEGAL_EFFECTIVE_FROM = '4. 12. 2026'
 
 /**
  * Údaje prevádzkovateľa dosádzané do textov. Portál prevádzkujú dobrovoľníci

@@ -183,6 +183,7 @@ const cs: LegalDocuments = {
         paragraphs: [
           'Údaje zpracováváme v rámci Evropské unie a Evropského hospodářského prostoru.',
           'Pokud by u některé služby (například při přihlášení přes účet Google nebo Facebook) došlo k předání mimo EHP, děje se tak na základě rozhodnutí Komise o odpovídající ochraně nebo standardních smluvních doložek schválených Evropskou komisí.',
+          'Při automatickém čtení textů a plakátů akcí (čl. 10) využíváme službu OpenAI; obsah pozvánky se přitom může zpracovat v USA na základě záruk podle čl. 44 a násl. GDPR, zejména standardních smluvních doložek.',
         ],
       },
       {
@@ -212,7 +213,19 @@ const cs: LegalDocuments = {
         ],
       },
       {
-        heading: '10. Změny tohoto dokumentu',
+        heading: '10. Osoby uvedené u akcí',
+        paragraphs: [
+          'U akcí zobrazujeme lidi, kteří na nich působí (například celebrant, kazatel, přednášející, hudebník, moderátor či host), i když na Portálu nemají účet.',
+          'Zpracováváme jméno a příjmení, tituly, úlohu nebo funkci uvedenou u akce a přehled akcí a pořadatelů, u kterých je osoba uvedena; případně krátký popis doplněný správcem Portálu. K těmto profilům neukládáme fotografie, telefonní čísla ani e-mailové adresy.',
+          'Zdrojem údajů jsou názvy, texty a plakáty akcí, které zveřejnili pořadatelé na Portálu nebo které jsme převzali z veřejně dostupných zdrojů, a ruční doplnění pořadatele či správce. Jména z nich rozpoznáváme automaticky; u některých připravovaných akcí k tomu používáme službu umělé inteligence OpenAI. Automatické rozpoznání může obsahovat chybu.',
+          'Právním základem je oprávněný zájem podle čl. 6 odst. 1 písm. f) GDPR — informovat veřejnost o tom, kdo na veřejných akcích vystupuje, a umožnit jejich vyhledání podle osoby.',
+          'Jméno se zobrazuje u akce a na stránce osoby. Do veřejného katalogu osob a do vyhledávačů zařazujeme ověřené osoby a osoby uvedené alespoň u dvou akcí.',
+          'Údaje uchováváme, dokud jsou příslušné akce na Portálu zveřejněny nebo archivovány. Neověřený profil, který už nemá žádnou akci, se automaticky vymaže.',
+          'Proti zpracování můžete kdykoli vznést námitku nebo žádat opravu na {email}. Na základě námitky profil skryjeme a jméno přestaneme zobrazovat v seznamech osob; aby ho automatické rozpoznávání nevytvořilo znovu, ponecháme si o skrytí neveřejný záznam. O úpravu samotného textu pozvánky nebo plakátu můžete požádat stejným způsobem.',
+        ],
+      },
+      {
+        heading: '11. Změny tohoto dokumentu',
         paragraphs: [
           'Aktuální znění je vždy dostupné na této stránce. O podstatných změnách informujeme registrované uživatele e-mailem nebo oznámením na Portálu.',
           'Toto znění je účinné od {effectiveFrom} (verze {version}). Rozhodující je slovenské znění; ostatní jazykové verze jsou informativním překladem.',

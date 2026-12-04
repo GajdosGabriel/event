@@ -183,6 +183,7 @@ const en: LegalDocuments = {
         paragraphs: [
           'We process data within the European Union and the European Economic Area.',
           'Should a transfer outside the EEA occur with any service (for example when signing in with a Google or Facebook account), it takes place on the basis of a Commission adequacy decision or standard contractual clauses approved by the European Commission.',
+          'We use the OpenAI service to read event texts and posters automatically (section 10); the content of an invitation may be processed in the USA on the basis of safeguards under Art. 44 et seq. GDPR, in particular standard contractual clauses.',
         ],
       },
       {
@@ -212,7 +213,19 @@ const en: LegalDocuments = {
         ],
       },
       {
-        heading: '10. Changes to this notice',
+        heading: '10. People named at events',
+        paragraphs: [
+          'At events we show the people who take an active part in them (for example a celebrant, preacher, speaker, musician, moderator or guest), even if they have no account on the Portal.',
+          'We process the first name and surname, titles, the role or function stated for the event and a list of the events and organisers where the person appears, and possibly a short description added by the Portal administrator. We do not store photographs, telephone numbers or e-mail addresses with these profiles.',
+          'The data come from titles, texts and posters of events published by organisers on the Portal or taken over from publicly available sources, and from manual additions by the organiser or administrator. We recognise names in them automatically; for some upcoming events we use the OpenAI artificial intelligence service. Automatic recognition may contain mistakes.',
+          'The legal basis is legitimate interest under Art. 6(1)(f) GDPR — informing the public about who appears at public events and allowing events to be found by person.',
+          'The name is shown with the event and on the page of the person. The public directory of people and search engines include verified people and people named at two or more events.',
+          'We keep the data while the related events are published or archived on the Portal. An unverified profile with no event left is deleted automatically.',
+          'You may object to this processing or ask for a correction at any time at {email}. Following an objection we hide the profile and stop showing the name in lists of people; so that automatic recognition does not create it again, we keep a non-public record of the hiding. You may ask for a change to the invitation text or poster itself in the same way.',
+        ],
+      },
+      {
+        heading: '11. Changes to this notice',
         paragraphs: [
           'The current version is always available on this page. We inform registered users of material changes by e-mail or by a notice on the Portal.',
           'This version is effective from {effectiveFrom} (version {version}). The Slovak wording prevails; other language versions are an informative translation.',
