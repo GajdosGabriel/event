@@ -1,0 +1,202 @@
+[
+    {
+        "type": "canal",
+        "id": 1944,
+        "name": "Diecézna charita Rožňava",
+        "file": "canal-1944.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.charitaroznava.sk/wp-content/uploads/sites/3/2026/04/cropped-favicon-bg-180x180.png",
+            "page": "https://www.charitaroznava.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1959,
+        "name": "modlitby 24-7",
+        "file": "canal-1959.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://static.wixstatic.com/media/46cde6_f11e2f063e834fd7895eb3fb2c4ddf35%7Emv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/46cde6_f11e2f063e834fd7895eb3fb2c4ddf35%7Emv2.png",
+            "page": "https://www.modlitby24-7.net/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1993,
+        "name": "CZ ECAV Kladzany",
+        "file": "canal-1993.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.ecav.sk/rails/active_storage/representations/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MzQzOTksInB1ciI6ImJsb2JfaWQifX0=--a5e9c94f0fb93b22598780e220cde0535eb4e2bc/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJ3ZWJwIiwicmVzaXplX3RvX2ZpdCI6WzUwMCw1MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--fc71bbf0cac10d9a77004f9be2715a7e709b9920/Evanjelick%C3%BD%20kostol%20-%2023.%207.%202009_1.JPG",
+            "page": "https://www.ecav.sk/vychodny-distrikt/sarissko-zemplinsky-seniorat/kladzany"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2000,
+        "name": "Podľa Božej mapy",
+        "file": "canal-2000.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://aeaf5a91ee.clvaw-cdnwnd.com/e04f53fa53a835122289b9cb8c757af0/200048418-0134101343/ROD_6044%20(Vlastn%C3%A9)%20(4).jpg?ph=aeaf5a91ee",
+            "page": "https://www.podlabozejmapy.sk/"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2003,
+        "name": "Premonštrátska rehoľa",
+        "file": "canal-2003.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Flopro",
+            "license": "Public domain",
+            "commons_title": "File:Shield of the Premonstratensians.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Shield_of_the_Premonstratensians.jpg",
+            "license_url": ""
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2004,
+        "name": "Menší bratia – františkáni v Bratislave",
+        "file": "canal-2004.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://frantiskani.sk/wp-content/uploads/2023/05/fav-icon-300x300.png",
+            "page": "https://frantiskani.sk/bratislava"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2005,
+        "name": "Bratislavská komunita bratov františkánov",
+        "file": "canal-2005.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://frantiskani.sk/wp-content/uploads/2023/05/fav-icon-300x300.png",
+            "page": "https://frantiskani.sk/bratislava"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2006,
+        "name": "Farnosť Bratislava – sv. Martina",
+        "file": "canal-2006.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Paul Korecky",
+            "license": "CC BY-SA 2.0",
+            "commons_title": "File:2017-06-15 SK Bratislava I & Bratislava II, Katedrála svätého Martina (50225341073).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:2017-06-15_SK_Bratislava_I_%26_Bratislava_II,_Katedr%C3%A1la_sv%C3%A4t%C3%A9ho_Martina_(50225341073).jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1130,
+        "name": "Evanjelický kostol (Kladzany)",
+        "file": "venue-1130.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.ecav.sk/rails/active_storage/representations/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MzQzOTksInB1ciI6ImJsb2JfaWQifX0=--a5e9c94f0fb93b22598780e220cde0535eb4e2bc/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJ3ZWJwIiwicmVzaXplX3RvX2ZpdCI6WzUwMCw1MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--fc71bbf0cac10d9a77004f9be2715a7e709b9920/Evanjelick%C3%BD%20kostol%20-%2023.%207.%202009_1.JPG",
+            "page": "https://www.ecav.sk/vychodny-distrikt/sarissko-zemplinsky-seniorat/kladzany"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1141,
+        "name": "Evanjelický spolok",
+        "file": "venue-1141.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0",
+            "commons_title": "File:Banská Bystrica - Horná ul. 21 - pam. dom.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Horn%C3%A1_ul._21_-_pam._dom.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1149,
+        "name": "Zborová miestnosť ECAV Petržalka",
+        "file": "venue-1149.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://ml3emqbbgfd1.i.optimole.com/w:1122/h:1080/q:mauto/f:png/https://www.ecav-petrzalka.sk/wp-content/uploads/2025/03/cropped-ECAV_Petrzalka_nove_logo.png",
+            "page": "https://www.ecav-petrzalka.sk/kontakt/"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1150,
+        "name": "Františkánsky kostol",
+        "file": "venue-1150.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0",
+            "commons_title": "File:Františkánsky kostol priečelie.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Franti%C5%A1k%C3%A1nsky_kostol_prie%C4%8Delie.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1151,
+        "name": "Evanjelický kostol",
+        "file": "venue-1151.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0",
+            "commons_title": "File:Turá Lúka, evanjelický kostol.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Tur%C3%A1_L%C3%BAka,_evanjelick%C3%BD_kostol.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1152,
+        "name": "Kostol Loretánskej Panny Márie (Bratislava)",
+        "file": "venue-1152.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Pymouss",
+            "license": "CC BY-SA 4.0",
+            "commons_title": "File:Bratislava - Kostol Loretánskej Panny Márie 20180510-01.jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bratislava_-_Kostol_Loret%C3%A1nskej_Panny_M%C3%A1rie_20180510-01.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1153,
+        "name": "Kostol svätého Jána z Mathy (Bratislava)",
+        "file": "venue-1153.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Lure",
+            "license": "CC BY-SA 4.0",
+            "commons_title": "File:Bratislava kostol trinitárov pohľad 01.JPG",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Bratislava_kostol_trinit%C3%A1rov_poh%C4%BEad_01.JPG",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1154,
+        "name": "Farský kostol Sedembolestnej Panny Márie",
+        "file": "venue-1154.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "author": "Vegetator",
+            "license": "CC BY-SA 4.0",
+            "commons_title": "File:Farský kostol Sedembolestnej Panny Márie (Žilina, Vlčince).jpg",
+            "commons_page": "https://commons.wikimedia.org/wiki/File:Farsk%C3%BD_kostol_Sedembolestnej_Panny_M%C3%A1rie_(%C5%BDilina,_Vl%C4%8Dince).jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    }
+]
