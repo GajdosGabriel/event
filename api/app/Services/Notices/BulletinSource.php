@@ -97,7 +97,13 @@ class BulletinSource
     private function htmlToText(string $html): string
     {
         $html = mb_scrub($html, 'UTF-8');
-        $html = preg_replace('~<!--.*?-->|<(script|style|noscript|svg|select|template|iframe)\b[^>]*>.*?</\1\s*>~is', ' ', $html) ?? $html;
+        // Bez spätného prehľadávania: lenivé `.*?` na stránke so stovkami kB
+        // vloženého CSS vyčerpá pcre.backtrack_limit a do textu by prešlo všetko.
+        $html = preg_replace(
+            '~<!--(?>[^-]++|-(?!->))*+-->|<(script|style|noscript|svg|select|template|iframe)\b[^>]*+>(?>[^<]++|<(?!/\1\s*+>))*+</\1\s*+>~i',
+            ' ',
+            $html,
+        ) ?? $html;
         $html = preg_replace('~\s+~u', ' ', $html) ?? $html;
         $html = preg_replace('~</t[dh]\s*>~i', "\t", $html) ?? $html;
         $html = preg_replace('~<br\b[^>]*>|</(p|div|li|tr|h[1-6]|section|article|table|title)\s*>~i', "\n", $html) ?? $html;
