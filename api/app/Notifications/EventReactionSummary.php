@@ -6,6 +6,7 @@ use App\Models\Canal;
 use App\Models\CanalInvitation;
 use App\Notifications\Channels\BellChannel;
 use App\Notifications\Concerns\SendsViaAccount;
+use App\Support\DashboardUrl;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,19 +14,19 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Sumár po akcii pre kontakt nespravovaného kanála s ponukou prevzatia
- * (app:event-reaction-summary). Len počty — adresát ešte nie je overený
- * organizátor.
+ * Sumár po akcii (app:event-reaction-summary). Tím spravovaného kanála dostane
+ * aj mená. S pozvánkou ide na kontakt nespravovaného kanála s ponukou
+ * prevzatia — len počty, adresát ešte nie je overený organizátor.
  */
 class EventReactionSummary extends Notification implements ShouldQueue
 {
     use Queueable, SendsViaAccount;
 
-    /** @param  list<array{event_id: int, name: string, date: string, attend: int, interest: int, tickets: int, views: int}>  $rows */
+    /** @param  list<array{event_id: int, name: string, date: string, attend: int, interest: int, tickets: int, views: int, names: list<string>}>  $rows */
     public function __construct(
         public Canal $canal,
         public array $rows,
-        public CanalInvitation $invitation,
+        public ?CanalInvitation $invitation = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -61,6 +62,7 @@ class EventReactionSummary extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        $claim = $this->invitation !== null;
         $site = (string) config('app.name');
         $canal = MailText::name($this->canal->name) ?: __('mail.canal_invitation.canal_fallback');
 
@@ -80,6 +82,19 @@ class EventReactionSummary extends Notification implements ShouldQueue
                 'date' => $row['date'],
                 'facts' => $facts,
             ]));
+
+            if (! $claim && $row['names'] !== []) {
+                $mail->line(__('mail.notice_attendance.people', [
+                    'people' => collect($row['names'])->map(fn (string $name) => MailText::name($name))->implode(', '),
+                ]));
+            }
+        }
+
+        if (! $claim) {
+            return $mail->action(
+                __('mail.notice_attendance.action'),
+                DashboardUrl::base().'/events/'.$this->rows[0]['event_id'].'/attendees',
+            );
         }
 
         return $mail
