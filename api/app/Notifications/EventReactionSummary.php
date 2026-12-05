@@ -14,7 +14,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Sumár po akcii (app:event-reaction-summary). Tím spravovaného kanála dostane
+ * Sumár pri uzavretí prihlasovania (app:event-reaction-summary). Tím spravovaného kanála dostane
  * aj mená. S pozvánkou ide na kontakt nespravovaného kanála s ponukou
  * prevzatia — len počty, adresát ešte nie je overený organizátor.
  */

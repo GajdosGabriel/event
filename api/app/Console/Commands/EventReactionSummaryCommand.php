@@ -4,12 +4,9 @@ namespace App\Console\Commands;
 
 use App\Enums\AdmissionStatus;
 use App\Enums\CanalNotificationTopic;
-use App\Enums\MailingTrigger;
 use App\Enums\ModelStatus;
 use App\Models\Admission;
 use App\Models\Canal;
-use App\Models\CanalInvitation;
-use App\Models\CanalOutreach;
 use App\Models\Event;
 use App\Models\EventInterest;
 use App\Models\View;
@@ -18,33 +15,28 @@ use App\Services\Canals\CanalRecipients;
 use App\Services\Canals\CanalTakeover;
 use App\Services\Notices\NoticeRsvp;
 use App\Services\SystemLog\Recorder;
-use App\Support\LocalDateTime;
+use App\Support\EventTimeframe;
 use App\Support\MailText;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Ráno po akcii povie organizátorovi, koľko ľudí na ňu cez portál reagovalo.
- * Spravovaný kanál: sumár s menami tímu. Nespravovaný: len počty a ponuka
- * prevzatia na kontakt, najviac raz za COOLDOWN_DAYS na adresu. Píše sa len
- * o akciách, na ktoré niekto reagoval; viac akcií ide v jednom e-maile.
+ * Pri uzavretí prihlasovania (termín uzávierky, inak začiatok akcie) povie
+ * organizátorovi, koľko ľudí na akciu cez portál reagovalo. Spravovaný kanál:
+ * sumár s menami tímu. Nespravovaný: len počty a ponuka prevzatia na kontakt.
+ * Píše sa len o akciách, na ktoré niekto reagoval, a nič sa nedoháňa spätne.
  * Odosielanie zapína `canals.reaction_summary`.
  */
 class EventReactionSummaryCommand extends Command
 {
-    private const COOLDOWN_DAYS = 7;
-
-    /** Akcia, ktorá sa do toľkých dní nedočkala (limit na adresu), vypadne. */
-    private const WINDOW_DAYS = 10;
-
     protected $signature = 'app:event-reaction-summary {--dry-run : Len vypíše, komu by sumár odišiel}';
 
-    protected $description = 'Send organizers a summary of reactions to their finished events';
+    protected $description = 'Send organizers a summary of reactions when registration closes';
 
     public function handle(CanalTakeover $takeover, CanalRecipients $recipients): int
     {
-        $byCanal = $this->finishedEvents()->groupBy('canal_id');
+        $byCanal = $this->closedEvents()->groupBy('canal_id');
 
         foreach ($byCanal as $events) {
             $canal = $events->first()->canal;
@@ -64,32 +56,28 @@ class EventReactionSummaryCommand extends Command
     }
 
     /**
-     * Skončené (pred dnešným dňom) akcie a oznamy s reakciou, o ktorých sa
-     * ešte nepísalo — ani týmto sumárom, ani kampaňou „po akcii".
+     * Akcie a oznamy s reakciou, ktorým sa prihlasovanie práve uzavrelo.
      *
      * @return Collection<int, Event>
      */
-    private function finishedEvents(): Collection
+    private function closedEvents(): Collection
     {
-        $today = LocalDateTime::toUtc(now('Europe/Bratislava')->toDateString().' 00:00');
+        // Hrubý výber v SQL s rezervou na celodenné akcie, presne rozhodne PHP.
+        $from = now()->subHours(EventTimeframe::CLOSING_GRACE_HOURS + 12);
 
         return Event::query()
             ->with('canal')
             ->whereIn('status', [ModelStatus::Published->value, ModelStatus::Archived->value])
             ->whereNull('reaction_summary_at')
-            ->whereRaw('COALESCE(end_at, start_at) >= ?', [now()->subDays(self::WINDOW_DAYS)])
-            ->whereRaw('COALESCE(end_at, start_at) < ?', [$today])
+            ->whereRaw('COALESCE(registration_deadline_at, start_at) BETWEEN ? AND ?', [$from, now()])
             ->where(fn ($q) => $q
                 ->whereIn('id', EventInterest::query()->select('event_id'))
                 ->orWhereIn('id', Admission::query()->where('status', AdmissionStatus::Valid->value)->select('event_id')))
-            ->whereNotIn('id', CanalOutreach::query()
-                ->where('trigger', MailingTrigger::CanalEventFinished->value)
-                ->whereIn('status', CanalOutreach::COUNTED)
-                ->whereNotNull('event_id')
-                ->select('event_id'))
             ->orderBy('start_at')
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->filter(fn (Event $event) => EventTimeframe::registrationJustClosed($event))
+            ->values();
     }
 
     /** @param  Collection<int, Event>  $events */
@@ -124,15 +112,6 @@ class EventReactionSummaryCommand extends Command
             return 'bez kontaktu ('.$reason.')';
         }
 
-        $recent = CanalInvitation::query()
-            ->where('email', $contact)
-            ->where('reaction_summary_at', '>', now()->subDays(self::COOLDOWN_DAYS))
-            ->exists();
-
-        if ($recent) {
-            return 'sumár odišiel nedávno';
-        }
-
         $enabled = (bool) config('canals.reaction_summary');
 
         if (! $enabled || $this->option('dry-run')) {
@@ -163,6 +142,9 @@ class EventReactionSummaryCommand extends Command
     {
         // Bez modelových udalostí a updated_at — na akcii sa nič nezmenilo.
         Event::query()->whereKey($events->modelKeys())->toBase()->update(['reaction_summary_at' => now()]);
+        // Mená sú v sumári, denný súhrn ich už neopakuje.
+        EventInterest::query()->whereIn('event_id', $events->modelKeys())->whereNull('organizer_notified_at')
+            ->update(['organizer_notified_at' => now()]);
     }
 
     /** @return array{event_id: int, name: string, date: string, attend: int, interest: int, tickets: int, views: int, names: list<string>, people: string} */

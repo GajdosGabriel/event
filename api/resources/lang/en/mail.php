@@ -519,10 +519,10 @@ return [
         'claim_action' => 'Claim the profile and see who signed up',
     ],
 
-    // App\Notifications\EventReactionSummary — sumár po akcii.
+    // App\Notifications\EventReactionSummary — sumár pri uzavretí prihlasovania.
     'reaction_summary' => [
         'subject' => 'Reactions to your events: :count',
-        'intro' => 'Your events are over. This is how visitors of :site reacted on the profile **:canal**:',
+        'intro' => 'This is how visitors of :site have reacted to your events on the profile **:canal**:',
         'row' => '**:name** (:date) – :facts',
         'attend' => 'confirmed attendance: :count',
         'interest' => 'showed interest: :count',

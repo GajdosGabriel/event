@@ -43,6 +43,9 @@ class NoticeAttendanceDigestCommand extends Command
             ->with('event.canal')
             ->orderBy('id')
             ->get()
+            // O práve uzavretej akcii píše sumár (app:event-reaction-summary).
+            ->reject(fn (EventInterest $interest) => config('canals.reaction_summary')
+                && EventTimeframe::registrationJustClosed($interest->event))
             ->groupBy(fn (EventInterest $interest) => $interest->event->canal_id);
 
         foreach ($byCanal as $interests) {

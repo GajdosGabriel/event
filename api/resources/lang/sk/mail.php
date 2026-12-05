@@ -549,10 +549,10 @@ return [
         'claim_action' => 'Prevziať kanál a zobraziť prihlásených',
     ],
 
-    // App\Notifications\EventReactionSummary — sumár po akcii.
+    // App\Notifications\EventReactionSummary — sumár pri uzavretí prihlasovania.
     'reaction_summary' => [
         'subject' => 'Reakcie na vaše akcie: :count',
-        'intro' => 'Vaše akcie sú za nami. Takto na ne reagovali návštevníci portálu :site pri kanáli **:canal**:',
+        'intro' => 'Takto doteraz na vaše akcie reagovali návštevníci portálu :site pri kanáli **:canal**:',
         'row' => '**:name** (:date) – :facts',
         'attend' => 'potvrdili účasť: :count',
         'interest' => 'prejavili záujem: :count',

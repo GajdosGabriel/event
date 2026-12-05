@@ -71,6 +71,38 @@ final class EventTimeframe
         return $event->start_at !== null && $event->start_at->lessThan(now()->startOfDay());
     }
 
+    /** O celodennej akcii sa nepíše o polnoci, ale ráno v prvý deň. */
+    private const ALL_DAY_CLOSING_HOUR = 9;
+
+    /** Ako dlho po uzávierke ešte sumár smie odísť (výpadok cronu). Staršie sa nedoháňajú. */
+    public const CLOSING_GRACE_HOURS = 2;
+
+    /** Uzávierka prihlasovania: termín uzávierky, inak začiatok akcie. */
+    public static function registrationClosesAt(Event $event): ?CarbonInterface
+    {
+        if ($event->registration_deadline_at) {
+            return $event->registration_deadline_at;
+        }
+
+        if (! $event->start_at) {
+            return null;
+        }
+
+        $start = $event->start_at->copy()->setTimezone(LocalDateTime::TIMEZONE);
+
+        return $event->end_at && EventDateRange::isAllDay($start, $event->end_at->copy()->setTimezone(LocalDateTime::TIMEZONE))
+            ? $start->setTime(self::ALL_DAY_CLOSING_HOUR, 0)->utc()
+            : $event->start_at;
+    }
+
+    public static function registrationJustClosed(Event $event): bool
+    {
+        $closes = self::registrationClosesAt($event);
+
+        return $closes !== null && $closes->lessThanOrEqualTo(now())
+            && $closes->greaterThan(now()->subHours(self::CLOSING_GRACE_HOURS));
+    }
+
     /**
      * Víkend počítame od piatka rána do nedele polnoci. V piatok a cez víkend
      * teda ide o prebiehajúci víkend, nie o nasledujúci — človek, ktorý si

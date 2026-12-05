@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\EventReactionSummary;
 use App\Services\Canals\CanalMembership;
 use App\Services\Tickets\EventSignup;
+use App\Support\EventTimeframe;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -30,16 +31,17 @@ class EventReactionSummaryTest extends TestCase
         ]);
     }
 
-    private function notice(Canal $canal, int $daysAgo = 2, ?string $reaction = 'Anna Tajná'): Event
+    private function notice(Canal $canal, int $minutesAgo = 5, ?string $reaction = 'Anna Tajná'): Event
     {
         $event = Event::factory()->create([
             'canal_id' => $canal->id,
             'user_id' => User::factory()->create()->id,
             'format' => Event::FORMAT_NOTICE,
             'status' => ModelStatus::Published->value,
-            'published_at' => now()->subDays($daysAgo + 5),
-            'start_at' => now()->subDays($daysAgo),
-            'end_at' => now()->subDays($daysAgo)->addHour(),
+            'published_at' => now()->subDays(5),
+            'start_at' => now()->subMinutes($minutesAgo),
+            'end_at' => now()->subMinutes($minutesAgo)->addHour(),
+            'registration_deadline_at' => null,
             'meta' => ['notice' => ['rsvp' => 'attend']],
         ]);
 
@@ -69,7 +71,8 @@ class EventReactionSummaryTest extends TestCase
         $canal = $this->canal(RegistrationSource::IMPORT->value);
         $event = $this->notice($canal);
         $silent = $this->notice($canal, reaction: null);
-        $upcoming = $this->notice($canal, daysAgo: -3);
+        $upcoming = $this->notice($canal, minutesAgo: -60);
+        $old = $this->notice($canal, minutesAgo: 60 * 24 * 3);
 
         $this->artisan('app:event-reaction-summary')->assertSuccessful();
         $this->artisan('app:event-reaction-summary')->assertSuccessful();
@@ -84,6 +87,10 @@ class EventReactionSummaryTest extends TestCase
         $this->assertNotNull($event->fresh()->reaction_summary_at);
         $this->assertNull($silent->fresh()->reaction_summary_at);
         $this->assertNull($upcoming->fresh()->reaction_summary_at);
+        // Staré akcie sa nedoháňajú.
+        $this->assertNull($old->fresh()->reaction_summary_at);
+        $this->assertDatabaseHas('event_interests', ['event_id' => $upcoming->id, 'organizer_notified_at' => null]);
+        $this->assertDatabaseMissing('event_interests', ['event_id' => $event->id, 'organizer_notified_at' => null]);
 
         $log = SystemLog::query()->where('event', 'canals.reaction_summary')->sole();
         $this->assertSame('farnost@example.test', $log->recipient);
@@ -114,12 +121,22 @@ class EventReactionSummaryTest extends TestCase
             return $event->fresh();
         });
 
-        $this->travelTo($events->map(fn (Event $e) => $e->end_at ?? $e->start_at)->max()->copy()->addDays(2));
+        $this->travelTo($events->last()->start_at->copy()->addMinutes(5));
         $this->artisan('app:event-reaction-summary')->assertSuccessful();
 
         Notification::assertSentOnDemandTimes(EventReactionSummary::class, 1);
         Notification::assertSentOnDemand(EventReactionSummary::class, fn (EventReactionSummary $s) => $s->total() === 1
             && $s->rows[0]['event_id'] === $events[0]->id);
+    }
+
+    public function test_registration_closes_at_the_deadline_or_start_and_all_day_in_the_morning(): void
+    {
+        $at = fn (array $attributes) => EventTimeframe::registrationClosesAt(new Event($attributes))->toDateTimeString();
+
+        $this->assertSame('2026-12-11 17:00:00', $at(['start_at' => '2026-12-11 17:00:00', 'end_at' => '2026-12-11 19:00:00']));
+        $this->assertSame('2026-12-09 12:00:00', $at(['start_at' => '2026-12-11 17:00:00', 'registration_deadline_at' => '2026-12-09 12:00:00']));
+        // Celý deň v Bratislave (UTC+1): sumár o 9:00 miestneho času.
+        $this->assertSame('2026-12-11 08:00:00', $at(['start_at' => '2026-12-10 23:00:00', 'end_at' => '2026-12-11 22:59:00']));
     }
 
     public function test_team_of_a_managed_canal_gets_the_summary_with_names(): void

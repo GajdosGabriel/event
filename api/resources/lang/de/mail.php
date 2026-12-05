@@ -519,10 +519,10 @@ return [
         'claim_action' => 'Profil übernehmen und Angemeldete ansehen',
     ],
 
-    // App\Notifications\EventReactionSummary — sumár po akcii.
+    // App\Notifications\EventReactionSummary — sumár pri uzavretí prihlasovania.
     'reaction_summary' => [
         'subject' => 'Reaktionen auf Ihre Veranstaltungen: :count',
-        'intro' => 'Ihre Veranstaltungen sind vorbei. So haben Besucher von :site im Profil **:canal** reagiert:',
+        'intro' => 'So haben Besucher von :site bisher auf Ihre Veranstaltungen im Profil **:canal** reagiert:',
         'row' => '**:name** (:date) – :facts',
         'attend' => 'Teilnahme zugesagt: :count',
         'interest' => 'Interesse gezeigt: :count',

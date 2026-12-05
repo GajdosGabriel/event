@@ -15,7 +15,8 @@ return [
     // organizátorom — false ho zastaví, zápisy počkajú na ďalší súhrn.
     'notice_attendance_offer' => (bool) env('CANAL_NOTICE_ATTENDANCE_OFFER', true),
 
-    // Sumár po akcii tímu kanála, pri nespravovanom na kontakt (app:event-reaction-summary).
+    // Sumár pri uzavretí prihlasovania: tímu kanála, pri nespravovanom na kontakt
+    // (app:event-reaction-summary).
     // False ho zastaví — vypnutý nič neposiela ani neoznačuje.
     'reaction_summary' => (bool) env('CANAL_REACTION_SUMMARY', true),
 

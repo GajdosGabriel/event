@@ -58,7 +58,7 @@ final class EventDateRange
     }
 
     /** Začína o polnoci a končí 23:59 (alebo polnocou ďalšieho dňa) v zobrazovacej zóne. */
-    private static function isAllDay(CarbonInterface $start, CarbonInterface $end): bool
+    public static function isAllDay(CarbonInterface $start, CarbonInterface $end): bool
     {
         if ($start->format('H:i') !== '00:00') {
             return false;
