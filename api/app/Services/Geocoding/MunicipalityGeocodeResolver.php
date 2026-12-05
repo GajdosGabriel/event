@@ -214,6 +214,13 @@ class MunicipalityGeocodeResolver
         }
 
         $normalized = $this->normalize($city);
+
+        // Skloňovaná Praha („v Prahe“) by orezaním trafila slovenskú obec;
+        // o tom, ktorá Praha to je, rozhoduje MunicipalityResolver.
+        if (in_array($normalized, ['prahe', 'prahy', 'prahu', 'prahou'], true)) {
+            return $this->villageIdFor('Praha', null);
+        }
+
         $length = mb_strlen($normalized);
 
         if ($length < 5) {

@@ -9,6 +9,10 @@ use Illuminate\Support\Str;
 
 class MunicipalityResolver
 {
+    private const PRAGUE_SLUG = 'praha-cesko';
+
+    private const SLOVAK_PRAHA_POSTCODE = '98511';
+
     public function resolve(?string $city, ?string $postcode = null): array
     {
         $normalizedCity = $this->normalizeText($city);
@@ -22,10 +26,15 @@ class MunicipalityResolver
             function () use ($normalizedCity, $postcode) {
                 $municipalities = Municipality::query()
                     ->where('use', true)
-                    ->get(['id', 'fullname', 'shortname', 'zip']);
+                    ->get(['id', 'fullname', 'shortname', 'slug', 'zip']);
 
-                $match = $this->matchByCityAndPostcode($municipalities, $normalizedCity, $postcode);
-                $matchSource = $match !== null ? 'city_and_postcode' : null;
+                $match = $this->matchPrague($municipalities, $normalizedCity, $postcode);
+                $matchSource = $match !== null ? 'city' : null;
+
+                if ($match === null) {
+                    $match = $this->matchByCityAndPostcode($municipalities, $normalizedCity, $postcode);
+                    $matchSource = $match !== null ? 'city_and_postcode' : null;
+                }
 
                 if ($match === null) {
                     $match = $this->matchByCity($municipalities, $normalizedCity);
@@ -55,12 +64,26 @@ class MunicipalityResolver
 
     private function cacheKey(string $normalizedCity, ?string $postcode): string
     {
-        return 'venue_detection:municipality:'.sha1($normalizedCity.'|'.($this->normalizePostcode($postcode) ?? ''));
+        return 'venue_detection:municipality:v2:'.sha1($normalizedCity.'|'.($this->normalizePostcode($postcode) ?? ''));
     }
 
     private function cacheTtl(): int
     {
         return max(0, (int) config('services.municipality_resolver.cache_ttl', 86400));
+    }
+
+    /**
+     * „Praha“ aj „Praha 5“ je české hlavné mesto. Rovnomennú obec pri Lučenci
+     * vyberie len jej PSČ — inak by sa na ňu pripínali pražské podujatia.
+     */
+    private function matchPrague(Collection $municipalities, string $normalizedCity, ?string $postcode): ?Municipality
+    {
+        if (preg_match('/^praha(?: \d{1,2}(?: .*)?)?$/', $normalizedCity) !== 1
+            || $this->normalizePostcode($postcode) === self::SLOVAK_PRAHA_POSTCODE) {
+            return null;
+        }
+
+        return $municipalities->firstWhere('slug', self::PRAGUE_SLUG);
     }
 
     private function matchByCityAndPostcode(Collection $municipalities, string $normalizedCity, ?string $postcode): ?Municipality

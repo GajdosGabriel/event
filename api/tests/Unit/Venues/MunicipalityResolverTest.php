@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Venues;
 
+use App\Services\Geocoding\MunicipalityGeocodeResolver;
 use App\Services\Geocoding\MunicipalityResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -93,6 +94,33 @@ class MunicipalityResolverTest extends TestCase
                 'match_source' => 'city_and_postcode',
             ],
         ], $result);
+    }
+
+    #[Test]
+    public function praha_means_the_czech_capital_unless_the_slovak_postcode_is_given(): void
+    {
+        $slovak = $this->municipality('praha', 'Praha', '985 11');
+        $czech = $this->municipality('praha-cesko', 'Praha (Česko)', '110 00');
+        $resolver = new MunicipalityResolver;
+
+        $this->assertSame($czech, $resolver->resolve('Praha')['village_id']);
+        $this->assertSame($czech, $resolver->resolve('Praha 5 - Barrandov', '152 00')['village_id']);
+        $this->assertSame($slovak, $resolver->resolve('Praha', '985 11')['village_id']);
+        $this->assertSame($czech, (new MunicipalityGeocodeResolver)->offline('v Prahe'));
+    }
+
+    private function municipality(string $slug, string $name, string $zip): int
+    {
+        DB::table('municipalities')->updateOrInsert(['slug' => $slug], [
+            'fullname' => $name,
+            'shortname' => $name,
+            'zip' => $zip,
+            'district_id' => 0,
+            'region_id' => 0,
+            'use' => true,
+        ]);
+
+        return (int) DB::table('municipalities')->where('slug', $slug)->value('id');
     }
 
     #[Test]
