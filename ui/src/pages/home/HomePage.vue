@@ -2,6 +2,10 @@
   <div class="mx-auto w-full max-w-[1320px] px-4 pt-4 pb-8 sm:pt-6">
     <HomeHero />
 
+    <!-- Pod `xl` je bočný stĺpec až za zoznamom, kam by sa po skratku nikto
+         nedostal — tam je preto jeden riadok nad výpisom. -->
+    <RecentlyViewed variant="strip" class="mb-4 xl:hidden" />
+
     <!-- `h1` nesie hero sekcia, zoznam je preto až druhou úrovňou — dve `h1`
          na stránke by rozbili osnovu dokumentu. -->
     <PublicEventList
@@ -10,7 +14,11 @@
       heading-level="h2"
       :show-ticket-cta="false"
       :filters-to="`#${HERO_FILTERS_ID}`"
-    />
+    >
+      <template #aside-top>
+        <RecentlyViewed variant="panel" class="hidden xl:flex" />
+      </template>
+    </PublicEventList>
   </div>
 </template>
 
@@ -18,6 +26,7 @@
 import { computed } from 'vue'
 import { useHead } from '@unhead/vue'
 import PublicEventList from '@/components/PublicEventList.vue'
+import RecentlyViewed from '@/components/home/RecentlyViewed.vue'
 import HomeHero, { HERO_FILTERS_ID } from '@/components/home/HomeHero.vue'
 import { absoluteUrl, PUBLIC_EVENTS } from '@/utils/publicUrl'
 import { useI18n, currentLocale, localeTag } from '@/i18n'

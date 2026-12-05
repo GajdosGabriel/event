@@ -227,6 +227,7 @@
       </div>
 
       <aside ref="filtersPanel" class="scroll-mt-4 space-y-4">
+        <slot name="aside-top" />
         <MunicipalityAside scope="public" resource="events" :params="facetParams" />
         <TagChips :count="loading ? null : resultLabel" :params="facetParams" />
       </aside>

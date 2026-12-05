@@ -1038,6 +1038,10 @@ const cs: Messages = {
       // Odpočet do začiatku v hlavičke detailu; jednotky dopĺňa Intl.
       startsIn: 'Začíná za',
     },
+    recent: {
+      title: 'Naposledy zobrazené kanály',
+      clear: 'Vymazat',
+    },
     canal: {
       loadFailed: 'Kanál se nepodařilo načíst',
       noDescription: 'Žádný popis není k dispozici.',
@@ -2759,7 +2763,7 @@ const cs: Messages = {
       canals_outreach_queued: 'Oslovení kanálu: zařazeno do kampaně',
       canals_outreach_not_queued: 'Oslovení kanálu: nezařazeno (žádná aktivní kampaň)',
       canals_outreach_simulated: 'Oslovení kanálu: jen simulováno (e-mail neodešel)',
-      canals_reaction_summary: 'Souhrn po akci',
+      canals_reaction_summary: 'Souhrn při uzavření přihlašování',
       canals_attendance_digest: 'Souhrn účasti u oznámení',
       canals_outreach_sent: 'Oslovení kanálu odesláno',
       canals_outreach_failed: 'Oslovení kanálu: e-mail se nepodařilo odeslat',

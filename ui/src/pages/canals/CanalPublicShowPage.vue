@@ -180,6 +180,7 @@ import { htmlToText } from '@/utils/htmlToText'
 import { useBodyHtml } from '@/composables/useBodyHtml'
 import { useI18n, localeTag } from '@/i18n'
 import { useViewBeacon } from '@/composables/useViewBeacon'
+import { forgetCanal, rememberCanal } from '@/composables/useRecentViews'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -239,6 +240,7 @@ onMounted(async () => {
   try {
     canal.value = await showCanalPublic(id)
     viewBeacon.start(canal.value.id)
+    rememberCanal(canal.value)
 
     const canonicalPath = publicCanalPath(canal.value)
     if (route.path !== canonicalPath) {
@@ -251,7 +253,11 @@ onMounted(async () => {
     eventsLoading.value = true
     events.value = await listCanalEvents('public', id)
   }
-  catch { error.value = true }
+  catch (e: unknown) {
+    error.value = true
+    // Zrušený kanál nemá ostať medzi naposledy pozretými.
+    if ((e as { response?: { status?: number } }).response?.status === 404) forgetCanal(id)
+  }
   finally { loading.value = false; eventsLoading.value = false }
 })
 </script>

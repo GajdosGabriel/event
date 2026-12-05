@@ -1039,6 +1039,10 @@ const de: Messages = {
       // Odpočet do začiatku v hlavičke detailu; jednotky dopĺňa Intl.
       startsIn: 'Beginnt in',
     },
+    recent: {
+      title: 'Zuletzt angesehene Kanäle',
+      clear: 'Löschen',
+    },
     canal: {
       loadFailed: 'Kanal konnte nicht geladen werden',
       noDescription: 'Keine Beschreibung verfügbar.',
@@ -2760,7 +2764,7 @@ const de: Messages = {
       canals_outreach_queued: 'Kanal-Ansprache: in Kampagne aufgenommen',
       canals_outreach_not_queued: 'Kanal-Ansprache: nicht aufgenommen (keine aktive Kampagne)',
       canals_outreach_simulated: 'Kanal-Ansprache: nur simuliert (E-Mail nicht gesendet)',
-      canals_reaction_summary: 'Übersicht nach der Veranstaltung',
+      canals_reaction_summary: 'Übersicht zum Anmeldeschluss',
       canals_attendance_digest: 'Teilnahmeübersicht zu Mitteilungen',
       canals_outreach_sent: 'Kanal-Ansprache gesendet',
       canals_outreach_failed: 'Kanal-Ansprache: E-Mail konnte nicht gesendet werden',

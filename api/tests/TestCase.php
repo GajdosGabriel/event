@@ -5,6 +5,7 @@ namespace Tests;
 use App\Support\Url;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -13,6 +14,19 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // DOCASNE: hladanie testu, ktory necha zaznamy v databaze.
+        set_time_limit(0);
+        static $previous = null, $known = null;
+        try {
+            $count = DB::table('canals')->count();
+            if ($known !== $count) {
+                file_put_contents(storage_path('logs/leak.log'), "{$count} po {$previous} | max ".DB::table('canals')->max('id').PHP_EOL, FILE_APPEND);
+                $known = $count;
+            }
+        } catch (\Throwable) {
+        }
+        $previous = static::class.'::'.$this->name();
 
         // Rate limity sú vypnuté pre celú test suite — počítadlá sú zdieľané cez
         // cache a inak by testy padali podľa poradia spustenia. Testy, ktoré samotné

@@ -1039,6 +1039,10 @@ const en: Messages = {
       // Odpočet do začiatku v hlavičke detailu; jednotky dopĺňa Intl.
       startsIn: 'Starts in',
     },
+    recent: {
+      title: 'Recently viewed channels',
+      clear: 'Clear',
+    },
     canal: {
       loadFailed: 'The channel could not be loaded',
       noDescription: 'No description available.',
@@ -2760,7 +2764,7 @@ const en: Messages = {
       canals_outreach_queued: 'Channel outreach: added to campaign',
       canals_outreach_not_queued: 'Channel outreach: not queued (no active campaign)',
       canals_outreach_simulated: 'Channel outreach: simulated only (email not sent)',
-      canals_reaction_summary: 'After-event summary',
+      canals_reaction_summary: 'Summary at registration close',
       canals_attendance_digest: 'Attendance summary for notices',
       canals_outreach_sent: 'Channel outreach sent',
       canals_outreach_failed: 'Channel outreach: email could not be sent',
