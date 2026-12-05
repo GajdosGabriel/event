@@ -80,6 +80,9 @@ $artisan('app:events-publish-scheduled')->everyFiveMinutes();
 $artisan('app:tickets-expire-unconfirmed')->everyTenMinutes();
 // Denný súhrn nových „Prídem" pri oznamoch organizátorom.
 $artisan('app:notice-attendance-digest')->dailyAt('18:00')->timezone('Europe/Bratislava');
+// Sumár po akcii nespravovaným kanálom — pred kampaňami (app:canal-outreach),
+// aby o tej istej akcii nešli dva e-maily.
+$artisan('app:event-reaction-summary')->dailyAt('09:00')->timezone('Europe/Bratislava');
 // Pripomienky účastníkom. Presnosť na desať minút stačí — organizátor si volí
 // hodiny pred akciou, nie minúty.
 $artisan('app:events-send-reminders')->everyTenMinutes();

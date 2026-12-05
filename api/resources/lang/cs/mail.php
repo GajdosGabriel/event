@@ -519,6 +519,20 @@ return [
         'claim_action' => 'Převzít kanál a zobrazit přihlášené',
     ],
 
+    // App\Notifications\EventReactionSummary — sumár po akcii.
+    'reaction_summary' => [
+        'subject' => 'Reakce na vaše akce: :count',
+        'intro' => 'Vaše akce máme za sebou. Takto na ně reagovali návštěvníci portálu :site u kanálu **:canal**:',
+        'row' => '**:name** (:date) – :facts',
+        'attend' => 'potvrdili účast: :count',
+        'interest' => 'projevili zájem: :count',
+        'tickets' => 'vstupenky: :count',
+        'views' => 'zobrazení stránky: :count',
+        'claim_intro' => 'Vaše akce jsme zveřejnili na portálu :site pod kanálem **„:canal"**, který zatím nikdo nespravuje. Zpráva vám přišla na kontakt uvedený u kanálu nebo akce.',
+        'claim_benefits' => 'Převezměte si kanál zdarma. Uvidíte, kdo se přihlásil, a u další akce se o zájmu dozvíte včas.',
+        'claim_action' => 'Převzít kanál',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'Nový účastník: :event',
         'subject_interest' => 'Nový zájemce: :event',

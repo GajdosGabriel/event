@@ -271,6 +271,11 @@ class CanalOutreachSender
             return null;
         }
 
+        // O tejto akcii už odišiel sumár po akcii (app:event-reaction-summary).
+        if ($trigger === MailingTrigger::CanalEventFinished && $event->reaction_summary_at !== null) {
+            return null;
+        }
+
         $stats = $this->stats($canal, $event);
         $milestone = null;
 

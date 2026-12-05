@@ -519,6 +519,20 @@ return [
         'claim_action' => 'Profil übernehmen und Angemeldete ansehen',
     ],
 
+    // App\Notifications\EventReactionSummary — sumár po akcii.
+    'reaction_summary' => [
+        'subject' => 'Reaktionen auf Ihre Veranstaltungen: :count',
+        'intro' => 'Ihre Veranstaltungen sind vorbei. So haben Besucher von :site im Profil **:canal** reagiert:',
+        'row' => '**:name** (:date) – :facts',
+        'attend' => 'Teilnahme zugesagt: :count',
+        'interest' => 'Interesse gezeigt: :count',
+        'tickets' => 'Tickets: :count',
+        'views' => 'Seitenaufrufe: :count',
+        'claim_intro' => 'Wir haben Ihre Veranstaltungen auf :site im Profil **„:canal"** veröffentlicht, das noch niemand verwaltet. Diese Nachricht ging an den beim Profil oder der Veranstaltung angegebenen Kontakt.',
+        'claim_benefits' => 'Übernehmen Sie das Profil kostenlos. Sie sehen, wer sich angemeldet hat, und erfahren beim nächsten Mal rechtzeitig vom Interesse.',
+        'claim_action' => 'Profil übernehmen',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'Neue Anmeldung für :event',
         'subject_interest' => 'Neues Interesse an :event',

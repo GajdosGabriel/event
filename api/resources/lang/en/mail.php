@@ -519,6 +519,20 @@ return [
         'claim_action' => 'Claim the profile and see who signed up',
     ],
 
+    // App\Notifications\EventReactionSummary — sumár po akcii.
+    'reaction_summary' => [
+        'subject' => 'Reactions to your events: :count',
+        'intro' => 'Your events are over. This is how visitors of :site reacted on the profile **:canal**:',
+        'row' => '**:name** (:date) – :facts',
+        'attend' => 'confirmed attendance: :count',
+        'interest' => 'showed interest: :count',
+        'tickets' => 'tickets: :count',
+        'views' => 'page views: :count',
+        'claim_intro' => 'We published your events on :site under the profile **":canal"**, which nobody manages yet. This message was sent to the contact listed for the profile or event.',
+        'claim_benefits' => 'Claim the profile for free. You will see who signed up, and next time you will hear about the interest in time.',
+        'claim_action' => 'Claim the profile',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'New attendee for :event',
         'subject_interest' => 'New interest in :event',

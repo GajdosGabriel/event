@@ -15,6 +15,10 @@ return [
     // organizátorom — false ho zastaví, zápisy počkajú na ďalší súhrn.
     'notice_attendance_offer' => (bool) env('CANAL_NOTICE_ATTENDANCE_OFFER', true),
 
+    // Sumár po akcii na kontakt nespravovaného kanála (app:event-reaction-summary).
+    // False ho zastaví — vypnutý nič neposiela ani neoznačuje.
+    'reaction_summary' => (bool) env('CANAL_REACTION_SUMMARY', true),
+
     // E-maily procesu prevzatia (CanalClaimNotice): potvrdenie z kontaktnej
     // schránky, žiadosť/námietka adminom, zamietnutie/vrátenie žiadateľovi.
     // Kým je true, idú len do denníka — odkaz na potvrdenie je v jeho kontexte.
