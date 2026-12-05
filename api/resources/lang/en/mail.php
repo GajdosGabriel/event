@@ -415,6 +415,24 @@ return [
         'outro' => 'You receive this e-mail because you follow ":canal".',
     ],
 
+    // App\Notifications\PersonFollowStarted — „Follow person".
+    'person_follow' => [
+        'subject' => 'We will let you know: :person',
+        'intro' => 'Done – whenever a new event with **":person"** appears, we will let you know by e-mail. Several events at once come in one digest.',
+        'action' => 'View profile',
+        'outro' => 'If you did not ask for this or no longer want it, unsubscribe with the link below.',
+    ],
+
+    // App\Notifications\PersonNewEvents — digest of new events with a person.
+    'person_new_events' => [
+        'subject_one' => 'New event: :event (:person)',
+        'subject_many' => ':person – new events (:count)',
+        'intro' => 'New events with **":person"**, whom you asked to hear about:',
+        'more' => '…and more (:count) on the profile page.',
+        'action' => 'All events',
+        'outro' => 'You receive this e-mail because you asked to be notified about events with ":person".',
+    ],
+
     'subscription_confirmed' => [
         'subject' => 'We will keep you posted: :event',
         'intro' => 'Done. If anything about **":event"** changes, or the organiser calls it off, we will let you know — and we will send a reminder before it starts.',

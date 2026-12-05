@@ -7,10 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\FileResource;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\File;
 use App\Repositories\Contracts\CanalRepository;
 use App\Services\Canals\CanalClaims;
 use App\Services\Canals\CanalContactVerifier;
 use App\Services\Canals\CanalLogoFinder;
+use App\Support\EventTimeframe;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -105,12 +108,45 @@ class CanalController extends Controller
         ));
     }
 
-    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\File, Canal> */
+    /** @return MorphMany<File, Canal> */
     private function galleryFiles(Canal $canal)
     {
         return $canal->files()->where(fn ($q) => $q
             ->whereNull('meta->origin')
             ->orWhere('meta->origin', '<>', CanalLogoFinder::ORIGIN));
+    }
+
+    /**
+     * Program zboru — nadchádzajúce oznamy kanála, od najbližšieho. Ukončené
+     * zmiznú samy; história programu návštevníka nezaujíma.
+     */
+    public function notices($id): JsonResponse
+    {
+        $canal = Canal::query()
+            ->whereIn('status', ModelStatus::publiclyReadableValues())
+            ->findOrFail($id);
+
+        $notices = EventTimeframe::upcoming(Event::query()->notices(), 'events')
+            ->where('events.canal_id', $canal->id)
+            ->where('events.status', ModelStatus::Published->value)
+            ->orderBy('start_at')
+            ->orderBy('id')
+            ->limit(200)
+            ->get();
+
+        return response()->json($notices->map(fn (Event $event) => [
+            'id' => $event->id,
+            'name' => $event->name,
+            'start_at' => $event->start_at,
+            'end_at' => $event->end_at,
+            'note' => trim(html_entity_decode(strip_tags((string) $event->body), ENT_QUOTES | ENT_HTML5)) ?: null,
+            // `meta` je skrytá — von ide len týchto pár vymenovaných kľúčov.
+            'place' => data_get($event->meta, 'notice.place'),
+            'category' => data_get($event->meta, 'notice.category'),
+            'signup' => (bool) data_get($event->meta, 'notice.signup'),
+            'source_label' => data_get($event->meta, 'notice.source_label'),
+            'source_url' => data_get($event->meta, 'notice.source_url'),
+        ]));
     }
 
     /**
@@ -128,6 +164,7 @@ class CanalController extends Controller
         // z profilu organizátora spravil zoznam bez histórie. Zoradenie je
         // zostupné, takže nadchádzajúce ostávajú hore.
         $events = Event::where('canal_id', $canal->id)
+            ->regular()
             ->whereIn('status', ModelStatus::publiclyReadableValues())
             ->with('canal')
             // Explicitný select, nie get([...]) — withExists by si inak

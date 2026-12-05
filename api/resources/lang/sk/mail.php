@@ -442,6 +442,24 @@ return [
         'outro' => 'Tento e-mail dostávate, lebo sledujete organizátora „:canal".',
     ],
 
+    // App\Notifications\PersonFollowStarted — „Daj mi vedieť" pri osobe.
+    'person_follow' => [
+        'subject' => 'Dáme vám vedieť: :person',
+        'intro' => 'Hotovo – keď pri osobe **„:person"** pribudne nové podujatie, dáme vám vedieť e-mailom. Viac podujatí naraz príde v jednom súhrne.',
+        'action' => 'Zobraziť profil',
+        'outro' => 'Ak ste o to nežiadali alebo už nechcete, odhláste sa odkazom nižšie.',
+    ],
+
+    // App\Notifications\PersonNewEvents — súhrn nových podujatí k osobe.
+    'person_new_events' => [
+        'subject_one' => 'Nové podujatie: :event (:person)',
+        'subject_many' => ':person – nové podujatia (:count)',
+        'intro' => 'Pri osobe **„:person"**, o ktorej ste chceli vedieť, pribudlo:',
+        'more' => '…a ďalšie (:count) nájdete na profile.',
+        'action' => 'Všetky podujatia',
+        'outro' => 'Tento e-mail dostávate, lebo ste si vyžiadali upozornenia na podujatia s osobou „:person".',
+    ],
+
     'subscription_confirmed' => [
         'subject' => 'Budeme vás informovať: :event',
         'intro' => 'Hotovo – ak sa na podujatí **„:event"** niečo zmení alebo ho organizátor zruší, dáme vám vedieť. Pred začiatkom vám pošleme pripomienku.',

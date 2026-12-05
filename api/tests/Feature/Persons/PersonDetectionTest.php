@@ -178,6 +178,26 @@ class PersonDetectionTest extends EventSetupTest
     }
 
     #[Test]
+    public function canal_lists_everyone_its_events_mention_even_once(): void
+    {
+        $this->futureEvent->canal->update(['status' => ModelStatus::Published->value]);
+        $event = $this->event([
+            'meta' => $this->meta([['Jozef Mrkvička', 'celebrant'], ['Oto Hruška', 'organizátor']]),
+            'body' => '<p>Jozef Mrkvička. Oto Hruška.</p>',
+        ]);
+        $this->detect($event);
+
+        $this->getJson("/api/canals/{$event->canal_id}/persons")->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Jozef Mrkvička')
+            ->assertJsonPath('data.0.events_count', 1)
+            ->assertJsonPath('data.0.upcoming_count', 1);
+
+        Person::where('slug', 'jozef-mrkvicka')->update(['ignored_at' => now()]);
+        $this->getJson("/api/canals/{$event->canal_id}/persons")->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    #[Test]
     public function organizer_cannot_touch_persons_of_a_foreign_event(): void
     {
         $this->getJson("/api/dashboard/events/{$this->cudziEvent->id}/persons")->assertForbidden();

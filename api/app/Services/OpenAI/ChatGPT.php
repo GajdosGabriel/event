@@ -52,7 +52,26 @@ class ChatGPT
         private readonly PromptHtmlFormatter $promptHtmlFormatter = new PromptHtmlFormatter,
         private readonly PromptDuplicate $promptDuplicate = new PromptDuplicate,
         private readonly PromptPersons $promptPersons = new PromptPersons,
+        private readonly PromptBulletin $promptBulletin = new PromptBulletin,
     ) {}
+
+    /**
+     * Termíny z informačného listu zboru. Surové položky — rok, duplicity
+     * a čistenie rieši App\Services\Notices\BulletinAnalyzer.
+     *
+     * @return array{title: mixed, items: array<int, mixed>}
+     */
+    public function extractBulletin(string $text, string $today, bool $fromWeb = false): array
+    {
+        $data = $this->decodeJson($this->chatComplete(
+            0,
+            $this->promptBulletin->prompt($this->sanitizeUtf8($text), $today, $fromWeb),
+            $this->promptBulletin->jsonSchema(),
+            timeout: 180,
+        ));
+
+        return ['title' => $data['title'] ?? null, 'items' => array_values((array) ($data['items'] ?? []))];
+    }
 
     /**
      * Kto na podujatí pôsobí — z textu pozvánky a z obrázkov plagátu.

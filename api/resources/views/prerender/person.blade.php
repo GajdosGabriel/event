@@ -7,11 +7,11 @@
         <p>{{ $person->bio }}</p>
     @endif
 
-    <h2>{{ __('seo.page.upcoming') }}</h2>
+    <h2>{{ __('seo.page.upcoming') }} – {{ $person->name }}</h2>
     @include('prerender._events', ['events' => $events])
 
     @if ($pastEvents->isNotEmpty())
-        <h2>{{ __('seo.page.past') }}</h2>
+        <h2>{{ __('seo.page.past') }} – {{ $person->name }}</h2>
         @include('prerender._events', ['events' => $pastEvents])
     @endif
 

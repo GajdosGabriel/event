@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\ModelStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Event;
+use App\Models\NoticeSource;
+use App\Services\Notices\BulletinAnalyzer;
+use App\Services\OpenAI\AiUsageRecorder;
+use App\Services\Posters\PosterExtractionException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+/**
+ * Zoznam organizácií, z ktorých webov sa berú oznamy. Načítanie je vždy len
+ * jednorazové, na kliknutie; uloží návrh, ktorý sa zverejňuje až po schválení
+ * (DashboardBulletinController::publish s `notice_source_id`).
+ */
+class NoticeSourceController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $sources = NoticeSource::query()->with('canal:id,name,slug')->get()
+            ->filter(fn (NoticeSource $source) => $source->canal !== null)
+            ->sortBy(fn (NoticeSource $source) => Str::ascii(mb_strtolower($source->canal->name)))
+            ->values();
+
+        $canalIds = $sources->pluck('canal_id')->unique()->values();
+
+        $notices = Event::query()
+            ->notices()
+            ->where('status', ModelStatus::Published->value)
+            ->whereIn('canal_id', $canalIds)
+            ->where(fn ($q) => $q->where('end_at', '>=', now())->orWhere('start_at', '>=', now()))
+            ->groupBy('canal_id')
+            ->selectRaw('canal_id, COUNT(*) as total')
+            ->pluck('total', 'canal_id');
+
+        $usage = $this->usage($sources);
+
+        return response()->json(['data' => $sources->map(
+            fn (NoticeSource $source) => $this->row($source, (int) ($notices[$source->canal_id] ?? 0), $usage),
+        )]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'canal_id' => ['required', 'integer', Rule::exists('canals', 'id')->whereNull('deleted_at')],
+            'url' => ['required', 'url:http,https', 'max:500'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        abort_if(
+            NoticeSource::query()->where('canal_id', $data['canal_id'])->where('url', $data['url'])->exists(),
+            422,
+            'Táto adresa už pri organizácii je.',
+        );
+
+        $source = NoticeSource::query()->create($data);
+
+        return response()->json(['data' => ['id' => $source->id]], 201);
+    }
+
+    public function update(Request $request, NoticeSource $noticeSource): Response
+    {
+        $noticeSource->update($request->validate([
+            'url' => ['required', 'url:http,https', 'max:500'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]));
+
+        return response()->noContent();
+    }
+
+    /** Odoberie len zdroj zo zoznamu — kanál ani zverejnené oznamy sa nemenia. */
+    public function destroy(NoticeSource $noticeSource): Response
+    {
+        $noticeSource->delete();
+
+        return response()->noContent();
+    }
+
+    /** Návrh čakajúci na schválenie. */
+    public function show(BulletinAnalyzer $analyzer, NoticeSource $noticeSource): JsonResponse
+    {
+        $canal = $noticeSource->canal()->firstOrFail();
+        $draft = $noticeSource->draft;
+
+        return response()->json([
+            'canal_id' => $canal->id,
+            'url' => $noticeSource->url,
+            'title' => $draft['title'] ?? null,
+            'items' => $draft ? $analyzer->review($canal, $draft['items'] ?? []) : [],
+        ]);
+    }
+
+    /** Jednorazové načítanie webu — volá OpenAI, nič nezverejní. */
+    public function load(BulletinAnalyzer $analyzer, AiUsageRecorder $usage, NoticeSource $noticeSource): JsonResponse
+    {
+        $canal = $noticeSource->canal()->firstOrFail();
+
+        set_time_limit(240);
+
+        try {
+            $result = $usage->from($noticeSource->usageSource(), fn () => $analyzer->analyzeUrl($canal, $noticeSource->url));
+        } catch (PosterExtractionException $e) {
+            $this->fail($noticeSource, $e->getMessage(), 422);
+        } catch (\RuntimeException $e) {
+            Log::warning('Načítanie oznamov z webu zlyhalo.', ['notice_source_id' => $noticeSource->id, 'error' => $e->getMessage()]);
+
+            $this->fail($noticeSource, __('bulletin.failed'), 503);
+        }
+
+        // Minulé termíny nemá zmysel schvaľovať.
+        $items = array_values(array_filter($result['items'], fn (array $item) => ! in_array('past', $item['warnings'], true)));
+
+        $noticeSource->update([
+            'draft' => $items === [] ? null : ['title' => $result['title'], 'items' => $items],
+            'loaded_at' => now(),
+            'last_error' => null,
+        ]);
+
+        return response()->json(['found' => count($items)]);
+    }
+
+    private function fail(NoticeSource $source, string $message, int $status): never
+    {
+        $source->update(['loaded_at' => now(), 'last_error' => Str::limit($message, 250)]);
+
+        abort($status, $message);
+    }
+
+    /** Spotreba AI po zdrojoch (kanál + web). */
+    private function usage(Collection $sources): Collection
+    {
+        return DB::table('ai_usages')
+            ->where('feature', 'bulletin_detection')
+            ->whereIn('canal_id', $sources->pluck('canal_id')->unique()->values())
+            ->where('source', 'like', 'notices:%')
+            ->groupBy('canal_id', 'source')
+            ->selectRaw('canal_id, source, COUNT(*) as calls, SUM(prompt_tokens + completion_tokens) as tokens, SUM(cost_usd) as cost_usd')
+            ->get()
+            ->keyBy(fn ($row) => $row->canal_id.'|'.$row->source);
+    }
+
+    /** @return array<string, mixed> */
+    private function row(NoticeSource $source, int $notices, Collection $usage): array
+    {
+        $spent = $usage->get($source->canal_id.'|'.$source->usageSource());
+
+        return [
+            'id' => $source->id,
+            'canal' => ['id' => $source->canal->id, 'name' => $source->canal->name],
+            'url' => $source->url,
+            'note' => $source->note,
+            'pending' => count($source->draft['items'] ?? []),
+            'upcomingNotices' => $notices,
+            'loadedAt' => $source->loaded_at?->toIso8601String(),
+            'publishedAt' => $source->published_at?->toIso8601String(),
+            'lastError' => $source->last_error,
+            'usage' => [
+                'calls' => (int) ($spent->calls ?? 0),
+                'tokens' => (int) ($spent->tokens ?? 0),
+                'costUsd' => round((float) ($spent->cost_usd ?? 0), 6),
+            ],
+        ];
+    }
+}

@@ -31,6 +31,7 @@ class Subscription extends Model
     public const TARGETS = [
         'event' => Event::class,
         'canal' => Canal::class,
+        'person' => Person::class,
     ];
 
     protected $guarded = [];
@@ -66,7 +67,7 @@ class Subscription extends Model
         return hash('sha256', mb_strtolower(trim($email)));
     }
 
-    /** Cieľ odberu — Event / Canal (morph). */
+    /** Cieľ odberu — Event / Canal / Person (morph). */
     public function subscribable(): MorphTo
     {
         return $this->morphTo();

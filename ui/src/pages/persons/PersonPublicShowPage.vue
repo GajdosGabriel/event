@@ -9,34 +9,27 @@
     <template v-else>
       <RouterLink :to="PUBLIC_PERSONS" class="mb-4 inline-block text-sm text-blue-600 hover:underline">← {{ t('persons.title') }}</RouterLink>
 
-      <header class="mb-6 flex items-center gap-4">
-        <PersonAvatar :name="person.name" />
-        <h1 class="text-3xl font-bold text-slate-900 md:text-4xl">{{ person.displayName }}</h1>
+      <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-4">
+          <PersonAvatar :name="person.name" />
+          <h1 class="min-w-0 text-3xl font-bold text-slate-900 md:text-4xl">{{ person.displayName }}</h1>
+        </div>
+        <!-- `key`: pri prechode na inú osobu nesmie ostať stav formulára tej predošlej. -->
+        <RemindMeButton :key="person.id" :person-id="person.id" :event-name="person.displayName" class="w-full sm:w-auto" />
       </header>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div class="space-y-6">
           <p v-if="person.bio" class="whitespace-pre-line rounded-2xl border border-slate-200 bg-white p-6 leading-relaxed text-slate-700">{{ person.bio }}</p>
 
-          <section v-for="section in sections" :key="section.key" class="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t(`persons.${section.key}`) }}</h2>
+          <section v-for="section in sections" :key="section.key" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+            <h2 class="mb-2 flex items-center justify-between gap-3 text-base font-semibold text-slate-800">
+              <span>{{ sectionTitle(section.key) }}</span>
+              <span v-if="section.events.length" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">{{ section.events.length }}</span>
+            </h2>
             <p v-if="!section.events.length" class="text-sm text-slate-400">{{ t('persons.noUpcoming') }}</p>
-            <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div v-for="event in section.events" :key="event.id" class="grid content-start gap-1">
-                <EventCard
-                  :id="event.id"
-                  :slug="event.slug"
-                  :name="event.name"
-                  :image-url="event.imageUrl"
-                  :date-label="event.startAt ? formatDate(event.startAt) : null"
-                  :start-at="event.startAt"
-                  :canal-name="event.canalName"
-                />
-                <p class="px-1 text-xs text-slate-500">
-                  {{ t(`persons.role.${event.role}`) }}<template v-if="event.municipality"> · {{ event.municipality }}</template>
-                </p>
-              </div>
-            </div>
+            <!-- `key` s osobou: rozbalenie histórie sa pri prechode na inú nepreberá. -->
+            <PersonEventList v-else :key="person.id" :events="section.events" :compact="section.key === 'past'" />
           </section>
         </div>
 
@@ -69,8 +62,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { showPerson, type PersonProfile } from '@/api/persons'
-import EventCard from '@/components/EventCard.vue'
+import RemindMeButton from '@/components/RemindMeButton.vue'
 import PersonAvatar from '@/components/persons/PersonAvatar.vue'
+import PersonEventList from '@/components/persons/PersonEventList.vue'
 import { localeTag, useI18n } from '@/i18n'
 import { PUBLIC_PERSONS, absoluteUrl, publicCanalPath, publicPersonPath } from '@/utils/publicUrl'
 
@@ -90,8 +84,14 @@ const sections = computed(() => {
   ]
 })
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+// Siedmy pád poznáme len po slovensky; ostatným jazykom a menám, ktoré sa
+// nedajú spoľahlivo vyskloňovať, ostáva nadpis so základným tvarom.
+function sectionTitle(key: 'upcoming' | 'past') {
+  const { name, nameInstrumental } = person.value!
+  if (localeTag().startsWith('sk') && nameInstrumental) {
+    return t(`persons.${key}With`, { name: nameInstrumental })
+  }
+  return t(`persons.${key}Named`, { name })
 }
 
 watch(() => route.params.slug, async (slug) => {

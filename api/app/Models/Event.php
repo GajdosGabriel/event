@@ -41,6 +41,30 @@ class Event extends Model implements HasQuestionBoard, Messageable
 
     protected $guarded = [];
 
+    public const FORMAT_EVENT = 'event';
+
+    /**
+     * Oznam — položka zborového programu. Žije len na stránke svojho kanála:
+     * mimo verejných výpisov, sitemapy, AI spracovania a e-mailov o zverejnení.
+     */
+    public const FORMAT_NOTICE = 'notice';
+
+    public function isNotice(): bool
+    {
+        return ($this->attributes['format'] ?? null) === self::FORMAT_NOTICE;
+    }
+
+    /** Plnohodnotné podujatia, teda všetko okrem oznamov. */
+    public function scopeRegular(Builder $query): Builder
+    {
+        return $query->where('events.format', self::FORMAT_EVENT);
+    }
+
+    public function scopeNotices(Builder $query): Builder
+    {
+        return $query->where('events.format', self::FORMAT_NOTICE);
+    }
+
     /** Keep overview counts and their linked lists on the same predicates. */
     public function scopeNeedsAttention(Builder $query, ?string $attention, ?CarbonInterface $at = null): Builder
     {
@@ -51,7 +75,8 @@ class Event extends Model implements HasQuestionBoard, Messageable
                 ->where('events.created_at', '<', $at->subDays(7)),
             'past_drafts' => $query->where('events.status', ModelStatus::Draft->value)
                 ->where('events.start_at', '<', $at),
-            'missing_image' => $query->where('events.status', ModelStatus::Published->value)
+            'missing_image' => $query->whereNull('events.meta->notice') // oznamy obrázok nemajú; podľa meta, lebo filter volá aj staršia migrácia
+                ->where('events.status', ModelStatus::Published->value)
                 ->where(fn ($q) => $q->where('events.end_at', '>=', $at)
                     ->orWhere(fn ($q) => $q->whereNull('events.end_at')->where('events.start_at', '>=', $at->startOfDay())))
                 ->whereDoesntHave('files', fn ($file) => $file->where('files.type', FileType::IMAGE->value)->where('files.is_primary', true)),
@@ -361,7 +386,8 @@ class Event extends Model implements HasQuestionBoard, Messageable
             return true;
         }
 
-        return $this->usesDefaultReservation()
+        return ! $this->isNotice()
+            && $this->usesDefaultReservation()
             && app(CanalTakeover::class)->hasOrganizerContact($this);
     }
 

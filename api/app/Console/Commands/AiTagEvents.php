@@ -55,6 +55,7 @@ class AiTagEvents extends Command
         }
 
         $query = Event::query()
+            ->regular()
             ->whereIn('status', [ModelStatus::Published->value, ModelStatus::Scheduled->value])
             ->where('ai_tags_attempts', '<', self::MAX_ATTEMPTS)
             ->orderByRaw('ai_tagged_at IS NOT NULL')

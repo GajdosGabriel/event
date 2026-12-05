@@ -262,6 +262,8 @@ function sourceLabel(key: AiUsageGroup['key'] | undefined): string {
   if (importMatch) {
     return importMatch[1] ? t('aiUsage.source.import', { host: importMatch[1] }) : t('aiUsage.source.importAll')
   }
+  const notices = /^notices:(.+)$/.exec(source)
+  if (notices) return t('aiUsage.source.notices', { host: notices[1] })
   const labelKey = SOURCE_KEYS[source]
   return labelKey ? t(`aiUsage.source.${labelKey}` as Parameters<typeof t>[0]) : source
 }

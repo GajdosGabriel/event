@@ -5,7 +5,7 @@ import type { PaginatedResponse, TicketItem } from '@/types'
 /** Jeden odber „daj mi vedieť" tak, ako ho ukazuje stránka Moje lístky. */
 export interface MySubscription {
   id: number
-  type: 'event' | 'canal' | null
+  type: 'event' | 'canal' | 'person' | null
   createdAt: string | null
   target: {
     id: number

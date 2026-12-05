@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import RemindMeButton from './RemindMeButton.vue'
-import { canalSubscriptionTicket, subscribeToCanal, subscribeToEvent, subscriptionTicket } from '@/api/subscriptions'
+import {
+  canalSubscriptionTicket, personSubscriptionTicket, subscribeToCanal,
+  subscribeToEvent, subscribeToPerson, subscriptionTicket,
+} from '@/api/subscriptions'
 import { t } from '@/i18n'
 
 vi.mock('@/api/subscriptions', () => ({
@@ -10,6 +13,8 @@ vi.mock('@/api/subscriptions', () => ({
   subscribeToEvent: vi.fn().mockResolvedValue(undefined),
   canalSubscriptionTicket: vi.fn().mockResolvedValue('canal-ticket'),
   subscribeToCanal: vi.fn().mockResolvedValue(undefined),
+  personSubscriptionTicket: vi.fn().mockResolvedValue('person-ticket'),
+  subscribeToPerson: vi.fn().mockResolvedValue(undefined),
 }))
 
 async function openAndSubmit(props: Record<string, unknown>) {
@@ -35,6 +40,16 @@ describe('RemindMeButton as "follow organiser"', () => {
     expect(canalSubscriptionTicket).toHaveBeenCalledWith(9)
     expect(subscribeToCanal).toHaveBeenCalledWith(9, expect.objectContaining({ email: 'fan@example.com', ticket: 'canal-ticket' }))
     expect(subscribeToEvent).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('follows a person through the same form', async () => {
+    const wrapper = await openAndSubmit({ personId: 3, eventName: 'Osoba' })
+
+    expect(personSubscriptionTicket).toHaveBeenCalledWith(3)
+    expect(subscribeToPerson).toHaveBeenCalledWith(3, expect.objectContaining({ ticket: 'person-ticket' }))
+    expect(subscribeToCanal).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain(t('public.followPerson.doneTitle'))
     wrapper.unmount()
   })
 

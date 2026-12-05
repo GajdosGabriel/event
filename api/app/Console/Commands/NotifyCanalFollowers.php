@@ -40,6 +40,7 @@ class NotifyCanalFollowers extends Command
     {
         $pending = Event::query()
             ->awaitingFollowerNotice()
+            ->regular()
             ->where('status', ModelStatus::Published->value)
             ->whereNotNull('canal_id')
             ->whereNotNull('published_at')

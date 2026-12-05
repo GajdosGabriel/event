@@ -5,6 +5,7 @@ namespace App\Services\Content;
 use App\Enums\CanalNotificationTopic;
 use App\Enums\ModelStatus;
 use App\Models\ContentReview;
+use App\Models\Event;
 use App\Notifications\ContentReviewNotice;
 use App\Services\Canals\CanalRecipients;
 use App\Services\OpenAI\AiUsageRecorder;
@@ -53,7 +54,7 @@ class ContentReviewService
 
         $kind = $this->readiness->aliasFor($model);
 
-        if ($kind === null) {
+        if ($kind === null || ($model instanceof Event && $model->isNotice())) {
             return;
         }
 

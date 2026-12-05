@@ -101,6 +101,76 @@ final class NameInflector
         return null;
     }
 
+    /**
+     * Slovenský siedmy pád s diakritikou („Mário Tomašik" → „Máriom Tomašikom")
+     * do textu na webe. Vráti null, keď sa tvar nedá určiť spoľahlivo — nadpis
+     * potom použije základný tvar.
+     */
+    public function instrumental(string $first, string $last): ?string
+    {
+        $first = trim($first);
+        $last = trim($last);
+        // Iniciály, viacslovné a spojovníkové mená neskloňujeme; bez známeho
+        // krstného mena nevieme rod.
+        if (mb_strlen($first) < 3 || mb_strlen($last) < 3 || preg_match('~[\s.\-]~u', $first.$last)
+            || ! PersonName::isFirstName($first)) {
+            return null;
+        }
+
+        $female = $this->isFemale($first, $last);
+        $firstForm = $female ? $this->femaleInstrumental($first) : $this->maleFirstInstrumental($first);
+        $lastForm = $female ? $this->femaleInstrumental($last) : $this->maleLastInstrumental($last);
+
+        return $firstForm === null ? null : ($lastForm === null ? null : $firstForm.' '.$lastForm);
+    }
+
+    /** Jana → Janou, Kováčová → Kováčovou; ostatné tvary sa nemenia. */
+    private function femaleInstrumental(string $word): string
+    {
+        return preg_match('~[aá]$~u', $word) ? mb_substr($word, 0, -1).'ou' : $word;
+    }
+
+    private function maleFirstInstrumental(string $first): ?string
+    {
+        $plain = PersonName::normalize($first);
+        // Peter → Petrom, Pavol → Pavlom: vypadne predposledná samohláska.
+        if (isset(self::SHORTENED[$plain])) {
+            return mb_substr($first, 0, -2).mb_substr($first, -1).'om';
+        }
+        if (preg_match('~[^aeiouy]ek$~', $plain)) {
+            return mb_substr($first, 0, -2).'kom';
+        }
+        if (str_ends_with($plain, 'o')) {
+            return mb_substr($first, 0, -1).'om';
+        }
+
+        return preg_match('~[aeiuy]$~', $plain) ? null : $first.'om';
+    }
+
+    private function maleLastInstrumental(string $last): ?string
+    {
+        // Prídavné mená: Zvolenský → Zvolenským, Krajčí → Krajčím.
+        if (preg_match('~[ýí]$~u', $last)) {
+            return $last.'m';
+        }
+        if (preg_match('~[oa]$~u', $last)) {
+            return mb_substr($last, 0, -1).'om';
+        }
+        // Iná samohláska na konci, -ek/-ec/-ok, kde samohláska niekedy vypadne,
+        // a nesklonné priezviská typu „Gavalových".
+        if (preg_match('~([aeiouyáäéóôúě]|[eo][kc]|[ýí]ch)$~u', mb_strtolower($last))) {
+            return null;
+        }
+
+        return $last.'om';
+    }
+
+    /** Základný tvar skloňovaného mužského krstného mena („Henrichom" → „Henrich"). */
+    public function maleBase(string $word): ?string
+    {
+        return $this->firstFrom($word, config('persons.male_names', []), fn (string $n) => $this->maleFirst($n));
+    }
+
     /** Priezvisko po odrezaní koncovky; pri vypadnutej samohláske („Hrčka") sa nehádže. */
     private function bare(string $first, string $last): ?array
     {

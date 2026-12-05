@@ -1,34 +1,32 @@
 <template>
-  <div v-if="persons.length" class="rounded-2xl border border-slate-200 bg-white p-6">
-    <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t('persons.canalTitle') }}</h2>
-    <ul class="grid gap-2 sm:grid-cols-2">
-      <li v-for="person in persons" :key="person.id">
-        <RouterLink
-          :to="publicPersonPath(person.slug)"
-          class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 no-underline hover:border-blue-300"
-        >
-          <PersonAvatar :name="person.name" />
-          <span class="min-w-0">
-            <span class="block truncate text-sm font-medium text-slate-900">{{ person.displayName }}</span>
-            <span class="block text-xs text-slate-500">{{ plural('persons.counts.events', person.eventsCount) }}</span>
-          </span>
-        </RouterLink>
-      </li>
-    </ul>
-  </div>
+  <PeopleCard
+    v-if="persons.length"
+    :key="canalId"
+    :title="t(hasUpcoming ? 'persons.canalTitle' : 'persons.canalTitlePast')"
+    :people="people"
+    card-class="rounded-2xl border border-slate-200"
+  />
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { canalPersons, type ListedPerson } from '@/api/persons'
-import PersonAvatar from '@/components/persons/PersonAvatar.vue'
+import PeopleCard from '@/components/persons/PeopleCard.vue'
 import { useI18n } from '@/i18n'
-import { publicPersonPath } from '@/utils/publicUrl'
 
 const props = defineProps<{ canalId: number }>()
 
 const { t, plural } = useI18n()
 const persons = ref<ListedPerson[]>([])
+
+const hasUpcoming = computed(() => persons.value.some((person) => person.upcomingCount > 0))
+const people = computed(() => persons.value.map((person) => ({
+  ...person,
+  caption: [
+    plural('persons.counts.events', person.eventsCount),
+    person.upcomingCount ? t('persons.upcomingCount', { n: person.upcomingCount }) : null,
+  ].filter(Boolean).join(' · '),
+})))
 
 // Doplnok profilu: keď sa nenačíta, stránka organizátora funguje aj bez neho.
 watch(() => props.canalId, async (id) => {

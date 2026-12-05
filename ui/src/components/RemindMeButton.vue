@@ -108,7 +108,10 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { canalSubscriptionTicket, subscribeToCanal, subscribeToEvent, subscriptionTicket } from '@/api/subscriptions'
+import {
+  canalSubscriptionTicket, personSubscriptionTicket, subscribeToCanal,
+  subscribeToEvent, subscribeToPerson, subscriptionTicket,
+} from '@/api/subscriptions'
 import { t, currentLocale } from '@/i18n'
 import { useWindowKeydown } from '@/composables/useWindowKeydown'
 import { provideFormValidation } from '@/composables/useFormValidation'
@@ -123,21 +126,29 @@ const props = withDefaults(defineProps<{
    * iné texty (`public.follow`). Platí hneď, bez potvrdzovania.
    */
   canalId?: number
-  /** Názov podujatia v hlavičke modálu (nepovinný). */
+  /** Sledovanie osoby — ten istý formulár s textami `public.followPerson`. */
+  personId?: number
+  /** Názov cieľa (podujatia, organizátora, osoby) v hlavičke modálu (nepovinný). */
   eventName?: string
   /** `primary` v sidebare a v mobilnej lište, `ghost` vedľa iného hlavného tlačidla. */
   variant?: 'primary' | 'ghost'
 }>(), {
   eventId: undefined,
   canalId: undefined,
+  personId: undefined,
   eventName: '',
   variant: 'primary',
 })
 
 const isCanal = computed(() => props.canalId !== undefined)
-const prefix = computed(() => (isCanal.value ? 'public.follow' : 'public.remind'))
+const isPerson = computed(() => props.personId !== undefined)
+const prefix = computed(() => {
+  if (isPerson.value) return 'public.followPerson'
+  return isCanal.value ? 'public.follow' : 'public.remind'
+})
 
 function fetchTicket(): Promise<string> {
+  if (isPerson.value) return personSubscriptionTicket(props.personId as number)
   return isCanal.value ? canalSubscriptionTicket(props.canalId as number) : subscriptionTicket(props.eventId as number)
 }
 
@@ -220,7 +231,9 @@ async function submit() {
       website: website.value,
     }
 
-    if (isCanal.value) {
+    if (isPerson.value) {
+      await subscribeToPerson(props.personId as number, payload)
+    } else if (isCanal.value) {
       await subscribeToCanal(props.canalId as number, payload)
     } else {
       await subscribeToEvent(props.eventId as number, payload)

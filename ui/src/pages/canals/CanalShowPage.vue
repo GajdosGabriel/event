@@ -12,6 +12,7 @@
       <div class="mb-4 flex flex-wrap items-center gap-2">
         <ActionButton :to="indexRoute" :label="t('common.back')" />
         <PublicPreviewLink class="ml-auto" :to="publicCanalPath(canal)" />
+        <ActionButton :to="`${prefix}/canals/${canal.id}/bulletin`" :label="t('canals.bulletin.open')" />
         <ResourceActionsMenu
           bordered
           resource="canal"

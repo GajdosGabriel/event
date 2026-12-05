@@ -8,6 +8,7 @@ use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Person;
 use App\Services\Persons\EventPersons;
+use App\Services\Persons\NameInflector;
 use App\Support\EventTimeframe;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,12 @@ class PersonController extends Controller
 {
     private const PAST_LIMIT = 30;
 
-    public function __construct(private readonly EventPersons $persons) {}
+    private const CANAL_LIMIT = 60;
+
+    public function __construct(
+        private readonly EventPersons $persons,
+        private readonly NameInflector $inflector,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -79,6 +85,8 @@ class PersonController extends Controller
             : null;
 
         return response()->json(['data' => $this->persons->summary($person) + [
+            // Siedmy pád pre nadpisy („podujatia s …"); null, keď sa nedá určiť.
+            'name_instrumental' => $this->inflector->instrumental($person->first_name, $person->last_name),
             'bio' => $person->bio,
             'verified' => $person->verified_at !== null,
             // Neoverená osoba s jediným podujatím sa neindexuje.
@@ -90,20 +98,32 @@ class PersonController extends Controller
         ]]);
     }
 
-    /** Kto v kanáli pôsobí: osoby s najviac podujatiami tohto organizátora. */
+    /**
+     * Koho organizátor uvádza pri svojich podujatiach. Na rozdiel od katalógu
+     * sem patrí aj neoverená osoba s jedinou zmienkou — je to tá istá
+     * informácia, akú ukazuje detail toho podujatia.
+     */
     public function forCanal(int $id): JsonResponse
     {
         $canal = Canal::query()->where('status', ModelStatus::Published->value)->findOrFail($id);
+        $here = fn (Builder $q) => $q->where('events.canal_id', $canal->id);
 
         $persons = Person::query()
-            ->listed()
-            ->whereHas('publicEvents', fn (Builder $q) => $q->where('events.canal_id', $canal->id))
-            ->withCount(['publicEvents as events_count' => fn (Builder $q) => $q->where('events.canal_id', $canal->id)])
+            ->visible()
+            ->whereHas('publicEvents', $here)
+            ->withCount([
+                'publicEvents as events_count' => $here,
+                'publicEvents as upcoming_count' => fn (Builder $q) => EventTimeframe::upcoming($here($q), 'events'),
+            ])
+            ->orderByDesc('upcoming_count')
             ->orderByDesc('events_count')
             ->orderBy('last_name')
-            ->limit(12)
+            ->limit(self::CANAL_LIMIT)
             ->get()
-            ->map(fn (Person $person) => $this->persons->summary($person) + ['events_count' => (int) $person->events_count]);
+            ->map(fn (Person $person) => $this->persons->summary($person) + [
+                'events_count' => (int) $person->events_count,
+                'upcoming_count' => (int) $person->upcoming_count,
+            ]);
 
         return response()->json(['data' => $persons]);
     }

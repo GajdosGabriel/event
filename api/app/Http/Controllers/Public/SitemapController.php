@@ -99,7 +99,7 @@ class SitemapController extends Controller
      */
     private function pastEvents()
     {
-        return EventTimeframe::past(Event::query(), 'events')
+        return EventTimeframe::past(Event::query()->regular(), 'events')
             ->whereIn('events.status', ModelStatus::publiclyReadableValues())
             ->with(['canal:id,slug,name'])
             ->orderByDesc('events.start_at')
@@ -195,7 +195,7 @@ class SitemapController extends Controller
      */
     private function publishedUpcomingEvents(): Builder
     {
-        return EventTimeframe::upcoming(Event::query(), 'events')
+        return EventTimeframe::upcoming(Event::query()->regular(), 'events')
             ->where('events.status', ModelStatus::Published->value);
     }
 

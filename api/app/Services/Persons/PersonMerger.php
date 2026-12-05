@@ -4,6 +4,7 @@ namespace App\Services\Persons;
 
 use App\Models\Person;
 use App\Models\PersonAlias;
+use App\Models\Subscription;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,6 +32,8 @@ class PersonMerger
                 }
             }
 
+            $this->moveFollowers($from, $into);
+
             $into->fill([
                 'prefix' => $into->prefix ?: $from->prefix,
                 'suffix' => $into->suffix ?: $from->suffix,
@@ -41,5 +44,18 @@ class PersonMerger
 
             $from->delete();
         });
+    }
+
+    /** Sledovatelia prejdú na cieľovú osobu; kto ju už sleduje, druhý odber nedostane. */
+    private function moveFollowers(Person $from, Person $into): void
+    {
+        $present = Subscription::query()->active()
+            ->where('subscribable_type', Person::class)->where('subscribable_id', $into->id)
+            ->pluck('email')->all();
+
+        Subscription::query()->active()
+            ->where('subscribable_type', Person::class)->where('subscribable_id', $from->id)
+            ->whereNotIn('email', $present)
+            ->update(['subscribable_id' => $into->id]);
     }
 }

@@ -64,7 +64,7 @@ class SubscriptionController extends Controller
 
     /**
      * Odber sám o sebe je len adresa a token — pre výpis treba vedieť, čoho sa
-     * týka. Cieľ je morph (dnes podujatie alebo kanál), takže tvar zjednocujeme
+     * týka. Cieľ je morph (podujatie, kanál alebo osoba), takže tvar zjednocujeme
      * tu a nie v resource triede pre každý typ zvlášť.
      *
      * @return array<string, mixed>
@@ -85,6 +85,7 @@ class SubscriptionController extends Controller
                 'url' => match ($alias) {
                     'event' => PublicUrl::event($target),
                     'canal' => PublicUrl::canal($target),
+                    'person' => PublicUrl::person($target),
                     default => null,
                 },
             ],

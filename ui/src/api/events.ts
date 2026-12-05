@@ -81,6 +81,7 @@ export function mapEvent(raw: Record<string, unknown>): EventItem {
   const endAt = (raw['end_at'] as string) ?? null
   const primaryImage = raw['primary_image'] as Record<string, string> | null
   return {
+    format: (raw['format'] as string) ?? 'event',
     id: raw['id'] as number,
     canalId: (raw['canal_id'] as number) ?? null,
     canalName: canal?.name ?? (raw['canal_name'] as string) ?? '',

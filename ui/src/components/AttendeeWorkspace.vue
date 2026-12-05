@@ -48,15 +48,15 @@
 
     <!-- Chceli sa prihlásiť, ale vstupenku nedostali — organizátor sa im má ozvať. -->
     <section v-if="interests.length" class="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-      <h3 class="text-sm font-semibold text-amber-950">{{ t('tickets.attendees.interestsTitle', { n: interests.length }) }}</h3>
-      <p class="mb-3 text-xs text-amber-900">{{ t('tickets.attendees.interestsLead') }}</p>
+      <h3 class="text-sm font-semibold text-amber-950">{{ t(interests[0]?.notice ? 'tickets.attendees.noticeTitle' : 'tickets.attendees.interestsTitle', { n: interests.length }) }}</h3>
+      <p v-if="!interests[0]?.notice" class="mb-3 text-xs text-amber-900">{{ t('tickets.attendees.interestsLead') }}</p>
       <ul class="divide-y divide-amber-200">
         <li v-for="interest in interests" :key="interest.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
           <span class="font-medium text-slate-900">{{ surnameFirst(interest.name) || interest.email }}</span>
-          <a :href="`mailto:${interest.email}`" class="text-blue-700 hover:underline">{{ interest.email }}</a>
+          <a v-if="interest.email" :href="`mailto:${interest.email}`" class="text-blue-700 hover:underline">{{ interest.email }}</a>
           <span class="text-xs text-slate-500">{{ formatDateTime(interest.createdAt) }}</span>
           <div class="ml-auto flex gap-1">
-            <button v-if="canManage" type="button" class="action-btn" @click="openAdd(interest)">{{ t('tickets.workspace.interestAdd') }}</button>
+            <button v-if="canManage && !interest.notice" type="button" class="action-btn" @click="openAdd(interest)">{{ t('tickets.workspace.interestAdd') }}</button>
             <button type="button" class="action-btn" @click="onDeleteInterest(interest)">{{ t('tickets.attendees.interestDone') }}</button>
           </div>
         </li>
@@ -619,7 +619,7 @@ async function onDeleteAdmission(admissionId: number) {
 }
 
 async function onDeleteInterest(interest: EventInterestItem) {
-  if (!confirm(t('tickets.attendees.interestDoneConfirm', { name: interest.name || interest.email }))) return
+  if (!confirm(t('tickets.attendees.interestDoneConfirm', { name: interest.name || interest.email || '' }))) return
   try {
     await deleteEventInterest(props.eventId, interest.id)
     interests.value = interests.value.filter(item => item.id !== interest.id)

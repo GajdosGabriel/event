@@ -544,7 +544,7 @@ class PrerenderController extends Controller
      */
     private function upcomingEvents(?callable $filter = null): Collection
     {
-        $query = EventTimeframe::upcoming($this->publicEvents())
+        $query = EventTimeframe::upcoming($this->publicEvents()->regular())
             ->where('status', ModelStatus::Published->value)
             ->orderBy('start_at');
 
@@ -565,7 +565,7 @@ class PrerenderController extends Controller
      */
     private function pastEvents(?callable $filter = null, int $limit = self::LIST_LIMIT): Collection
     {
-        $query = EventTimeframe::past($this->publicEvents())
+        $query = EventTimeframe::past($this->publicEvents()->regular())
             ->whereIn('status', ModelStatus::publiclyReadableValues())
             ->orderByDesc('start_at');
 

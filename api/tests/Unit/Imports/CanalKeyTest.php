@@ -33,6 +33,10 @@ class CanalKeyTest extends TestCase
             'skratka inde vo vete' => ['Rada KBS pre Rómov a menšiny', 'Rada pre Rómov a menšiny Konferencie biskupov Slovenska (KBS)'],
             'iné poradie' => ['Rada pre spoločenské komunikačné prostriedky Konferencie biskupov Slovenska (KBS)', 'Rada Konferencie biskupov Slovenska (KBS) pre spoločenské komunikačné prostriedky'],
             'ECAV' => ['Školský výbor ECAV', 'Školský výbor Evanjelickej cirkvi augsburského vyznania'],
+            // Kontrola 5. 12. 2026: titul pred menom človeka.
+            'titul pred menom' => ['Biskup Jozef Haľko', 'Mons. Jozef Haľko'],
+            'bez titulu' => ['Biskup Jozef Haľko', 'Jozef Haľko'],
+            'p.' => ['p. Artur Cierlicki', 'Artur Cierlicki'],
         ];
     }
 

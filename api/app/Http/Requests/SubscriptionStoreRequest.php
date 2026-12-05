@@ -62,7 +62,7 @@ class SubscriptionStoreRequest extends FormRequest
 
             $valid = SubmissionTicket::isValid(
                 $this->input('ticket'),
-                self::ticketScope($this->route('event'), $this->route('canal')),
+                self::ticketScope($this->route('event'), $this->route('canal'), $this->route('person')),
                 self::MIN_FILL_SECONDS,
                 self::MAX_TICKET_AGE_SECONDS,
             );
@@ -86,11 +86,15 @@ class SubscriptionStoreRequest extends FormRequest
     /**
      * Rozsah známky (SubmissionTicket). Odber podujatia ostáva pri pôvodnom
      * tvare `subscription:{id}`, aby známky vydané pred nasadením platili;
-     * kanál má vlastnú predponu, inak by známka podujatia 5 otvorila odber
-     * kanála 5.
+     * kanál a osoba majú vlastnú predponu, inak by známka podujatia 5 otvorila
+     * odber kanála 5.
      */
-    public static function ticketScope(mixed $event, mixed $canal = null): string
+    public static function ticketScope(mixed $event, mixed $canal = null, mixed $person = null): string
     {
+        if ($person !== null) {
+            return 'subscription:person:'.$person;
+        }
+
         return $canal !== null ? 'subscription:canal:'.$canal : 'subscription:'.$event;
     }
 

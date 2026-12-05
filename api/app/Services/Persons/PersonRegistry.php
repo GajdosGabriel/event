@@ -15,6 +15,8 @@ class PersonRegistry
 {
     private const MAX_NAME_WORDS = 4;
 
+    private const OWN_NAMES = ['maros', 'petr', 'pavel', 'karel', 'jiri', 'ben'];
+
     /** @var array<string, array<int, bool>>|null podoba mena → [id => je to základný tvar] */
     private ?array $forms = null;
 
@@ -59,9 +61,14 @@ class PersonRegistry
             return $id;
         }
 
-        $id = $this->variant($name, $canalId);
+        $id = $this->variant($name, $canalId) ?? $this->halfDeclined($name) ?? $this->adoptNickname($name);
         if ($id !== null) {
             return $id;
+        }
+
+        // „Peter a Terezka Marettoví" je pár — z množného čísla sa osoba nezakladá.
+        if (str_ends_with(mb_strtolower($name->last), 'oví')) {
+            return null;
         }
 
         // Neznáme meno v páde sa zakladá v základnom tvare.
@@ -189,6 +196,66 @@ class PersonRegistry
         }
 
         return null;
+    }
+
+    /**
+     * Známa osoba, keď je v páde len jedna časť mena („Henrichom Grejták",
+     * „Marián Bérom") alebo priezvisko v množnom čísle („Peter Marettoví").
+     * Nikdy nezakladá ani nepremenúva.
+     */
+    private function halfDeclined(PersonName $name): ?int
+    {
+        if (! PersonName::isFirstName($name->first)) {
+            $first = $this->inflector->maleBase($name->first);
+
+            return $first === null ? null : $this->pick(PersonName::normalize($first.' '.$name->last));
+        }
+
+        $last = PersonName::normalize($name->last);
+        if (! preg_match('~^(.{3,}?)(om|ovi)$~', $last, $m)) {
+            return null;
+        }
+        $first = PersonName::normalize($name->first);
+        // „Brezovi" je rodina Brezo, „Kuffovi" rodina Kuffa.
+        $stems = $m[2] === 'ovi' ? [$m[1], $m[1].'o', $m[1].'a'] : [$m[1]];
+        foreach ($stems as $stem) {
+            if (($id = $this->pick($first.' '.$stem)) !== null) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Opačné poradie než vo `variant()`: najprv vznikla domáca podoba („Katka
+     * Koščová") a teraz prišlo základné meno. Neoverená osoba sa premenuje.
+     */
+    private function adoptNickname(PersonName $name): ?int
+    {
+        $first = PersonName::normalize($name->first);
+        $ids = [];
+        foreach (config('persons.nicknames', []) as $nickname => $canonical) {
+            // Samostatné aj české mená („Maroš", „Pavel") ostávajú, ako sú.
+            if ($canonical === $first && ! in_array($nickname, self::OWN_NAMES, true)
+                && ($id = $this->pick($nickname.' '.PersonName::normalize($name->last))) !== null) {
+                $ids[$id] = $nickname;
+            }
+        }
+        if (count($ids) !== 1) {
+            return null;
+        }
+
+        $id = array_key_first($ids);
+        $person = Person::find($id);
+        if ($person && ! $person->verified_at && PersonName::normalize($person->first_name) === $ids[$id]) {
+            $old = $person->name;
+            $person->update(['first_name' => $name->first, 'last_name' => $name->last]);
+            PersonAlias::firstOrCreate(['person_id' => $id, 'normalized_name' => PersonName::normalize($old)], ['name' => $old]);
+            $this->add($id, $name->first, $name->last);
+        }
+
+        return $id;
     }
 
     /**

@@ -203,10 +203,16 @@ const subscriptionGroups = computed(() => [
     items: subscriptions.value.filter(s => s.type === 'canal'),
   },
   {
+    type: 'person' as const,
+    title: t('myTickets.followedPersons'),
+    lead: t('myTickets.followedPersonsLead'),
+    items: subscriptions.value.filter(s => s.type === 'person'),
+  },
+  {
     type: 'event' as const,
     title: t('myTickets.subscriptions'),
     lead: t('myTickets.subscriptionsLead'),
-    items: subscriptions.value.filter(s => s.type !== 'canal'),
+    items: subscriptions.value.filter(s => s.type !== 'canal' && s.type !== 'person'),
   },
 ].filter(group => group.items.length > 0))
 const loading = ref(true)

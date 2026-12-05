@@ -37,6 +37,15 @@ class Person extends Model
                 $person->slug = self::uniqueSlug($person->name);
             }
         });
+
+        // Zaniknutú osobu niet čo sledovať — adresy sledovateľov sa zahodia.
+        static::deleting(function (self $person) {
+            Subscription::query()->active()
+                ->where('subscribable_type', self::class)
+                ->where('subscribable_id', $person->id)
+                ->get()
+                ->each->unsubscribe();
+        });
     }
 
     public static function uniqueSlug(string $name): string

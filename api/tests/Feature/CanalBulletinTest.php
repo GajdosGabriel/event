@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Canal;
+use App\Models\Event;
+use App\Services\Notices\BulletinAnalyzer;
+use App\Services\Notices\NoticePublisher;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestSupport\CanalSetupTest;
+
+class CanalBulletinTest extends CanalSetupTest
+{
+    private function row(array $attributes): array
+    {
+        return array_merge([
+            'name' => 'Biblická hodina', 'day' => 8, 'month' => 12, 'year' => null, 'weekday' => null,
+            'time' => '17:30', 'end_day' => null, 'end_month' => null, 'note' => null, 'place' => null,
+            'category' => 'women', 'signup' => true,
+        ], $attributes);
+    }
+
+    private function items(Canal $canal, array ...$rows): array
+    {
+        return app(BulletinAnalyzer::class)->items($canal, $rows, CarbonImmutable::parse('2026-12-05', 'Europe/Bratislava'));
+    }
+
+    public function test_dates_are_completed_and_checked_in_code(): void
+    {
+        $canal = Canal::factory()->active()->create();
+
+        [$past, $fine, $mismatch, $fixed] = $this->items(
+            $canal,
+            // Nedeľa 3. 1. s rokom 2026 je preklep — nedeľa je až v roku 2027.
+            $this->row(['name' => 'Preklep', 'day' => 3, 'month' => 1, 'year' => 2026, 'weekday' => 7]),
+            $this->row(['name' => 'Minulé', 'day' => 4, 'month' => 12]),
+            $this->row(['name' => 'Sporné', 'day' => 9, 'month' => 12, 'weekday' => 1]),
+            $this->row(['name' => 'V poriadku', 'note' => 'Kontakt jana@example.com, 0907 715 911.']),
+        );
+
+        $this->assertSame(['2026-12-04', ['past']], [$past['date'], $past['warnings']]);
+        $this->assertSame([], $fine['warnings']);
+        $this->assertStringNotContainsString('@', $fine['note']);
+        $this->assertStringNotContainsString('715', $fine['note']);
+        $this->assertSame(['weekday_mismatch'], $mismatch['warnings']);
+        $this->assertSame(['2027-01-03', ['year_fixed']], [$fixed['date'], $fixed['warnings']]);
+    }
+
+    public function test_next_bulletin_updates_instead_of_duplicating(): void
+    {
+        Notification::fake();
+        $canal = $this->canalPrimary;
+        $user = $this->user;
+        $publisher = app(NoticePublisher::class);
+
+        $publisher->publish($canal, $user, $this->items($canal, $this->row([])));
+        $again = $this->items($canal, $this->row(['name' => 'Biblická hodina pre ženy', 'time' => '17:30']));
+
+        $this->assertSame(['exists'], $again[0]['warnings']);
+        $this->assertSame(['exists'], $this->items($canal, $this->row(['name' => 'Štúdium knihy Rút']))[0]['warnings']);
+        $this->assertSame(['created' => 0, 'updated' => 1], $publisher->publish($canal, $user, $again));
+        $this->assertSame(1, Event::query()->notices()->count());
+        $this->assertSame(['time_changed'], $this->items($canal, $this->row(['name' => 'Biblická hodina pre ženy', 'time' => '18:00']))[0]['warnings']);
+        Notification::assertNothingSent();
+    }
+
+    public function test_owner_uploads_reviews_and_publishes(): void
+    {
+        Notification::fake();
+        config(['openai.api_key' => 'test', 'content_review.enabled' => false]);
+        Http::fake(['api.openai.com/*' => Http::response([
+            'choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode([
+                'title' => 'Informačný list 12/2026',
+                'items' => [$this->row(['day' => 28, 'month' => 12, 'year' => now()->year + 1])],
+            ])]]],
+        ])]);
+        $canal = $this->canalPrimary;
+        Sanctum::actingAs($this->user);
+
+        $file = UploadedFile::fake()->createWithContent('list.txt', str_repeat('Biblická hodina 28.12. o 17:30. Kontakt: jana@example.com. ', 5));
+        $items = $this->post("/api/dashboard/canals/{$canal->id}/bulletin/analyze", ['file' => $file], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('title', 'Informačný list 12/2026')
+            ->json('items');
+
+        Http::assertSent(fn ($request) => ! str_contains($request->body(), 'jana@example.com'));
+        $this->assertDatabaseCount('events', 0);
+
+        $this->postJson("/api/dashboard/canals/{$canal->id}/bulletin/publish", ['items' => $items])
+            ->assertOk()
+            ->assertJsonPath('created', 1);
+        $this->getJson("/api/canals/{$canal->id}/notices")->assertJsonCount(1);
+    }
+
+    public function test_web_page_and_pasted_text_are_read_without_mass_intentions(): void
+    {
+        $this->fakePublicDns();
+        config(['openai.api_key' => 'test']);
+        $html = '<html><nav>Menu</nav><script>var a = 1;</script><h1>Farské oznamy</h1><table><tr><td>Streda 16:00</td>'
+            .'<td>+ Stanislav Vzorný</td></tr></table><p>Pozývame na adventný koncert 28. decembra o 18:00 v kostole.</p>'
+            .'<p>Srdečne ste všetci vítaní, vstup je voľný.</p></html>';
+        Http::fake([
+            'api.openai.com/*' => Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode([
+                'title' => 'Oznamy', 'items' => [$this->row(['day' => 28])],
+            ])]]]]),
+            'farnost.example.com/oznamy' => Http::response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']),
+            'farnost.example.com/*' => Http::response('', 404),
+        ]);
+        $url = "/api/dashboard/canals/{$this->canalPrimary->id}/bulletin/analyze";
+        Sanctum::actingAs($this->user);
+
+        $this->postJson($url, ['url' => 'http://farnost.example.com/oznamy'])->assertOk()->assertJsonCount(1, 'items');
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'openai')
+            && str_contains($request->data()['messages'][1]['content'], 'adventný koncert')
+            && ! str_contains($request->data()['messages'][1]['content'], 'Vzorný')
+            && ! str_contains($request->data()['messages'][1]['content'], 'var a'));
+
+        $this->postJson($url, ['text' => 'Biblická hodina 28. 12. o 17:30 v modlitebni.'])->assertOk();
+        $this->postJson($url, ['url' => 'http://farnost.example.com/chyba'])->assertStatus(422)->assertJsonPath('message', __('bulletin.url_failed'));
+        $this->postJson($url, ['url' => 'http://127.0.0.1/tajne'])->assertStatus(422)->assertJsonPath('message', __('bulletin.url_refused'));
+        $this->postJson($url, [])->assertJsonValidationErrors('file');
+    }
+
+    public function test_foreign_canal_is_refused_and_foreign_events_cannot_be_overwritten(): void
+    {
+        $canal = $this->canalPrimary;
+        $foreign = Canal::factory()->active()->create();
+        $user = $this->user;
+        $event = Event::factory()->create(['canal_id' => $canal->id, 'user_id' => $user->id, 'name' => 'Koncert']);
+        Sanctum::actingAs($user);
+        $item = ['name' => 'Prepis', 'date' => '2027-01-10', 'time' => '10:00', 'existing_id' => $event->id];
+
+        $this->postJson("/api/dashboard/canals/{$foreign->id}/bulletin/publish", ['items' => [$item]])->assertForbidden();
+        $this->postJson("/api/admin/canals/{$canal->id}/bulletin/publish", ['items' => [$item]])->assertForbidden();
+        $this->postJson("/api/dashboard/canals/{$canal->id}/bulletin/publish", ['items' => [$item]])->assertNotFound();
+        $this->assertSame('Koncert', $event->fresh()->name);
+    }
+}

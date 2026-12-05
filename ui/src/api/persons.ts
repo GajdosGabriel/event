@@ -20,6 +20,8 @@ export interface PersonSummary {
 export interface EventPerson extends PersonSummary {
   role: PersonRole
   roleLabel: string | null
+  /** Úseky popisu podujatia, ktoré túto osobu menujú — len na verejnom detaile. */
+  mentions: string[]
 }
 
 export type PersonSource = 'meta' | 'title' | 'body' | 'poster' | 'ai' | 'manual'
@@ -50,6 +52,8 @@ export interface PersonEvent {
 }
 
 export interface PersonProfile extends PersonSummary {
+  /** Slovenský siedmy pád mena („Máriom Tomašikom“); null, keď sa nedá určiť. */
+  nameInstrumental: string | null
   bio: string | null
   verified: boolean
   indexable: boolean
@@ -112,7 +116,12 @@ function summary(raw: Raw): PersonSummary {
 }
 
 export function mapEventPerson(raw: Raw): EventPerson {
-  return { ...summary(raw), role: raw['role'] as PersonRole, roleLabel: (raw['role_label'] as string) ?? null }
+  return {
+    ...summary(raw),
+    role: raw['role'] as PersonRole,
+    roleLabel: (raw['role_label'] as string) ?? null,
+    mentions: (raw['mentions'] as string[]) ?? [],
+  }
 }
 
 function managed(raw: Raw): ManagedEventPerson {
@@ -213,6 +222,7 @@ export async function showPerson(slug: string): Promise<PersonProfile> {
 
   return {
     ...summary(raw),
+    nameInstrumental: (raw['name_instrumental'] as string) ?? null,
     bio: (raw['bio'] as string) ?? null,
     verified: Boolean(raw['verified']),
     indexable: Boolean(raw['indexable']),

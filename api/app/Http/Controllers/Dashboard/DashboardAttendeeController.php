@@ -203,6 +203,8 @@ class DashboardAttendeeController extends Controller
                 'name' => $interest->name,
                 'email' => $interest->email,
                 'created_at' => $interest->created_at,
+                // Pri ozname sú to ľudia, ktorí potvrdili „Prídem".
+                'notice' => $event->isNotice(),
             ])->values(),
         ]);
     }

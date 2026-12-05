@@ -118,6 +118,10 @@ class ImportedNameMatcher
             $key = preg_replace("/ {$pattern} /", " {$abbreviation} ", $key) ?? $key;
         }
 
+        // Titul pred menom človeka nie je iný organizátor („Biskup Jozef Haľko" /
+        // „Mons. Jozef Haľko" / „Jozef Haľko"). Len keď po ňom ostanú dve slová.
+        $key = preg_replace('/^ (?:(?:'.self::PERSON_TITLES.') )+(?=[a-z]+ [a-z]+ $)/', ' ', $key) ?? $key;
+
         $key = preg_replace('/^ (rimsko katolicka|rimskokatolicka|rimskokatolicky|rimskokatolicke|katolicka|katolicke|katolicky|zdruzenie|spolok) /', ' ', $key) ?? $key;
         $key = preg_replace('/ (na slovensku|v slovenskej republike|v sr|sr|slovensko|slovakia) $/', ' ', $key) ?? $key;
 
@@ -213,6 +217,9 @@ class ImportedNameMatcher
         'evanjelickej cirkvi augsburskeho vyznania' => 'ecav',
         'evanjelicka cirkev augsburskeho vyznania' => 'ecav',
     ];
+
+    /** Tituly a hodnosti pred menom (v slugu). */
+    private const PERSON_TITLES = 'mons|msgr|biskup|arcibiskup|kardinal|pomocny|otec|pater|p|don|farar|knaz|kaplan|prof|doc|dr|mgr|ing|phdr|thdr|paeddr|mudr|judr';
 
     private const FILLER_WORDS = ['a', 'v', 'vo', 'na', 'pri', 'z', 'zo', 's', 'so', 'do', 'the', 'of', 'and'];
 

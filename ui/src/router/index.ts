@@ -193,6 +193,7 @@ const router = createRouter({
         { path: 'canals', name: 'dashboard-canals', component: ResourceIndex, props: { resource: 'canal' } },
         { path: 'canals/create', name: 'dashboard-canals-create', component: () => import('@/pages/canals/CanalEditPage.vue') },
         { path: 'canals/:id', name: 'dashboard-canals-show', component: () => import('@/pages/canals/CanalShowPage.vue') },
+        { path: 'canals/:id/bulletin', name: 'dashboard-canals-bulletin', component: () => import('@/pages/canals/CanalBulletinPage.vue') },
         { path: 'canals/:id/edit', name: 'dashboard-canals-edit', component: () => import('@/pages/canals/CanalEditPage.vue') },
         { path: 'venues', name: 'dashboard-venues', component: ResourceIndex, props: { resource: 'venue' } },
         { path: 'venues/create', name: 'dashboard-venues-create', component: () => import('@/pages/venues/VenueEditPage.vue') },
@@ -226,6 +227,7 @@ const router = createRouter({
         { path: 'canals', name: 'admin-canals', component: ResourceIndex, props: { resource: 'canal', scope: 'admin' } },
         { path: 'canals/create', name: 'admin-canals-create', component: () => import('@/pages/canals/CanalEditPage.vue'), props: { scope: 'admin' } },
         { path: 'canals/:id', name: 'admin-canals-show', component: () => import('@/pages/canals/CanalShowPage.vue'), props: { scope: 'admin' } },
+        { path: 'canals/:id/bulletin', name: 'admin-canals-bulletin', component: () => import('@/pages/canals/CanalBulletinPage.vue'), props: { scope: 'admin' } },
         { path: 'canals/:id/edit', name: 'admin-canals-edit', component: () => import('@/pages/canals/CanalEditPage.vue'), props: { scope: 'admin' } },
         { path: 'venues', name: 'admin-venues', component: ResourceIndex, props: { resource: 'venue', scope: 'admin' } },
         { path: 'venues/create', name: 'admin-venues-create', component: () => import('@/pages/venues/VenueEditPage.vue'), props: { scope: 'admin' } },
@@ -244,6 +246,8 @@ const router = createRouter({
         { path: 'podpora/:id(\\d+)', name: 'admin-support-ticket', component: () => import('@/pages/admin/AdminSupportPage.vue') },
         // Spotreba OpenAI (len prehľad). Slovenská cesta ako `oznamy`.
         { path: 'ai-spotreba', name: 'admin-ai-usage', component: () => import('@/pages/admin/AdminAiUsagePage.vue') },
+        // Weby organizácií, z ktorých sa na kliknutie načítajú oznamy.
+        { path: 'zdroje-oznamov', name: 'admin-notice-sources', component: () => import('@/pages/admin/AdminNoticeSourcesPage.vue') },
         // Denník udalostí — maily, prihlásenia, importy, cron.
         { path: 'dennik', name: 'admin-system-logs', component: () => import('@/pages/admin/AdminSystemLogsPage.vue') },
         // Všetky vstupenky/rezervácie a otázky z publika naprieč podujatiami.

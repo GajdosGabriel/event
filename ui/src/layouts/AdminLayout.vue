@@ -203,6 +203,7 @@ const sections: NavSection[] = [
     label: 'nav.groupCatalog',
     items: [
       { to: '/admin/venues', label: 'nav.venues', icon: ['M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9a2 2 0 110-4 2 2 0 010 4z'] },
+      { to: '/admin/zdroje-oznamov', label: 'nav.noticeSources', icon: ['M4 6h16M4 10h16M4 14h10M4 18h10M18 14v6M15 17h6'] },
       { to: '/admin/osoby', label: 'nav.persons', icon: ['M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'] },
       { to: '/admin/organizations', label: 'nav.organizations', icon: ['M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M15 10h.01M9 14h.01M15 14h.01'] },
       { to: '/admin/municipalities', label: 'nav.municipalities', icon: ['M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'] },

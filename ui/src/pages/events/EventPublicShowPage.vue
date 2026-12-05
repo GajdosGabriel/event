@@ -309,14 +309,11 @@
                 <span class="h-6 w-1.5 rounded-full bg-linear-to-b from-rose-500 to-indigo-500" aria-hidden="true" />
                 {{ t('public.event.about') }}
               </h2>
-              <div v-if="event.body" class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" />
+              <div v-if="event.body" class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" @click="openPersonLink" />
               <!-- Kontakt patrí webu organizátora; stránka samotnej akcie (pri importe zdroj) je pri popise. -->
               <ExternalLink v-if="eventPageUrl" :href="eventPageUrl" target="event" :target-id="event.id"
                 class="inline-block text-sm font-semibold text-blue-600 hover:underline" :class="{ 'mt-5': event.body }">{{ t('public.event.eventPage') }} ↗</ExternalLink>
             </section>
-
-            <!-- Kto na podujatí pôsobí -->
-            <EventPeople v-if="event.persons.length" :persons="event.persons" />
 
             <!-- Workshopy (sub-akcie v rámci eventu) -->
             <section v-if="workshops.length" class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5 p-6">
@@ -521,6 +518,9 @@
                 @changed="onRegistrationChanged"
               />
             </section>
+
+            <!-- Kto na podujatí pôsobí (nie prihlásení účastníci) -->
+            <EventPeople v-if="event.persons.length" :key="event.id" :persons="event.persons" :past="hasEnded" />
 
             <!-- Miesto -->
             <section v-if="event.venue || event.locationName || event.street || event.municipality"
@@ -759,6 +759,7 @@ import {
 } from '@/utils/publicUrl'
 import { htmlToText } from '@/utils/htmlToText'
 import { useBodyHtml } from '@/composables/useBodyHtml'
+import { linkPersonMentions } from '@/utils/personLinks'
 import { useI18n, localeTag } from '@/i18n'
 import { useTilt } from '@/composables/useTilt'
 import { useCountdown } from '@/composables/useCountdown'
@@ -769,7 +770,16 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const event = ref<EventItem | null>(null)
-const bodyHtml = useBodyHtml(() => event.value?.body)
+const linkedBody = useBodyHtml(() => event.value?.body)
+/** Popis s menami osôb podujatia zmenenými na odkazy na ich profily. */
+const bodyHtml = computed(() => linkPersonMentions(linkedBody.value, event.value?.persons ?? []))
+/** Odkazy vo `v-html` nie sú RouterLink — bez tohto by klik načítal celú stránku nanovo. */
+function openPersonLink(e: MouseEvent) {
+  const link = (e.target as HTMLElement).closest('a[data-person]')
+  if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  router.push(link.getAttribute('href')!)
+}
 const seriesPage = useClientPagination(computed(() => event.value?.seriesOccurrences ?? []), 10)
 const ticketTypes = ref<TicketTypeItem[]>([])
 /** Dotazník k registrácii — platené možnosti menia, čo hlavička hlási ako cenu. */
@@ -1224,6 +1234,8 @@ useHead(computed(() => {
     link: [{ rel: 'canonical', href: url }],
     meta: [
       { name: 'description', content: description },
+      // Oznam zo zborového programu do vyhľadávačov nepatrí.
+      ...(e.format === 'notice' ? [{ name: 'robots', content: 'noindex' }] : []),
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:type', content: 'event' },

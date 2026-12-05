@@ -63,3 +63,16 @@ export async function subscribeToCanal(
 ): Promise<void> {
   await http.post(`/canals/${canalId}/subscription`, payload)
 }
+
+/** „Daj mi vedieť" pri osobe — e-mail, keď pri nej pribudne nové podujatie. */
+export async function personSubscriptionTicket(personId: number): Promise<string> {
+  const { data } = await http.get(`/persons/${personId}/subscription`)
+  return (data.ticket as string) ?? ''
+}
+
+export async function subscribeToPerson(
+  personId: number,
+  payload: { email: string; ticket: string; locale: string; website?: string },
+): Promise<void> {
+  await http.post(`/persons/${personId}/subscription`, payload)
+}

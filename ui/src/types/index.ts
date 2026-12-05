@@ -217,6 +217,8 @@ export interface SeriesOccurrence {
 }
 
 export interface EventItem {
+  /** `notice` = oznam zo zborového programu. */
+  format?: string
   id: number
   canalId: number | null
   canalName: string
@@ -826,7 +828,10 @@ export interface PaymentInstructionsItem {
 export interface EventInterestItem {
   id: number
   name: string | null
-  email: string
+  /** Pri „Prídem" na ozname nemusí byť. */
+  email: string | null
+  /** Záznam patrí oznamu (potvrdená účasť, nie nevybavený záujemca). */
+  notice: boolean
   createdAt: string
 }
 

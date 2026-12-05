@@ -1,0 +1,185 @@
+<template>
+  <!-- Zborový program: riadok = čas, názov a jedna veta. Bez obrázkov, mapy
+       a miesta — prichádzajú domáci, ktorí vedia, kam idú. -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+    <h2 class="text-base font-semibold text-slate-800">{{ t('public.program.title') }}</h2>
+
+    <div v-if="categories.length > 1" class="mt-3 flex flex-wrap gap-1.5">
+      <button
+        v-for="key in ['', ...categories]"
+        :key="key"
+        type="button"
+        class="rounded-full px-3 py-1 text-xs font-semibold transition"
+        :class="filter === key ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+        :aria-pressed="filter === key"
+        @click="filter = key; limit = PAGE"
+      >{{ categoryLabel(key) }}</button>
+    </div>
+
+    <section v-for="day in days" :key="day.key" class="mt-5">
+      <h3 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wide text-rose-600">{{ day.label }}</h3>
+
+      <ul class="divide-y divide-slate-100">
+        <li v-for="item in day.items" :key="item.id" class="py-2">
+          <div class="flex items-start gap-3">
+            <button
+              type="button"
+              class="flex min-w-0 flex-1 items-start gap-3 text-left"
+              :aria-expanded="openId === item.id"
+              @click="toggle(item.id)"
+            >
+              <span class="w-11 shrink-0 text-sm font-semibold tabular-nums text-slate-500">{{ isAllDay(item.startAt, item.endAt) ? '–' : fmtTime(item.startAt) }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold leading-snug text-slate-900">{{ item.name }}</span>
+                <span v-if="item.place" class="block text-xs font-medium text-amber-700">{{ item.place }}</span>
+                <span v-if="item.note && openId !== item.id" class="block truncate text-xs text-slate-500">{{ item.note }}</span>
+              </span>
+            </button>
+
+            <span v-if="item.signup && attending.has(item.id)" class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              ✓ {{ t('public.program.attending') }}
+            </span>
+            <button
+              v-else-if="item.signup"
+              type="button"
+              class="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              :disabled="sending"
+              :aria-label="`${t('public.program.attend')} – ${item.name}`"
+              @click="onAttend(item.id)"
+            >{{ t('public.program.attend') }}</button>
+          </div>
+
+          <div v-if="openId === item.id" class="mt-2 space-y-2 pl-14">
+            <p v-if="item.note" class="text-sm leading-relaxed text-slate-600">{{ item.note }}</p>
+
+            <form v-if="formId === item.id" class="flex flex-wrap items-center gap-2" @submit.prevent="submit(item.id)">
+              <input v-model.trim="name" class="form-input w-full sm:w-44" required maxlength="100" autocomplete="name"
+                :placeholder="t('public.program.name')" :aria-label="t('public.program.name')" />
+              <input v-model.trim="email" type="email" class="form-input w-full sm:w-52" maxlength="190" autocomplete="email"
+                :placeholder="t('public.program.emailOptional')" :aria-label="t('public.program.emailOptional')" />
+              <!-- Pasca na roboty — človek pole nevidí. -->
+              <input v-model="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+              <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60" :disabled="sending">
+                {{ t('public.program.confirm') }}
+              </button>
+              <p class="w-full text-xs text-slate-400">{{ t('public.program.privacy') }}</p>
+            </form>
+
+            <p v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
+
+            <a :href="noticeCalendarUrl(item.id)" class="inline-block text-xs font-medium text-blue-600 hover:underline">{{ t('public.calendar.add') }}</a>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <button v-if="filtered.length > limit" type="button" class="mt-4 w-full rounded-lg bg-slate-100 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" @click="limit += PAGE">
+      {{ t('public.program.more') }}
+    </button>
+
+    <p v-if="source" class="mt-4 text-xs text-slate-400">
+      {{ t('public.program.source') }}
+      <a :href="source.url" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ source.label }}</a>
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { attendNotice, noticeCalendarUrl, type NoticeItem } from '@/api/notices'
+import { useAuthStore } from '@/stores/auth'
+import { useI18n, type MessageKey } from '@/i18n'
+import { dayName, fmtDayMonth, fmtTime, isAllDay, toLocalInput } from '@/utils/dateFormat'
+
+const props = defineProps<{ notices: NoticeItem[] }>()
+
+const PAGE = 20
+const STORAGE_KEY = 'tixio.attending'
+const CATEGORY_ORDER = ['service', 'prayer', 'kids', 'youth', 'women', 'seniors', 'other']
+
+const { t } = useI18n()
+const auth = useAuthStore()
+
+const filter = ref('')
+const limit = ref(PAGE)
+const openId = ref<number | null>(null)
+const formId = ref<number | null>(null)
+const sending = ref(false)
+const error = ref<string | null>(null)
+const name = ref('')
+const email = ref('')
+const website = ref('')
+// Zapamätané v prehliadači: hosť nemá účet, podľa ktorého by sme ho spoznali.
+const attending = ref(new Set<number>(readStored()))
+
+function readStored(): number[] {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as number[] } catch { return [] }
+}
+
+const categoryLabel = (key: string) => t(`public.program.categories.${key || 'all'}` as MessageKey)
+
+const categories = computed(() => CATEGORY_ORDER.filter(key => props.notices.some(n => n.category === key)))
+const filtered = computed(() => (filter.value ? props.notices.filter(n => n.category === filter.value) : props.notices))
+
+const days = computed(() => {
+  const groups: { key: string; label: string; items: NoticeItem[] }[] = []
+
+  for (const item of filtered.value.slice(0, limit.value)) {
+    const key = toLocalInput(item.startAt).slice(0, 10)
+    let group = groups[groups.length - 1]
+
+    if (!group || group.key !== key) {
+      group = { key, label: `${dayName(item.startAt)} ${fmtDayMonth(item.startAt)}`, items: [] }
+      groups.push(group)
+    }
+
+    group.items.push(item)
+  }
+
+  return groups
+})
+
+const source = computed(() => {
+  const item = props.notices.find(n => n.sourceUrl)
+
+  return item?.sourceUrl ? { url: item.sourceUrl, label: item.sourceLabel ?? item.sourceUrl } : null
+})
+
+function toggle(id: number) {
+  openId.value = openId.value === id ? null : id
+  formId.value = null
+  error.value = null
+}
+
+/** Prihlásený potvrdí jedným klikom, hosťovi sa rozbalí meno. */
+function onAttend(id: number) {
+  openId.value = id
+  error.value = null
+
+  if (auth.isAuthenticated) {
+    submit(id)
+  } else {
+    formId.value = id
+  }
+}
+
+async function submit(id: number) {
+  sending.value = true
+  error.value = null
+
+  try {
+    await attendNotice(id, auth.isAuthenticated
+      ? {}
+      : { name: name.value, email: email.value || undefined, website: website.value || undefined })
+
+    attending.value = new Set([...attending.value, id])
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...attending.value]))
+    formId.value = null
+  } catch (e: unknown) {
+    const err = e as { response?: { data?: { message?: string } } }
+    error.value = err.response?.data?.message ?? t('public.program.failed')
+  } finally {
+    sending.value = false
+  }
+}
+</script>

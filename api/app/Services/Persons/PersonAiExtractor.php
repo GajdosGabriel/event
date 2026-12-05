@@ -45,7 +45,7 @@ class PersonAiExtractor
     /** @return Builder<Event> */
     public function candidates(): Builder
     {
-        return EventTimeframe::upcoming(Event::query(), 'events')
+        return EventTimeframe::upcoming(Event::query()->regular(), 'events')
             ->whereIn('events.status', ['published', 'scheduled'])
             ->whereNotNull('persons_checked_at')
             ->whereNull('persons_ai_at')

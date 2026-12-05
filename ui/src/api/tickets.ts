@@ -183,7 +183,8 @@ export async function indexEventInterests(eventId: number): Promise<EventInteres
   return ((data.data ?? []) as Record<string, unknown>[]).map(raw => ({
     id: raw['id'] as number,
     name: (raw['name'] as string) ?? null,
-    email: raw['email'] as string,
+    email: (raw['email'] as string) ?? null,
+    notice: Boolean(raw['notice']),
     createdAt: raw['created_at'] as string,
   }))
 }

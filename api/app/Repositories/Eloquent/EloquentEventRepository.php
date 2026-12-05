@@ -456,7 +456,7 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
     public function publicFacetQuery(array $filters = []): Builder
     {
         $list = $filters['list'] ?? 'upcoming';
-        $base = $this->model()->newQuery();
+        $base = $this->model()->newQuery()->regular();
 
         $query = $list === 'past'
             ? EventTimeframe::past($base)->whereIn('status', ModelStatus::publiclyReadableValues())
@@ -610,6 +610,7 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
     private function publicEventQuery(): Builder
     {
         return $this->model()
+            ->regular()
             ->with([
                 // `website` vypisuje EventResource — bez neho vo výbere by na
                 // verejnom výpise ticho chodilo null.

@@ -23,7 +23,7 @@ class EventObserver
      */
     public function created(Event $event): void
     {
-        if ($event->status === ModelStatus::Published) {
+        if ($event->status === ModelStatus::Published && ! $event->isNotice()) {
             app(AccountMailing::class)->eventPublished($event);
             $this->offerCanal($event);
         }
@@ -130,7 +130,7 @@ class EventObserver
      */
     private function reportToAccount(Event $event): void
     {
-        if (! $event->wasChanged('status')) {
+        if (! $event->wasChanged('status') || $event->isNotice()) {
             return;
         }
 

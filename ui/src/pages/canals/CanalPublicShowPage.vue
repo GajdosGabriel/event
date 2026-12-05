@@ -45,7 +45,10 @@
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <!-- Main -->
-          <div class="space-y-6">
+          <div class="min-w-0 space-y-6">
+            <!-- Program zboru je prvý: kvôli nemu si domáci stránku otvárajú. -->
+            <CanalProgram v-if="notices.length" :notices="notices" />
+
             <div v-if="canal.body" class="rounded-2xl border border-slate-200 bg-white p-6">
               <div class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" />
             </div>
@@ -70,7 +73,7 @@
             </div>
 
             <!-- Eventy -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <div v-if="eventsLoading || events.length || !notices.length" class="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t('public.canal.events') }}</h2>
               <p v-if="eventsLoading" class="text-sm text-slate-500">{{ t('common.loading') }}</p>
               <p v-else-if="!events.length" class="text-sm text-slate-400">{{ t('public.canal.eventsEmpty') }}</p>
@@ -91,8 +94,6 @@
               </div>
               <AppPaginator v-if="!eventsLoading" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
             </div>
-
-            <CanalPeople :canal-id="canal.id" />
 
             <!-- Miesta -->
             <div v-if="canal.venuesList.length" class="rounded-2xl border border-slate-200 bg-white p-6">
@@ -136,6 +137,9 @@
                 :class="{ 'mt-3': canal.phone || canal.website }" />
             </div>
 
+            <!-- Ľudia, ktorých organizátor uvádza pri svojich podujatiach -->
+            <CanalPeople :canal-id="canal.id" />
+
             <CanalClaimBox v-if="canal.claimable" :canal-id="canal.id" :claim-contact="Boolean(canal.claimContact)" :auto-open="claimRequested" />
 
             <div v-if="canal.municipality" class="rounded-2xl border border-slate-200 bg-white p-5">
@@ -163,6 +167,8 @@ import type { CanalItem } from '@/types'
 import ContactButton from '@/components/ContactButton.vue'
 import RemindMeButton from '@/components/RemindMeButton.vue'
 import CanalClaimBox from '@/components/CanalClaimBox.vue'
+import CanalProgram from '@/components/CanalProgram.vue'
+import { listCanalNotices, type NoticeItem } from '@/api/notices'
 import CanalPeople from '@/components/persons/CanalPeople.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import EventCard from '@/components/EventCard.vue'
@@ -192,6 +198,7 @@ const loading = ref(false)
 const error = ref(false)
 const events = ref<CanalEventItem[]>([])
 const eventsLoading = ref(false)
+const notices = ref<NoticeItem[]>([])
 const eventsPage = useClientPagination(events, 12)
 const venuesPage = useClientPagination(computed(() => canal.value?.venuesList ?? []), 10)
 
@@ -237,6 +244,9 @@ onMounted(async () => {
     if (route.path !== canonicalPath) {
       router.replace(canonicalPath)
     }
+
+    // Program je doplnok — jeho výpadok nesmie zhodiť celý profil.
+    listCanalNotices(id).then((list) => { notices.value = list }).catch(() => {})
 
     eventsLoading.value = true
     events.value = await listCanalEvents('public', id)

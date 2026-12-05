@@ -13,18 +13,23 @@ class EventPersons
     /** Dlhší popis je veta z článku, nie pomenovanie roly. */
     private const PUBLIC_LABEL = 70;
 
+    public function __construct(private readonly PersonMentions $mentions = new PersonMentions) {}
+
     /** @return list<array<string, mixed>> */
     public function forPublic(Event $event): array
     {
-        return $event->persons()
-            ->whereNull('persons.ignored_at')
-            ->wherePivotIn('role', PersonRole::publicValues())
-            ->wherePivot('confidence', '>=', (int) config('persons.public_confidence'))
-            ->get()
+        $all = $event->persons()->with('aliases')->get();
+        $mentions = $this->mentions->find($event->body, $all);
+
+        return $all
+            ->filter(fn (Person $person) => $person->ignored_at === null
+                && PersonRole::from($person->pivot->role)->isPublic()
+                && (int) $person->pivot->confidence >= (int) config('persons.public_confidence'))
             ->sortBy(fn (Person $person) => [PersonRole::from($person->pivot->role)->priority(), $person->last_name])
             ->map(fn (Person $person) => $this->summary($person) + [
                 'role' => $person->pivot->role,
                 'role_label' => mb_strlen((string) $person->pivot->role_label) <= self::PUBLIC_LABEL ? $person->pivot->role_label : null,
+                'mentions' => $mentions[$person->id] ?? [],
             ])
             ->values()->all();
     }

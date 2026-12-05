@@ -35,6 +35,7 @@ class DetectPersons extends Command
         $one = $this->option('event');
 
         $query = Event::query()
+            ->regular()
             ->whereIn('status', ['published', 'archived', 'scheduled'])
             ->when($one, fn (Builder $q) => $q->whereKey((int) $one))
             ->when(! $one && ! $force, fn (Builder $q) => $q->where(fn (Builder $due) => $due->whereNull('persons_checked_at')

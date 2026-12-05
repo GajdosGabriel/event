@@ -415,6 +415,24 @@ return [
         'outro' => 'Sie erhalten diese E-Mail, weil Sie „:canal“ folgen.',
     ],
 
+    // App\Notifications\PersonFollowStarted — „Person folgen".
+    'person_follow' => [
+        'subject' => 'Wir sagen Ihnen Bescheid: :person',
+        'intro' => 'Erledigt – sobald eine neue Veranstaltung mit **„:person“** erscheint, informieren wir Sie per E-Mail. Mehrere auf einmal kommen in einer Übersicht.',
+        'action' => 'Profil anzeigen',
+        'outro' => 'Falls Sie das nicht angefordert haben oder nicht mehr möchten, melden Sie sich über den Link unten ab.',
+    ],
+
+    // App\Notifications\PersonNewEvents — Übersicht neuer Veranstaltungen zu einer Person.
+    'person_new_events' => [
+        'subject_one' => 'Neue Veranstaltung: :event (:person)',
+        'subject_many' => ':person – neue Veranstaltungen (:count)',
+        'intro' => 'Neue Veranstaltungen mit **„:person“**, über die Sie informiert werden möchten:',
+        'more' => '…und weitere (:count) auf der Profilseite.',
+        'action' => 'Alle Veranstaltungen',
+        'outro' => 'Sie erhalten diese E-Mail, weil Sie Benachrichtigungen zu Veranstaltungen mit „:person“ angefordert haben.',
+    ],
+
     'subscription_confirmed' => [
         'subject' => 'Wir halten Sie auf dem Laufenden: :event',
         'intro' => 'Erledigt. Wenn sich bei **„:event"** etwas ändert oder der Veranstalter absagt, sagen wir Ihnen Bescheid — und vor dem Beginn schicken wir eine Erinnerung.',

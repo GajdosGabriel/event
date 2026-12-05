@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\FileController as AdminFileController;
 use App\Http\Controllers\Admin\ImpersonationController as AdminImpersonationController;
 use App\Http\Controllers\Admin\MunicipalityController as AdminMunicipalityController;
+use App\Http\Controllers\Admin\NoticeSourceController as AdminNoticeSourceController;
 use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Admin\PersonController as AdminPersonController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\AiAssistController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Dashboard\DashboardAttendeeController;
+use App\Http\Controllers\Dashboard\DashboardBulletinController;
 use App\Http\Controllers\Dashboard\DashboardCanalController;
 use App\Http\Controllers\Dashboard\DashboardCanalTeamController;
 use App\Http\Controllers\Dashboard\DashboardCheckinLinkController;
@@ -61,6 +63,7 @@ use App\Http\Controllers\Public\CanalInvitationController as PublicCanalInvitati
 use App\Http\Controllers\Public\CanalSubscriptionController as PublicCanalSubscriptionController;
 use App\Http\Controllers\Public\CheckinLinkController as PublicCheckinLinkController;
 use App\Http\Controllers\Public\EmailUnsubscribeController as PublicEmailUnsubscribeController;
+use App\Http\Controllers\Public\EventAttendanceController as PublicEventAttendanceController;
 use App\Http\Controllers\Public\EventCalendarController as PublicEventCalendarController;
 use App\Http\Controllers\Public\EventController as PublicEventController;
 use App\Http\Controllers\Public\EventInviteController as PublicEventInviteController;
@@ -70,6 +73,7 @@ use App\Http\Controllers\Public\EventSignupController as PublicEventSignupContro
 use App\Http\Controllers\Public\MessageController as PublicMessageController;
 use App\Http\Controllers\Public\MunicipalityController as PublicMunicipalityController;
 use App\Http\Controllers\Public\PersonController as PublicPersonController;
+use App\Http\Controllers\Public\PersonSubscriptionController as PublicPersonSubscriptionController;
 use App\Http\Controllers\Public\PosterController as PublicPosterController;
 use App\Http\Controllers\Public\PrerenderController;
 use App\Http\Controllers\Public\QuestionBoardController as PublicQuestionBoardController;
@@ -254,6 +258,14 @@ Route::post('canals/{canal}/subscription', [PublicCanalSubscriptionController::c
     ->name('public.canals.subscription.store')
     ->middleware('throttle:public-write');
 
+// „Daj mi vedieť" pri osobe — e-mail pri novom podujatí s ňou (PersonFollowing).
+Route::get('persons/{person}/subscription', [PublicPersonSubscriptionController::class, 'ticket'])
+    ->name('public.persons.subscription.ticket')
+    ->middleware('throttle:public-write');
+Route::post('persons/{person}/subscription', [PublicPersonSubscriptionController::class, 'store'])
+    ->name('public.persons.subscription.store')
+    ->middleware('throttle:public-write');
+
 // Odhlásenie z pätičky e-mailu — token v odkaze JE autorizácia (ako RSVP nižšie).
 Route::get('subscriptions/{token}', [PublicSubscriptionController::class, 'show'])
     ->name('public.subscriptions.show');
@@ -402,6 +414,10 @@ Route::get('venues/{id}/events', [PublicVenueController::class, 'events'])->name
 Route::get('venues/{id}/files', [PublicVenueController::class, 'files'])->name('public.venues.files');
 
 Route::get('canals/{id}/events', [PublicCanalController::class, 'events'])->name('public.canals.events');
+Route::get('canals/{id}/notices', [PublicCanalController::class, 'notices'])->name('public.canals.notices');
+Route::post('events/{event}/attendance', [PublicEventAttendanceController::class, 'store'])
+    ->name('public.events.attendance.store')
+    ->middleware('throttle:public-write');
 Route::get('canals/{id}/files', [PublicCanalController::class, 'files'])->name('public.canals.files');
 Route::get('canals/{canal}/contact/verify', [PublicCanalController::class, 'verifyContact'])
     ->name('public.canals.contact.verify')
@@ -464,6 +480,13 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->grou
     Route::apiResource('canals', DashboardCanalController::class)
         ->only(['destroy'])
         ->middleware('permission:canal.delete');
+    // Informačný list zboru → oznamy kanála. Rozbor volá OpenAI.
+    Route::post('canals/{canal}/bulletin/analyze', [DashboardBulletinController::class, 'analyze'])
+        ->name('canals.bulletin.analyze')
+        ->middleware(['permission:event.create', 'throttle:ai']);
+    Route::post('canals/{canal}/bulletin/publish', [DashboardBulletinController::class, 'publish'])
+        ->name('canals.bulletin.publish')
+        ->middleware('permission:event.create');
     Route::post('canals/{canal}/publish', [DashboardCanalController::class, 'publish'])
         ->name('canals.publish')
         ->middleware('permission:canal.update');
@@ -870,6 +893,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
     Route::get('ai-usage', [AdminAiUsageController::class, 'index'])->name('ai-usage.index');
     Route::get('ai-usage/limits', [AdminAiLimitsController::class, 'show'])->name('ai-usage.limits.show');
     Route::put('ai-usage/limits', [AdminAiLimitsController::class, 'update'])->name('ai-usage.limits.update');
+    // Weby organizácií, z ktorých sa na kliknutie načítajú oznamy.
+    Route::apiResource('notice-sources', AdminNoticeSourceController::class)
+        ->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::post('notice-sources/{notice_source}/load', [AdminNoticeSourceController::class, 'load'])
+        ->name('notice-sources.load')
+        ->middleware('throttle:ai');
     // Denník udalostí — maily, prihlásenia, importy, cron. Len čítanie.
     Route::get('system-logs', [AdminSystemLogController::class, 'index'])->name('system-logs.index');
     // Všetky vstupenky/rezervácie a otázky z publika naprieč podujatiami. Len čítanie.
@@ -899,6 +928,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
     Route::apiResource('canals', AdminCanalController::class)
         ->only(['store', 'update'])
         ->middleware('permission:canal.update');
+    // Informačný list zboru → oznamy kanála. Rozbor volá OpenAI.
+    Route::post('canals/{canal}/bulletin/analyze', [DashboardBulletinController::class, 'analyze'])
+        ->name('canals.bulletin.analyze')
+        ->middleware('throttle:ai');
+    Route::post('canals/{canal}/bulletin/publish', [DashboardBulletinController::class, 'publish'])
+        ->name('canals.bulletin.publish');
     Route::post('canals/{canal}/publish', [AdminCanalController::class, 'publish'])
         ->name('canals.publish')
         ->middleware('permission:canal.update');

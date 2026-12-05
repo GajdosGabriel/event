@@ -22,6 +22,7 @@ class AiUsageRecorder
         'extractData' => 'event_detection',
         'extractDataFromPoster' => 'poster_detection',
         'extractPersons' => 'person_detection',
+        'extractBulletin' => 'bulletin_detection',
         'extractCopywriter' => 'copywriter',
         'copywriteChunk' => 'copywriter',
         'copywriteLongText' => 'copywriter',
@@ -35,6 +36,8 @@ class AiUsageRecorder
     ];
 
     private ?Model $subject = null;
+
+    private ?string $sourceLabel = null;
 
     /**
      * Id záznamov bez predmetu zapísaných v collectUnassigned(); null mimo neho.
@@ -60,6 +63,27 @@ class AiUsageRecorder
             return $callback();
         } finally {
             $this->subject = $previous;
+        }
+    }
+
+    /**
+     * Spustí $callback s vlastným zdrojom v prehľade spotreby — keď názov routy
+     * nestačí (pri oznamoch treba vidieť, z ktorého webu volanie išlo).
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public function from(string $source, callable $callback): mixed
+    {
+        $previous = $this->sourceLabel;
+        $this->sourceLabel = $source;
+
+        try {
+            return $callback();
+        } finally {
+            $this->sourceLabel = $previous;
         }
     }
 
@@ -186,6 +210,10 @@ class AiUsageRecorder
 
     private function source(): ?string
     {
+        if ($this->sourceLabel !== null) {
+            return $this->sourceLabel;
+        }
+
         if (app()->runningInConsole()) {
             // Príkaz či job, ktorý volanie spustil — argv by pri plánovači
             // hlásil pri všetkom len „schedule:run" (viď AiUsageSource).
