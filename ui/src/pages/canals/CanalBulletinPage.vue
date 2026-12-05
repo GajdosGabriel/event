@@ -95,10 +95,9 @@
                   {{ t('canals.bulletin.endDate') }}
                   <input v-model="item.endDate" type="date" :min="item.date" class="form-input w-auto" />
                 </label>
-                <label class="flex items-center gap-1.5 text-sm text-slate-700">
-                  <input v-model="item.signup" type="checkbox" class="h-4 w-4" />
-                  {{ t('canals.bulletin.signup') }}
-                </label>
+                <select v-model="item.rsvp" class="form-input w-auto text-sm" :aria-label="t('canals.bulletin.rsvpLabel')">
+                  <option v-for="mode in RSVP_MODES" :key="mode" :value="mode">{{ t(`canals.bulletin.rsvp.${mode}` as MessageKey) }}</option>
+                </select>
               </div>
             </div>
           </div>
@@ -127,6 +126,8 @@ import { useI18n, type MessageKey } from '@/i18n'
 import { dayName } from '@/utils/dateFormat'
 
 type Row = BulletinItem & { key: number; selected: boolean }
+
+const RSVP_MODES = ['attend', 'interest', 'none'] as const
 
 const CATEGORIES = ['service', 'prayer', 'kids', 'youth', 'women', 'seniors', 'other']
 

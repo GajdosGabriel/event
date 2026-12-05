@@ -506,6 +506,19 @@ return [
         'cooldown' => 'Další upozornění pošleme nejdříve za :hours h, i když chyba přetrvává.',
     ],
 
+    // App\Notifications\NoticeAttendanceDigest — denný súhrn „Prídem" pri oznamoch.
+    'notice_attendance' => [
+        'subject' => 'Noví zájemci o vaše akce: :count',
+        'intro' => 'Návštěvníci portálu :site potvrdili účast nebo zájem o akce **:canal**:',
+        'row' => '**:name** (:date) – nových: :count',
+        'people' => 'Přihlásili se: :people',
+        'action' => 'Zobrazit seznam přihlášených',
+        'hidden' => 'Jména a kontakty uvidíte po převzetí profilu.',
+        'claim_intro' => 'Oznámení z vašeho veřejného programu jsme zveřejnili na portálu :site pod kanálem **„:canal"**, který zatím nikdo nespravuje. Zpráva vám přišla na kontakt uvedený u kanálu.',
+        'claim_benefits' => 'Převzetí kanálu je zdarma. Uvidíte, kdo se přihlásil, a budete moci oznámení upravovat a přidávat další.',
+        'claim_action' => 'Převzít kanál a zobrazit přihlášené',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'Nový účastník: :event',
         'subject_interest' => 'Nový zájemce: :event',

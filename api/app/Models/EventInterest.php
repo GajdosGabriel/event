@@ -12,6 +12,8 @@ class EventInterest extends Model
 {
     protected $guarded = [];
 
+    protected $hidden = ['cancel_token'];
+
     public function event()
     {
         return $this->belongsTo(Event::class);

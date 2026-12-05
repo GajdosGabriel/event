@@ -37,7 +37,7 @@ class NoticePublisher
                 $meta['notice'] = [
                     'category' => $item['category'] ?? null,
                     'place' => $item['place'] ?? null,
-                    'signup' => (bool) ($item['signup'] ?? false),
+                    'rsvp' => NoticeRsvp::normalize($item['rsvp'] ?? null),
                     'source_label' => $source['label'] ?? null,
                     'source_url' => $source['url'] ?? null,
                 ];

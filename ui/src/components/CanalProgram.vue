@@ -36,17 +36,24 @@
               </span>
             </button>
 
-            <span v-if="item.signup && attending.has(item.id)" class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              ✓ {{ t('public.program.attending') }}
-            </span>
-            <button
-              v-else-if="item.signup"
-              type="button"
-              class="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-              :disabled="sending"
-              :aria-label="`${t('public.program.attend')} – ${item.name}`"
-              @click="onAttend(item.id)"
-            >{{ t('public.program.attend') }}</button>
+            <template v-if="item.rsvp !== 'none'">
+              <button
+                v-if="attending[item.id]"
+                type="button"
+                class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                :aria-expanded="openId === item.id"
+                @click="toggle(item.id)"
+              >✓ {{ t(item.rsvp === 'interest' ? 'public.program.interested' : 'public.program.attending') }}</button>
+              <button
+                v-else
+                type="button"
+                class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-60"
+                :class="item.rsvp === 'interest' ? 'bg-white text-emerald-700 ring-1 ring-inset ring-emerald-600 hover:bg-emerald-50' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+                :disabled="sending"
+                :aria-label="`${actionLabel(item)} – ${item.name}`"
+                @click="onAttend(item.id)"
+              >{{ actionLabel(item) }}</button>
+            </template>
           </div>
 
           <div v-if="openId === item.id" class="mt-2 space-y-2 pl-14">
@@ -65,9 +72,19 @@
               <p class="w-full text-xs text-slate-400">{{ t('public.program.privacy') }}</p>
             </form>
 
+            <div v-if="item.rsvp !== 'none' && attending[item.id]" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-700" role="status">
+              <span>{{ t(item.rsvp === 'interest' ? 'public.program.interestSaved' : 'public.program.attendSaved') }}</span>
+              <button v-if="attending[item.id]?.id" type="button" class="text-xs font-medium text-slate-500 underline hover:text-red-600 disabled:opacity-60" :disabled="sending" @click="cancel(item.id)">
+                {{ t('public.program.cancel') }}
+              </button>
+            </div>
+
             <p v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
 
-            <a :href="noticeCalendarUrl(item.id)" class="inline-block text-xs font-medium text-blue-600 hover:underline">{{ t('public.calendar.add') }}</a>
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+              <a v-if="item.rsvp === 'interest' && item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-600 hover:underline">{{ t('public.program.register') }} →</a>
+              <a :href="noticeCalendarUrl(item.id)" class="text-xs font-medium text-blue-600 hover:underline">{{ t('public.calendar.add') }}</a>
+            </div>
           </div>
         </li>
       </ul>
@@ -86,7 +103,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { attendNotice, noticeCalendarUrl, type NoticeItem } from '@/api/notices'
+import { attendNotice, cancelNoticeAttendance, noticeCalendarUrl, type NoticeAttendance, type NoticeItem } from '@/api/notices'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n, type MessageKey } from '@/i18n'
 import { dayName, fmtDayMonth, fmtTime, isAllDay, toLocalInput } from '@/utils/dateFormat'
@@ -110,11 +127,23 @@ const name = ref('')
 const email = ref('')
 const website = ref('')
 // Zapamätané v prehliadači: hosť nemá účet, podľa ktorého by sme ho spoznali.
-const attending = ref(new Set<number>(readStored()))
+const attending = ref<Record<number, NoticeAttendance>>(readStored())
 
-function readStored(): number[] {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as number[] } catch { return [] }
+function readStored(): Record<number, NoticeAttendance> {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as number[] | Record<number, NoticeAttendance>
+
+    // Starší zápis bol len zoznam ID — taký sa odhlásiť nedá.
+    return Array.isArray(stored) ? Object.fromEntries(stored.map(id => [id, { id: null, token: null }])) : stored ?? {}
+  } catch { return {} }
 }
+
+function store(next: Record<number, NoticeAttendance>) {
+  attending.value = next
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+}
+
+const actionLabel = (item: NoticeItem) => t(item.rsvp === 'interest' ? 'public.program.interest' : 'public.program.attend')
 
 const categoryLabel = (key: string) => t(`public.program.categories.${key || 'all'}` as MessageKey)
 
@@ -168,18 +197,46 @@ async function submit(id: number) {
   error.value = null
 
   try {
-    await attendNotice(id, auth.isAuthenticated
+    const attendance = await attendNotice(id, auth.isAuthenticated
       ? {}
       : { name: name.value, email: email.value || undefined, website: website.value || undefined })
 
-    attending.value = new Set([...attending.value, id])
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...attending.value]))
+    store({ ...attending.value, [id]: attendance })
     formId.value = null
   } catch (e: unknown) {
-    const err = e as { response?: { data?: { message?: string } } }
-    error.value = err.response?.data?.message ?? t('public.program.failed')
+    fail(e)
   } finally {
     sending.value = false
   }
+}
+
+async function cancel(id: number) {
+  const attendance = attending.value[id]
+  if (!attendance) return
+
+  sending.value = true
+  error.value = null
+
+  try {
+    await cancelNoticeAttendance(id, attendance)
+    forget(id)
+  } catch (e: unknown) {
+    // Zápis už neexistuje (zmazal ho organizátor) — zabudne ho aj prehliadač.
+    if ((e as { response?: { status?: number } }).response?.status === 404) forget(id)
+    else fail(e)
+  } finally {
+    sending.value = false
+  }
+}
+
+function forget(id: number) {
+  const next = { ...attending.value }
+  delete next[id]
+  store(next)
+}
+
+function fail(e: unknown) {
+  const err = e as { response?: { data?: { message?: string } } }
+  error.value = err.response?.data?.message ?? t('public.program.failed')
 }
 </script>

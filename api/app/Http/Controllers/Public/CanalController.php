@@ -12,6 +12,7 @@ use App\Repositories\Contracts\CanalRepository;
 use App\Services\Canals\CanalClaims;
 use App\Services\Canals\CanalContactVerifier;
 use App\Services\Canals\CanalLogoFinder;
+use App\Services\Notices\NoticeRsvp;
 use App\Support\EventTimeframe;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\JsonResponse;
@@ -143,7 +144,7 @@ class CanalController extends Controller
             // `meta` je skrytá — von ide len týchto pár vymenovaných kľúčov.
             'place' => data_get($event->meta, 'notice.place'),
             'category' => data_get($event->meta, 'notice.category'),
-            'signup' => (bool) data_get($event->meta, 'notice.signup'),
+            'rsvp' => NoticeRsvp::of($event),
             'source_label' => data_get($event->meta, 'notice.source_label'),
             'source_url' => data_get($event->meta, 'notice.source_url'),
         ]));

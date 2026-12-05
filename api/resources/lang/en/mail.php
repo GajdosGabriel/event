@@ -506,6 +506,19 @@ return [
         'cooldown' => 'The next alert will be sent in :hours h at the earliest, even if the error persists.',
     ],
 
+    // App\Notifications\NoticeAttendanceDigest — denný súhrn „Prídem" pri oznamoch.
+    'notice_attendance' => [
+        'subject' => 'New people interested in your events: :count',
+        'intro' => 'Visitors of :site said they are coming or interested in events by **:canal**:',
+        'row' => '**:name** (:date) – new: :count',
+        'people' => 'Signed up: :people',
+        'action' => 'Show the list',
+        'hidden' => 'You will see names and contacts after claiming the profile.',
+        'claim_intro' => 'We published notices from your public programme on :site under the profile **":canal"**, which nobody manages yet. This message was sent to the contact listed for that profile.',
+        'claim_benefits' => 'Claiming the profile is free. You will see who signed up and you can edit the notices and add more.',
+        'claim_action' => 'Claim the profile and see who signed up',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'New attendee for :event',
         'subject_interest' => 'New interest in :event',

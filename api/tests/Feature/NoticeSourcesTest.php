@@ -30,7 +30,7 @@ class NoticeSourcesTest extends TestCase
     {
         return array_merge([
             'name' => 'Ples farnosti', 'date' => now()->addDays(10)->toDateString(), 'time' => '19:00', 'end_date' => null,
-            'note' => null, 'place' => null, 'category' => 'other', 'signup' => true,
+            'note' => null, 'place' => null, 'category' => 'other', 'rsvp' => 'attend',
         ], $attributes);
     }
 

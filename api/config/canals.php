@@ -10,6 +10,11 @@ return [
     // len zapíšu do denníka, a hlavným adresátom správ ostáva vlastník.
     'simulate_team_notifications' => (bool) env('CANAL_TEAM_NOTIFICATIONS_SIMULATE', true),
 
+    // Ponuka prevzatia na kontakt nespravovaného kanála, keď pri jeho ozname
+    // niekto klikne „Prídem" (app:notice-attendance-digest). Ide o e-mail cudzím
+    // organizátorom — false ho zastaví, zápisy počkajú na ďalší súhrn.
+    'notice_attendance_offer' => (bool) env('CANAL_NOTICE_ATTENDANCE_OFFER', true),
+
     // E-maily procesu prevzatia (CanalClaimNotice): potvrdenie z kontaktnej
     // schránky, žiadosť/námietka adminom, zamietnutie/vrátenie žiadateľovi.
     // Kým je true, idú len do denníka — odkaz na potvrdenie je v jeho kontexte.

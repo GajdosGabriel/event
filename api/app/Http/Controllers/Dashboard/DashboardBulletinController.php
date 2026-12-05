@@ -7,6 +7,7 @@ use App\Models\Canal;
 use App\Models\NoticeSource;
 use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\NoticePublisher;
+use App\Services\Notices\NoticeRsvp;
 use App\Services\OpenAI\PromptBulletin;
 use App\Services\Posters\PosterExtractionException;
 use Illuminate\Http\JsonResponse;
@@ -64,7 +65,7 @@ class DashboardBulletinController extends Controller
             'items.*.note' => ['nullable', 'string', 'max:1000'],
             'items.*.place' => ['nullable', 'string', 'max:200'],
             'items.*.category' => ['nullable', Rule::in(PromptBulletin::CATEGORIES)],
-            'items.*.signup' => ['boolean'],
+            'items.*.rsvp' => ['nullable', Rule::in(NoticeRsvp::ALL)],
             'items.*.existing_id' => ['nullable', 'integer'],
             'notice_source_id' => ['nullable', 'integer'],
         ]);

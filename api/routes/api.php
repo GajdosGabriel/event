@@ -418,6 +418,10 @@ Route::get('canals/{id}/notices', [PublicCanalController::class, 'notices'])->na
 Route::post('events/{event}/attendance', [PublicEventAttendanceController::class, 'store'])
     ->name('public.events.attendance.store')
     ->middleware('throttle:public-write');
+Route::delete('events/{event}/attendance/{interest}', [PublicEventAttendanceController::class, 'destroy'])
+    ->whereNumber('interest')
+    ->name('public.events.attendance.destroy')
+    ->middleware('throttle:public-write');
 Route::get('canals/{id}/files', [PublicCanalController::class, 'files'])->name('public.canals.files');
 Route::get('canals/{canal}/contact/verify', [PublicCanalController::class, 'verifyContact'])
     ->name('public.canals.contact.verify')

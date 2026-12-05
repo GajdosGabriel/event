@@ -1,5 +1,8 @@
 import http from './index'
 
+/** „Prídem", „Mám záujem" (prihláška u organizátora), alebo bez tlačidla. */
+export type NoticeRsvp = 'attend' | 'interest' | 'none'
+
 /** Oznam — úzka položka zborového programu na stránke kanála. */
 export interface NoticeItem {
   id: number
@@ -10,7 +13,7 @@ export interface NoticeItem {
   /** Len keď sa líši od obvyklého miesta zboru. */
   place: string | null
   category: string | null
-  signup: boolean
+  rsvp: NoticeRsvp
   sourceLabel: string | null
   sourceUrl: string | null
 }
@@ -26,18 +29,30 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
     note: (r['note'] as string) ?? null,
     place: (r['place'] as string) ?? null,
     category: (r['category'] as string) ?? null,
-    signup: Boolean(r['signup']),
+    rsvp: (r['rsvp'] as NoticeRsvp) ?? 'attend',
     sourceLabel: (r['source_label'] as string) ?? null,
     sourceUrl: (r['source_url'] as string) ?? null,
   }))
 }
 
-/** „Prídem" — stačí meno; prihlásenému ho doplní server z účtu. */
+/** Zápis, ktorý vie návštevník zrušiť. `null`, ak ho už skôr vytvoril niekto iný. */
+export interface NoticeAttendance {
+  id: number | null
+  token: string | null
+}
+
+/** „Prídem" / „Mám záujem" — stačí meno; prihlásenému ho doplní server z účtu. */
 export async function attendNotice(
   eventId: number,
   payload: { name?: string; email?: string; website?: string },
-): Promise<void> {
-  await http.post(`/events/${eventId}/attendance`, payload)
+): Promise<NoticeAttendance> {
+  const { data } = await http.post(`/events/${eventId}/attendance`, payload)
+
+  return { id: data.id ?? null, token: data.token ?? null }
+}
+
+export async function cancelNoticeAttendance(eventId: number, attendance: NoticeAttendance): Promise<void> {
+  await http.delete(`/events/${eventId}/attendance/${attendance.id}`, { data: { token: attendance.token } })
 }
 
 export function noticeCalendarUrl(eventId: number): string {

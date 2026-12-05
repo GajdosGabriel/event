@@ -20,7 +20,7 @@ class CanalBulletinTest extends CanalSetupTest
         return array_merge([
             'name' => 'Biblická hodina', 'day' => 8, 'month' => 12, 'year' => null, 'weekday' => null,
             'time' => '17:30', 'end_day' => null, 'end_month' => null, 'note' => null, 'place' => null,
-            'category' => 'women', 'signup' => true,
+            'category' => 'women', 'rsvp' => 'attend',
         ], $attributes);
     }
 

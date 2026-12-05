@@ -186,7 +186,7 @@ class BulletinAnalyzer
             'note' => $this->clean($row['note'] ?? null, 1000),
             'place' => $this->clean($row['place'] ?? null, 200),
             'category' => in_array($row['category'] ?? null, PromptBulletin::CATEGORIES, true) ? $row['category'] : 'other',
-            'signup' => (bool) ($row['signup'] ?? false),
+            'rsvp' => NoticeRsvp::normalize($row['rsvp'] ?? null),
             'warnings' => $warnings,
             'existing_id' => null,
         ];
@@ -291,7 +291,7 @@ class BulletinAnalyzer
                     $used[$best->id] = true;
                     $item['existing_id'] = $best->id;
                     // Rozhodnutie organizátora o „Prídem" má prednosť pred návrhom AI.
-                    $item['signup'] = (bool) data_get($best->meta, 'notice.signup', $item['signup']);
+                    $item['rsvp'] = NoticeRsvp::normalize(data_get($best->meta, 'notice.rsvp', $item['rsvp']));
                     $item['warnings'][] = $sameTime ? 'exists' : 'time_changed';
                 }
             }

@@ -536,6 +536,19 @@ return [
     ],
 
     // App\Notifications\EventSignupOrganizerNotice — organizátorovi pri prihlásení na podujatie.
+    // App\Notifications\NoticeAttendanceDigest — denný súhrn „Prídem" pri oznamoch.
+    'notice_attendance' => [
+        'subject' => 'Noví záujemcovia o vaše akcie: :count',
+        'intro' => 'Návštevníci portálu :site potvrdili účasť alebo záujem o akcie **:canal**:',
+        'row' => '**:name** (:date) – nových: :count',
+        'people' => 'Prihlásili sa: :people',
+        'action' => 'Zobraziť zoznam prihlásených',
+        'hidden' => 'Mená a kontakty uvidíte po prevzatí profilu.',
+        'claim_intro' => 'Oznamy z vášho verejného programu sme zverejnili na portáli :site pod kanálom **„:canal"**, ktorý zatiaľ nikto nespravuje. Správa vám prišla na kontakt uvedený pri kanáli.',
+        'claim_benefits' => 'Prevzatie kanála je zadarmo. Uvidíte, kto sa prihlásil, a budete môcť oznamy upravovať a pridávať ďalšie.',
+        'claim_action' => 'Prevziať kanál a zobraziť prihlásených',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'Nový účastník: :event',
         'subject_interest' => 'Nový záujemca: :event',

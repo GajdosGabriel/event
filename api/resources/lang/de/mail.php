@@ -506,6 +506,19 @@ return [
         'cooldown' => 'Die nächste Warnung senden wir frühestens in :hours h, auch wenn der Fehler bestehen bleibt.',
     ],
 
+    // App\Notifications\NoticeAttendanceDigest — denný súhrn „Prídem" pri oznamoch.
+    'notice_attendance' => [
+        'subject' => 'Neue Interessierte an Ihren Veranstaltungen: :count',
+        'intro' => 'Besucher von :site haben ihre Teilnahme oder ihr Interesse an Veranstaltungen von **:canal** angekündigt:',
+        'row' => '**:name** (:date) – neu: :count',
+        'people' => 'Angemeldet: :people',
+        'action' => 'Liste anzeigen',
+        'hidden' => 'Namen und Kontakte sehen Sie nach der Übernahme des Profils.',
+        'claim_intro' => 'Wir haben Mitteilungen aus Ihrem öffentlichen Programm auf :site im Profil **„:canal"** veröffentlicht, das noch niemand verwaltet. Diese Nachricht ging an den beim Profil angegebenen Kontakt.',
+        'claim_benefits' => 'Die Übernahme des Profils ist kostenlos. Sie sehen, wer sich angemeldet hat, und können Mitteilungen bearbeiten und weitere hinzufügen.',
+        'claim_action' => 'Profil übernehmen und Angemeldete ansehen',
+    ],
+
     'event_signup_organizer' => [
         'subject' => 'Neue Anmeldung für :event',
         'subject_interest' => 'Neues Interesse an :event',

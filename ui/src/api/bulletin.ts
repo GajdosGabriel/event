@@ -1,4 +1,5 @@
 import http from './index'
+import type { NoticeRsvp } from './notices'
 
 export type BulletinScope = 'dashboard' | 'admin'
 
@@ -11,7 +12,7 @@ export interface BulletinItem {
   note: string | null
   place: string | null
   category: string
-  signup: boolean
+  rsvp: NoticeRsvp
   warnings: string[]
   existingId: number | null
 }
@@ -49,7 +50,7 @@ export function mapBulletinItem(r: Record<string, unknown>): BulletinItem {
     note: (r['note'] as string) ?? null,
     place: (r['place'] as string) ?? null,
     category: r['category'] as string,
-    signup: Boolean(r['signup']),
+    rsvp: (r['rsvp'] as NoticeRsvp) ?? 'attend',
     warnings: (r['warnings'] as string[]) ?? [],
     existingId: (r['existing_id'] as number) ?? null,
   }
@@ -73,7 +74,7 @@ export async function publishBulletin(
       note: i.note || null,
       place: i.place || null,
       category: i.category,
-      signup: i.signup,
+      rsvp: i.rsvp,
       existing_id: i.existingId,
     })),
   })
