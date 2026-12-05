@@ -1,0 +1,248 @@
+[
+    {
+        "type": "canal",
+        "id": 2,
+        "name": "vyveska.sk",
+        "file": "canal-2.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.vyveska.sk/app/uploads/2026/11/Logo-vyveska-5-280x200.png",
+            "page": "https://www.vyveska.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 80,
+        "name": "Mesto Bardejov – oddelenie kultúry",
+        "file": "canal-80.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "http://kulturabardejov.sk/wp-content/uploads/2019/03/logo-kultura-black-kopie.png",
+            "page": "https://kulturabardejov.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 156,
+        "name": "eRko – Hnutie kresťanských spoločenstiev detí",
+        "file": "canal-156.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://erko.sk/wp-content/uploads/2020/04/logo-eRko-hksd-header-90px.png",
+            "page": "https://www.erko.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 174,
+        "name": "Hnutie Modlitby za kňazov",
+        "file": "canal-174.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "http://www.postaputzaknazov.sk/postaput/images/ico/logo_mzk_transp.png",
+            "page": "https://www.postaputzaknazov.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 225,
+        "name": "Spišská katolícka charita",
+        "file": "canal-225.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://caritas.sk/wp-content/uploads/2022/01/logoSPKCHweb.png",
+            "page": "https://www.caritas.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 301,
+        "name": "Arcidiecézna charita Košice",
+        "file": "canal-301.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.charita-ke.sk/wp-content/uploads/sites/4/2026/04/cropped-favicon-bg-180x180.png",
+            "page": "https://www.charita-ke.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 527,
+        "name": "Diecézna charita Nitra",
+        "file": "canal-527.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://nr.charita.sk/wp-content/uploads/sites/5/2026/08/cropped-favicon-180x180.png",
+            "page": "https://nr.charita.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 546,
+        "name": "Komunita Emanuel",
+        "file": "canal-546.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.emanuel.sk/wp-content/uploads/2024/04/logo_komunita_emanuel-11.png",
+            "page": "https://www.emauel.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 602,
+        "name": "Pastoračné centrum Anny Kolesárovej – Domček",
+        "file": "canal-602.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://domcek.org/img/logo_AK_horizontalne_inv.png",
+            "page": "https://www.domcek.org"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 661,
+        "name": "Slovensko na kolenách",
+        "file": "canal-661.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.slovenskonakolenach.sk/apple-touch-icon.png",
+            "page": "https://www.slovenskonakolenach.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 675,
+        "name": "Rímskokatolícka cyrilometodská bohoslovecká fakulta UK – Kňazský seminár sv. Gorazda",
+        "file": "canal-675.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://frcth.uniba.sk/fileadmin/templates/img/logos/rkcmbfuk_logo_h95.png",
+            "page": "https://frcth.uniba.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1134,
+        "name": "Úrad pre apoštolát ochrany života v Košickej arcidiecéze",
+        "file": "canal-1134.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.rodinake.sk/wp-content/uploads/2020/12/cropped-cropped-logo_znak-1-180x180.jpg",
+            "page": "https://www.rodinake.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1308,
+        "name": "EVS",
+        "file": "canal-1308.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://evs.sk/wp-content/uploads/2018/12/cropped-EVS-zamyslenia-logo-2-180x180.png",
+            "page": "https://evs.com"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1419,
+        "name": "Rehoľa piaristov",
+        "file": "canal-1419.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://piaristi.sk/wp-content/uploads/2017/05/logo2-300x70-300x70.png",
+            "page": "https://www.piaristi.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1532,
+        "name": "Múzeum obetí komunizmu v Košiciach",
+        "file": "canal-1532.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.upn.gov.sk/assets/upn/images/upn-logo-smaller.png",
+            "page": "http://www.upn.gov.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1625,
+        "name": "Kolednícka akcia Dobrá novina",
+        "file": "canal-1625.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.dobranovina.sk/wp-content/uploads/2022/05/DN_logo.png",
+            "page": "https://www.dobranovina.sk/wp-content/uploads/2022/05/DN_logo.png"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1924,
+        "name": "Holy Cross Family Ministries",
+        "file": "canal-1924.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://hcfm.org/wp-content/uploads/2026/06/HCFM-Logo-300x164.png",
+            "page": "https://hcfm.org"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1951,
+        "name": "Diecézny katechetický úrad Košickej arcidiecézy",
+        "file": "canal-1951.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://dku-ke.abuke.sk/wp-content/uploads/2021/02/dku-logo.png",
+            "page": "https://dku-ke.abuke.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 46,
+        "name": "Centrum Salvator na Jakubovom námestí",
+        "file": "venue-46.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "http://www.centrumsalvator.sk/wp-content/uploads/2019/04/FINAL-SALVATOR-FINAL-LOGO.jpg",
+            "page": "http://www.centrumsalvator.sk/wp-content/uploads/2019/04/FINAL-SALVATOR-FINAL-LOGO.jpg"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 972,
+        "name": "Univerzitné pastoračné centrum (UPC) Pavla Straussa",
+        "file": "venue-972.png",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://upc.nrb.sk/wp-content/uploads/UPC-LOGO-01-300x300.png",
+            "page": "https://upc.nrb.sk/wp-content/uploads/UPC-LOGO-01-300x300.png"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1155,
+        "name": "Kostol Najsvätejšej Trojice (Bánovce nad Bebravou)",
+        "file": "venue-1155.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Banovce_kostol.jpg",
+            "author": "Peter327 at Slovak Wikipedia",
+            "license": "Public domain",
+            "license_url": null
+        }
+    },
+    {
+        "type": "venue",
+        "id": 39,
+        "name": "Farský kostol sv. Klimenta (Močenok)",
+        "file": "venue-39.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Mo%C4%8Denok_kostol_01_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+    }
+]
