@@ -11,6 +11,7 @@ use App\Models\EventInterest;
 use App\Notifications\NoticeAttendanceDigest;
 use App\Services\Canals\CanalRecipients;
 use App\Services\Canals\CanalTakeover;
+use App\Services\SystemLog\Recorder;
 use App\Services\Tickets\EventSignup;
 use App\Support\EventTimeframe;
 use App\Support\MailText;
@@ -78,6 +79,7 @@ class NoticeAttendanceDigestCommand extends Command
         Notification::send($enabled, $notice);
         $recipients->fanOut($canal, CanalNotificationTopic::Signups, $notice, $owners, $canal);
         $this->markNotified($interests);
+        $this->log($canal, $notice->rows, $enabled->pluck('email')->implode(', ') ?: null, 'tím kanála');
 
         return 'tím kanála';
     }
@@ -110,9 +112,11 @@ class NoticeAttendanceDigestCommand extends Command
         }
 
         $invitation = $takeover->invitation($canal, $contact);
-        $takeover->send($contact, new NoticeAttendanceDigest($canal, $this->rows($interests), $invitation), $canal);
+        $notice = new NoticeAttendanceDigest($canal, $this->rows($interests), $invitation);
+        $takeover->send($contact, $notice, $canal);
         $invitation->forceFill(['signup_notified_at' => now()])->save();
         $this->markNotified($interests);
+        $this->log($canal, $notice->rows, $contact, 'ponuka prevzatia, bez mien v e-maile');
 
         return 'ponuka prevzatia';
     }
@@ -134,6 +138,28 @@ class NoticeAttendanceDigestCommand extends Command
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * Záznam do denníka: komu súhrn išiel a kto sa prihlásil. Mená vidí len
+     * administrátor — aj keď ich e-mail nespravovanému kanálu neobsahuje.
+     *
+     * @param  list<array{event_id: int, name: string, date: string, count: int, people: list<string>}>  $rows
+     */
+    private function log(Canal $canal, array $rows, ?string $recipient, string $kind): void
+    {
+        $context = ['druh' => $kind];
+
+        foreach ($rows as $row) {
+            $context["{$row['name']} ({$row['date']}) #{$row['event_id']}"] = implode(', ', $row['people']);
+        }
+
+        Recorder::info('canals', 'attendance_digest', sprintf('%s: noví prihlásení %d', $canal->name, array_sum(array_column($rows, 'count'))),
+            status: 'ok',
+            recipient: $recipient,
+            subject: $canal,
+            context: $context,
+        );
     }
 
     /** @param  Collection<int, EventInterest>  $interests */

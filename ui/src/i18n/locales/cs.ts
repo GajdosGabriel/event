@@ -2759,6 +2759,7 @@ const cs: Messages = {
       canals_outreach_queued: 'Oslovení kanálu: zařazeno do kampaně',
       canals_outreach_not_queued: 'Oslovení kanálu: nezařazeno (žádná aktivní kampaň)',
       canals_outreach_simulated: 'Oslovení kanálu: jen simulováno (e-mail neodešel)',
+      canals_attendance_digest: 'Souhrn účasti u oznámení',
       canals_outreach_sent: 'Oslovení kanálu odesláno',
       canals_outreach_failed: 'Oslovení kanálu: e-mail se nepodařilo odeslat',
       canals_outreach_bounced: 'Oslovení kanálu: e-mail se vrátil',

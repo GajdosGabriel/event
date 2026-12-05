@@ -2760,6 +2760,7 @@ const en: Messages = {
       canals_outreach_queued: 'Channel outreach: added to campaign',
       canals_outreach_not_queued: 'Channel outreach: not queued (no active campaign)',
       canals_outreach_simulated: 'Channel outreach: simulated only (email not sent)',
+      canals_attendance_digest: 'Attendance summary for notices',
       canals_outreach_sent: 'Channel outreach sent',
       canals_outreach_failed: 'Channel outreach: email could not be sent',
       canals_outreach_bounced: 'Channel outreach: email bounced',

@@ -2760,6 +2760,7 @@ const de: Messages = {
       canals_outreach_queued: 'Kanal-Ansprache: in Kampagne aufgenommen',
       canals_outreach_not_queued: 'Kanal-Ansprache: nicht aufgenommen (keine aktive Kampagne)',
       canals_outreach_simulated: 'Kanal-Ansprache: nur simuliert (E-Mail nicht gesendet)',
+      canals_attendance_digest: 'Teilnahmeübersicht zu Mitteilungen',
       canals_outreach_sent: 'Kanal-Ansprache gesendet',
       canals_outreach_failed: 'Kanal-Ansprache: E-Mail konnte nicht gesendet werden',
       canals_outreach_bounced: 'Kanal-Ansprache: E-Mail kam zurück',

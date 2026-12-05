@@ -7,6 +7,7 @@ use App\Enums\ModelStatus;
 use App\Enums\RegistrationSource;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\SystemLog;
 use App\Models\User;
 use App\Notifications\NoticeAttendanceDigest;
 use App\Services\Canals\CanalMembership;
@@ -137,6 +138,11 @@ class CanalNoticesTest extends TestCase
             return $digest->invitation !== null && $digest->total() === 1
                 && str_contains($html, '/pozvanka/') && ! str_contains($html, 'Anna Tajná');
         });
+
+        // Denník povie komu a kto — mená vidí administrátor, nie adresát.
+        $log = SystemLog::query()->where('event', 'canals.attendance_digest')->sole();
+        $this->assertSame('farnost@example.test', $log->recipient);
+        $this->assertStringContainsString('Anna Tajná', implode(' ', $log->context));
 
         // Ďalší zápis v tom istom týždni už druhý e-mail nespustí.
         $this->postJson("/api/events/{$notice->id}/attendance", ['name' => 'Peter'])->assertCreated();
