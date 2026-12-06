@@ -21,7 +21,11 @@ class CheckNoticeSources extends Command
     {
         $sources = NoticeSource::query()
             ->whereHas('canal')
-            ->where(fn ($q) => $q->whereNull('last_checked_at')->orWhere('last_checked_at', '<=', now()->subHours(23)))
+            // Web sa kontroluje dvakrát za svoj odhadnutý interval zmien (denne,
+            // kým odhad nie je): zmena sa tak zistí najneskôr do polovice intervalu.
+            ->where(fn ($q) => $q->whereNull('last_checked_at')->orWhereRaw(
+                'last_checked_at <= DATE_SUB(NOW(), INTERVAL GREATEST(23, CEIL(COALESCE(estimated_interval_days, 1) / 2) * 24 - 1) HOUR)',
+            ))
             ->orderBy('last_checked_at')
             ->limit((int) $this->option('batch'))
             ->get();

@@ -76,7 +76,10 @@ class NoticeSourceChecker
             'found' => $found,
         ]);
 
-        $source->update(['estimated_interval_days' => $this->estimate($source)]);
+        // Úvodný odhad ostáva, kým nie je dosť zmien na vlastný.
+        if ($estimate = $this->estimate($source)) {
+            $source->update(['estimated_interval_days' => $estimate]);
+        }
 
         return true;
     }
