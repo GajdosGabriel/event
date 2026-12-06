@@ -14,6 +14,10 @@ export interface NoticeSource {
   loadedAt: string | null
   publishedAt: string | null
   lastError: string | null
+  lastCheckedAt: string | null
+  lastChangedAt: string | null
+  /** Odhad z histórie denných kontrol; null, kým nie je dosť zmien. */
+  estimatedIntervalDays: number | null
   usage: { calls: number; tokens: number; costUsd: number }
 }
 

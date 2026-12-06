@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services\Notices;
+
+use App\Models\NoticeSource;
+use App\Services\OpenAI\AiUsageRecorder;
+use App\Services\Posters\PosterExtractionException;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * Lacná kontrola, či sa web zdroja oznamov zmenil. Text stránky sa porovná
+ * hashom; AI sa volá len pri zmene a vznikne návrh na schválenie (nič sa
+ * nezverejní samo). Každá kontrola sa zapíše do histórie, z ktorej sa odhadne,
+ * ako často sa web mení.
+ */
+class NoticeSourceChecker
+{
+    /** Pri odhade sa interval zaokrúhli na najbližšiu z týchto hodnôt (dni). */
+    private const STEPS = [1, 2, 3, 7, 14, 30];
+
+    /** Od koľkých zmien sa frekvencia odhaduje. */
+    private const MIN_CHANGES = 3;
+
+    public function __construct(
+        private readonly BulletinSource $source,
+        private readonly BulletinAnalyzer $analyzer,
+        private readonly AiUsageRecorder $usage,
+    ) {}
+
+    /**
+     * @param  bool  $allowAi  Ak je false, zmena sa nezapíše a zistí sa pri ďalšom behu.
+     * @return bool false, ak sa zmena odložila (vyčerpaný limit volaní AI)
+     */
+    public function check(NoticeSource $source, bool $allowAi = true): bool
+    {
+        try {
+            $text = $this->source->fromUrl($source->url);
+        } catch (PosterExtractionException $e) {
+            return $this->recordFailure($source, $e->getMessage());
+        }
+
+        $hash = sha1(preg_replace('/\s+/u', ' ', $text) ?? $text);
+        $baseline = $source->content_hash === null;
+        $changed = ! $baseline && $source->content_hash !== $hash;
+
+        if ($changed && ! $allowAi) {
+            return false;
+        }
+
+        $found = 0;
+        $aiCalled = false;
+
+        if ($changed) {
+            try {
+                $found = $this->analyze($source, $text);
+                $aiCalled = true;
+            } catch (PosterExtractionException|RuntimeException $e) {
+                return $this->recordFailure($source, $e->getMessage());
+            }
+        }
+
+        $now = now();
+
+        $source->update([
+            'content_hash' => $hash,
+            'last_checked_at' => $now,
+            'last_changed_at' => $changed ? $now : $source->last_changed_at,
+            'last_error' => null,
+        ]);
+
+        $source->checks()->create([
+            'checked_at' => $now,
+            'changed' => $changed,
+            'ai_called' => $aiCalled,
+            'found' => $found,
+        ]);
+
+        $source->update(['estimated_interval_days' => $this->estimate($source)]);
+
+        return true;
+    }
+
+    /** @return int počet nájdených budúcich termínov */
+    private function analyze(NoticeSource $source, string $text): int
+    {
+        $canal = $source->canal()->firstOrFail();
+
+        $result = $this->usage->from($source->usageSource(), fn () => $this->analyzer->analyzeText($canal, $text, fromWeb: true));
+
+        // Minulé termíny nemá zmysel schvaľovať.
+        $items = array_values(array_filter($result['items'], fn (array $item) => ! in_array('past', $item['warnings'], true)));
+
+        // Starý návrh čakajúci na schválenie sa neprepíše prázdnym.
+        if ($items !== []) {
+            $source->update(['draft' => ['title' => $result['title'], 'items' => $items], 'loaded_at' => now()]);
+        }
+
+        return count($items);
+    }
+
+    private function recordFailure(NoticeSource $source, string $message): bool
+    {
+        $now = now();
+
+        $source->update(['last_checked_at' => $now, 'last_error' => Str::limit($message, 250)]);
+        $source->checks()->create(['checked_at' => $now, 'failed' => true, 'error' => Str::limit($message, 250)]);
+
+        return true;
+    }
+
+    /** Medián odstupov medzi zmenami v dňoch, zaokrúhlený; bez dosť dát null. */
+    public function estimate(NoticeSource $source): ?int
+    {
+        $times = $source->checks()->where('changed', true)->orderBy('checked_at')->pluck('checked_at');
+
+        if ($times->count() < self::MIN_CHANGES) {
+            return null;
+        }
+
+        $gaps = [];
+
+        for ($i = 1; $i < $times->count(); $i++) {
+            $gaps[] = max(1, $times[$i - 1]->diffInDays($times[$i]));
+        }
+
+        sort($gaps);
+        $median = $gaps[intdiv(count($gaps), 2)];
+
+        return collect(self::STEPS)->sortBy(fn (int $step) => abs($step - $median))->first();
+    }
+}

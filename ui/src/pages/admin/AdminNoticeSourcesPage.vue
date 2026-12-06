@@ -76,6 +76,8 @@
             <td class="py-3 pr-4 text-slate-600">
               <RouterLink :to="`/organizatori/${source.canal.id}`" class="block hover:underline">{{ t('noticeSources.published', { n: source.upcomingNotices }) }}</RouterLink>
               <span class="block text-xs">{{ source.loadedAt ? t('noticeSources.loadedAt', { date: formatDate(source.loadedAt) }) : t('noticeSources.never') }}</span>
+              <span class="block text-xs">{{ source.estimatedIntervalDays ? t('noticeSources.changeEvery', { n: source.estimatedIntervalDays }) : t('noticeSources.changeUnknown') }}</span>
+              <span v-if="source.lastChangedAt" class="block text-xs">{{ t('noticeSources.changedAt', { date: formatDate(source.lastChangedAt) }) }}</span>
               <span v-if="source.lastError" class="block max-w-xs text-xs text-red-600">{{ source.lastError }}</span>
             </td>
             <td class="whitespace-nowrap py-3 pr-4 tabular-nums text-slate-600">

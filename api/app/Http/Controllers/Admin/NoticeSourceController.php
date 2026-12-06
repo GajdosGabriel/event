@@ -165,6 +165,9 @@ class NoticeSourceController extends Controller
             'loadedAt' => $source->loaded_at?->toIso8601String(),
             'publishedAt' => $source->published_at?->toIso8601String(),
             'lastError' => $source->last_error,
+            'lastCheckedAt' => $source->last_checked_at?->toIso8601String(),
+            'lastChangedAt' => $source->last_changed_at?->toIso8601String(),
+            'estimatedIntervalDays' => $source->estimated_interval_days,
             'usage' => [
                 'calls' => (int) ($spent->calls ?? 0),
                 'tokens' => (int) ($spent->tokens ?? 0),

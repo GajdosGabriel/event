@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Web organizácie, z ktorého sa na požiadanie načítajú oznamy jej kanála. */
 class NoticeSource extends Model
@@ -14,11 +15,18 @@ class NoticeSource extends Model
         'draft' => 'array',
         'loaded_at' => 'datetime',
         'published_at' => 'datetime',
+        'last_checked_at' => 'datetime',
+        'last_changed_at' => 'datetime',
     ];
 
     public function canal(): BelongsTo
     {
         return $this->belongsTo(Canal::class);
+    }
+
+    public function checks(): HasMany
+    {
+        return $this->hasMany(NoticeSourceCheck::class);
     }
 
     /** Pod týmto zdrojom sa volania AI ukazujú v prehľade spotreby. */
