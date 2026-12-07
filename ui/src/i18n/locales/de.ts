@@ -2966,6 +2966,7 @@ const de: Messages = {
     changeEvery: 'Seite ändert sich etwa alle {n} Tage',
     changeUnknown: 'Änderungshäufigkeit noch unbekannt',
     changedAt: 'Seite zuletzt geändert am {date}',
+    newDocument: 'Neues Dokument vom {date}',
     usage: '{calls}× · {tokens} Tokens · {cost}',
     noUsage: 'keiner',
     total: 'Organisationen: {count} · warten auf Freigabe: {pending} Termine · KI gesamt {cost}',

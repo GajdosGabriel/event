@@ -5,6 +5,8 @@ namespace App\Services\Notices;
 use App\Models\NoticeSource;
 use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\Posters\PosterExtractionException;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -35,23 +37,28 @@ class NoticeSourceChecker
     public function check(NoticeSource $source, bool $allowAi = true): bool
     {
         try {
-            $text = $this->source->fromUrl($source->url);
+            ['text' => $text, 'main' => $main, 'documents' => $documents] = $this->source->snapshot($source->url);
         } catch (PosterExtractionException $e) {
             return $this->recordFailure($source, $e->getMessage());
         }
 
-        $hash = sha1(preg_replace('/\s+/u', ' ', $text) ?? $text);
+        $hash = sha1(preg_replace('/\s+/u', ' ', $main) ?? $main);
         $baseline = $source->content_hash === null;
-        $changed = ! $baseline && $source->content_hash !== $hash;
+        $textChanged = ! $baseline && $source->content_hash !== $hash;
+        // Prvý uložený zoznam dokumentov je len východisko.
+        $newDocuments = $source->documents === null ? [] : array_values(array_diff($documents, $source->documents));
+        $changed = $textChanged || $newDocuments !== [];
 
-        if ($changed && ! $allowAi) {
+        if ($textChanged && ! $allowAi) {
             return false;
         }
 
         $found = 0;
         $aiCalled = false;
 
-        if ($changed) {
+        // AI číta len text stránky: pri samotnom novom dokumente by nič nenašla,
+        // administrátor naň preto dostane odkaz.
+        if ($textChanged) {
             try {
                 $found = $this->analyze($source, $text);
                 $aiCalled = true;
@@ -62,7 +69,15 @@ class NoticeSourceChecker
 
         $now = now();
 
+        if ($newDocuments !== []) {
+            $source->update([
+                'new_document_url' => Str::limit((string) UriResolver::resolve(new Uri($source->url), new Uri($newDocuments[0])), 1000, ''),
+                'new_document_at' => $now,
+            ]);
+        }
+
         $source->update([
+            'documents' => $documents,
             'content_hash' => $hash,
             'last_checked_at' => $now,
             'last_changed_at' => $changed ? $now : $source->last_changed_at,

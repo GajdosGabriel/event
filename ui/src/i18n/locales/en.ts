@@ -2966,6 +2966,7 @@ const en: Messages = {
     changeEvery: 'Site changes roughly every {n} days',
     changeUnknown: 'Change frequency not known yet',
     changedAt: 'Site last changed {date}',
+    newDocument: 'New document, {date}',
     usage: '{calls}× · {tokens} tokens · {cost}',
     noUsage: 'none',
     total: 'Organizations: {count} · awaiting approval: {pending} dates · AI total {cost}',

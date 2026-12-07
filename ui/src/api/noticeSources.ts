@@ -18,6 +18,9 @@ export interface NoticeSource {
   lastChangedAt: string | null
   /** Odhad z histórie denných kontrol; null, kým nie je dosť zmien. */
   estimatedIntervalDays: number | null
+  /** Posledný dokument, ktorý na stránke pribudol (AI ho nečíta). */
+  newDocumentUrl: string | null
+  newDocumentAt: string | null
   usage: { calls: number; tokens: number; costUsd: number }
 }
 

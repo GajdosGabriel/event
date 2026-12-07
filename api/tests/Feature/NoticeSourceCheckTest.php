@@ -23,9 +23,9 @@ class NoticeSourceCheckTest extends TestCase
         ]);
     }
 
-    private function web(string $text, int $aiCalls): void
+    private function web(string $text, int $aiCalls, array $documents = []): void
     {
-        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m->shouldReceive('fromUrl')->andReturn($text)));
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m->shouldReceive('snapshot')->andReturn(['text' => $text, 'main' => $text, 'documents' => $documents])));
         $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
             ->shouldReceive('analyzeText')->times($aiCalls)->andReturn(['title' => 't', 'items' => []])));
     }
@@ -51,6 +51,46 @@ class NoticeSourceCheckTest extends TestCase
         $this->assertNotNull($source->fresh()->last_changed_at);
         $this->assertSame(3, $source->checks()->count());
         $this->assertSame(1, $source->checks()->where('changed', true)->count());
+    }
+
+    public function test_new_document_is_noticed_without_calling_ai(): void
+    {
+        $source = $this->source();
+
+        $this->web('Oznamy', 0, ['/oznamy-1.pdf']);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+        $this->assertNull($source->fresh()->new_document_url);
+
+        $this->web('Oznamy', 0, ['/oznamy-1.pdf', '/oznamy-2.pdf']);
+        NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+
+        $this->assertSame('https://farnost.example/oznamy-2.pdf', $source->fresh()->new_document_url);
+        $this->assertNotNull($source->fresh()->last_changed_at);
+    }
+
+    public function test_only_document_links_are_collected(): void
+    {
+        $html = '<a href="/b.pdf#s=2">B</a> <a class="x" href=\'a.docx?v=1\'>A</a> <a href="/kontakt">K</a> <a href="/foto.jpg">F</a>';
+
+        $this->assertSame(['/b.pdf', 'a.docx?v=1'], app(BulletinSource::class)->documentLinks($html));
+    }
+
+    public function test_menu_and_footer_are_left_out_of_fingerprint(): void
+    {
+        $notice = str_repeat('Farský ples bude v sobotu. ', 10);
+        $html = '<body class="has-sidebar"><header>Meniny má Ján</header><nav>Úvod</nav>'
+            ."<article><header>Oznamy</header><p>{$notice}</p></article>"
+            .'<div class="widget-area">Najnovšie</div><footer>Počítadlo 5</footer></body>';
+
+        $main = app(BulletinSource::class)->mainText($html);
+
+        $this->assertStringContainsString('Farský ples', $main);
+        $this->assertStringContainsString('Oznamy', $main);
+
+        foreach (['Meniny', 'Úvod', 'Najnovšie', 'Počítadlo'] as $noise) {
+            $this->assertStringNotContainsString($noise, $main);
+        }
     }
 
     public function test_frequency_is_estimated_from_change_history(): void

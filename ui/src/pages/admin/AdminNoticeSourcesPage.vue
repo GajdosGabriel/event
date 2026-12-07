@@ -78,6 +78,7 @@
               <span class="block text-xs">{{ source.loadedAt ? t('noticeSources.loadedAt', { date: formatDate(source.loadedAt) }) : t('noticeSources.never') }}</span>
               <span class="block text-xs">{{ source.estimatedIntervalDays ? t('noticeSources.changeEvery', { n: source.estimatedIntervalDays }) : t('noticeSources.changeUnknown') }}</span>
               <span v-if="source.lastChangedAt" class="block text-xs">{{ t('noticeSources.changedAt', { date: formatDate(source.lastChangedAt) }) }}</span>
+              <a v-if="source.newDocumentUrl && source.newDocumentAt" :href="source.newDocumentUrl" target="_blank" rel="noopener noreferrer" class="block text-xs text-blue-700 hover:underline">{{ t('noticeSources.newDocument', { date: formatDate(source.newDocumentAt) }) }}</a>
               <span v-if="source.lastError" class="block max-w-xs text-xs text-red-600">{{ source.lastError }}</span>
             </td>
             <td class="whitespace-nowrap py-3 pr-4 tabular-nums text-slate-600">

@@ -7,6 +7,8 @@ use App\Services\Posters\PosterExtractionException;
 use App\Services\Posters\PosterTextExtractor;
 use App\Services\Security\RemoteFetchRefused;
 use App\Services\Security\SafeRemoteFetcher;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -43,6 +45,17 @@ class BulletinSource
 
     public function fromUrl(string $url): string
     {
+        return $this->snapshot($url)['text'];
+    }
+
+    /**
+     * Text stránky a adresy dokumentov, na ktoré odkazuje. Nový dokument pod
+     * rovnakým textom odkazu („Farské oznamy“) sa v samotnom texte neprejaví.
+     *
+     * @return array{text: string, main: string, documents: list<string>} `main` je text bez menu a pätičky
+     */
+    public function snapshot(string $url): array
+    {
         try {
             $response = $this->fetcher->get($url, 'text/html,application/pdf,*/*;q=0.8', timeout: 20, maxBytes: self::MAX_BYTES)['response'];
         } catch (RemoteFetchRefused $e) {
@@ -62,7 +75,9 @@ class BulletinSource
 
         foreach (self::FILE_TYPES as $extension => $mime) {
             if (str_contains($type, $mime) || ($extension === 'pdf' && str_starts_with($body, '%PDF-'))) {
-                return $this->fromDownload($body, $extension, $mime);
+                $text = $this->fromDownload($body, $extension, $mime);
+
+                return ['text' => $text, 'main' => $text, 'documents' => []];
             }
         }
 
@@ -70,14 +85,85 @@ class BulletinSource
             throw new PosterExtractionException(__('bulletin.url_no_text'));
         }
 
-        $text = $this->htmlToText($this->charsets->normalize($body, $response->header('Content-Type')));
+        $html = $this->charsets->normalize($body, $response->header('Content-Type'));
+        $text = $this->htmlToText($html);
 
         // Stránka, ktorá sa skladá až v prehliadači (alebo chce prihlásenie), text nenesie.
         if (mb_strlen($text) < 100) {
             throw new PosterExtractionException(__('bulletin.url_no_text'));
         }
 
-        return $text;
+        return ['text' => $text, 'main' => $this->mainText($html, $text), 'documents' => $this->documentLinks($html)];
+    }
+
+    /**
+     * Text bez menu, hlavičky, pätičky a bočných panelov — meniny či posledné
+     * články v nich by vyzerali ako zmena oznamov. Slúži len na porovnanie,
+     * AI dostáva celý text. Ak by po orezaní skoro nič neostalo (neobvyklá
+     * stavba stránky), vráti sa celý text.
+     */
+    public function mainText(string $html, ?string $fallback = null): string
+    {
+        $fallback ??= $this->htmlToText($html);
+
+        $document = new DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $document->loadHTML('<?xml encoding="UTF-8">'.mb_scrub($html, 'UTF-8'), LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        if (! $loaded) {
+            return $fallback;
+        }
+
+        // Celé názvy tried, nie podreťazce: `has-sidebar` býva na obale celej stránky.
+        $names = ['menu', 'navbar', 'sidebar', 'widget-area', 'site-header', 'site-footer', 'footer', 'breadcrumb', 'breadcrumbs'];
+        $conditions = [
+            '//nav', '//aside', '//footer',
+            // Hlavička článku nesie jeho nadpis, tá ostáva.
+            '//header[not(ancestor::article) and not(ancestor::main)]',
+            '//*[@role="navigation" or @role="banner" or @role="contentinfo" or @role="complementary"]',
+        ];
+
+        foreach ($names as $name) {
+            $conditions[] = "//*[@id='$name' or contains(concat(' ', normalize-space(@class), ' '), ' $name ')]";
+        }
+
+        foreach (iterator_to_array((new DOMXPath($document))->query(implode(' | ', $conditions))) as $node) {
+            if (! in_array($node->nodeName, ['html', 'body', 'main', 'article'], true)) {
+                $node->parentNode?->removeChild($node);
+            }
+        }
+
+        $text = $this->htmlToText((string) $document->saveHTML());
+
+        return mb_strlen($text) >= 200 ? $text : $fallback;
+    }
+
+    /**
+     * Adresy tak, ako sú v stránke (aj relatívne), bez kotvy, zoradené — iné
+     * poradie nie je zmena. Obrázky a bežné odkazy sa neberú, menia sa často.
+     *
+     * @return list<string>
+     */
+    public function documentLinks(string $html): array
+    {
+        preg_match_all('~<a\b[^>]*?\bhref\s*=\s*(["\'])(.*?)\1~is', $html, $matches);
+
+        $links = [];
+
+        foreach ($matches[2] as $href) {
+            $href = trim(explode('#', html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8'))[0]);
+
+            if (preg_match('~\.(pdf|docx?|odt|rtf|xlsx?)($|\?)|^https?://(drive|docs)\.google\.com/~i', $href)) {
+                $links[$href] = true;
+            }
+        }
+
+        $links = array_map('strval', array_keys($links));
+        sort($links);
+
+        return $links;
     }
 
     private function fromDownload(string $body, string $extension, string $mime): string

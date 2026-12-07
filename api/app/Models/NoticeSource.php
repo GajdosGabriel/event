@@ -13,6 +13,8 @@ class NoticeSource extends Model
 
     protected $casts = [
         'draft' => 'array',
+        'documents' => 'array',
+        'new_document_at' => 'datetime',
         'loaded_at' => 'datetime',
         'published_at' => 'datetime',
         'last_checked_at' => 'datetime',

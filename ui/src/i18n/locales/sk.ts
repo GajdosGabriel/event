@@ -3073,6 +3073,7 @@ const sk = {
     changeEvery: 'Zmena webu: zhruba raz za {n} d.',
     changeUnknown: 'Frekvencia zmien sa ešte zisťuje',
     changedAt: 'Web sa naposledy zmenil {date}',
+    newDocument: 'Nový dokument z {date}',
     usage: '{calls}× · {tokens} tokenov · {cost}',
     noUsage: 'žiadna',
     total: 'Organizácií: {count} · čaká na schválenie: {pending} termínov · AI spolu {cost}',

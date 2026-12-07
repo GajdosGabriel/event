@@ -168,6 +168,8 @@ class NoticeSourceController extends Controller
             'lastCheckedAt' => $source->last_checked_at?->toIso8601String(),
             'lastChangedAt' => $source->last_changed_at?->toIso8601String(),
             'estimatedIntervalDays' => $source->estimated_interval_days,
+            'newDocumentUrl' => $source->new_document_url,
+            'newDocumentAt' => $source->new_document_at?->toIso8601String(),
             'usage' => [
                 'calls' => (int) ($spent->calls ?? 0),
                 'tokens' => (int) ($spent->tokens ?? 0),

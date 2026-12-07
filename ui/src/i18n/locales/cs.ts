@@ -2965,6 +2965,7 @@ const cs: Messages = {
     changeEvery: 'Změna webu: zhruba jednou za {n} d.',
     changeUnknown: 'Frekvence změn se ještě zjišťuje',
     changedAt: 'Web se naposledy změnil {date}',
+    newDocument: 'Nový dokument z {date}',
     usage: '{calls}× · {tokens} tokenů · {cost}',
     noUsage: 'žádná',
     total: 'Organizací: {count} · čeká na schválení: {pending} termínů · AI celkem {cost}',
