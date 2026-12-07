@@ -1,1 +1,0 @@
-import{B as e,St as t,h as n,o as r,w as i}from"./i18n-BFz2Ylm6.js";import{t as a}from"./ActionButton-C2JoS77z.js";var o=i({__name:`PublicPreviewLink`,props:{to:{},label:{},variant:{default:`feature`}},setup(i){let{t:o}=r();return(r,s)=>(e(),n(a,{href:i.to,variant:i.variant,label:i.label||t(o)(`common.publicPreview`)},null,8,[`href`,`variant`,`label`]))}});export{o as t};

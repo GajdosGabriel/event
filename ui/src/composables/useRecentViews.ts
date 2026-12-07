@@ -7,6 +7,7 @@ import { ref } from 'vue'
  * ako rýchlo nájsť. Nič sa neposiela na server a netreba účet ani „Sledovať“.
  *
  * Podujatia sa zámerne nepamätajú: sú jednorazové a k ďalším vedie kanál.
+ * Pozretie podujatia preto zapíše kanál, ktorý ho organizuje.
  */
 
 export interface RecentCanal {
@@ -70,7 +71,8 @@ export function rememberCanal(canal: { id: number; name: string; slug?: string |
   const entry: RecentCanal = {
     id: canal.id,
     name: canal.name,
-    slug: canal.slug ?? null,
+    // Detail podujatia slug kanála neposiela — známy sa nesmie prepísať prázdnym.
+    slug: canal.slug ?? previous?.slug ?? null,
     // Obnovenie stránky ani klikanie v ten istý deň z kanála domáci nerobí.
     days: (previous?.days ?? 0) + (previous?.lastDay === today ? 0 : 1),
     lastDay: today,

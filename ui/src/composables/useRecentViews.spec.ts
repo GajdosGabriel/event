@@ -35,6 +35,12 @@ describe('useRecentViews', () => {
     expect(shown()[0]).toBe(1)
   })
 
+  it('zápis bez slugu (z podujatia) ponechá známy slug', () => {
+    visit(1)
+    rememberCanal({ id: 1, name: 'Zbor 1' })
+    expect(useRecentViews().canals.value[0].slug).toBe('zbor-1')
+  })
+
   it('zabudne kanál, ktorý už neexistuje', () => {
     visit(1)
     visit(2)

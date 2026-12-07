@@ -764,6 +764,7 @@ import { useI18n, localeTag } from '@/i18n'
 import { useTilt } from '@/composables/useTilt'
 import { useCountdown } from '@/composables/useCountdown'
 import { useViewBeacon } from '@/composables/useViewBeacon'
+import { rememberCanal } from '@/composables/useRecentViews'
 
 const { t, plural } = useI18n()
 const route = useRoute()
@@ -1291,6 +1292,8 @@ async function load() {
 
     event.value = ev
     viewBeacon.start(ev.id, source)
+    // Pozretie podujatia sa ráta aj kanálu, ktorý ho organizuje.
+    if (ev.canal) rememberCanal(ev.canal)
     // Bez `await`: súvisiace podujatia sú doplnok, nemajú zdržiavať vykreslenie.
     void nextTick(() => loadRelated(ev))
   } catch (e: unknown) {
