@@ -161,4 +161,22 @@ class EventTextLabelExtractorTest extends TestCase
             $this->extractor->extractVenue('Kde: Katedrála (Spišská Kapitula)')['name'],
         );
     }
+
+    public function test_venue_before_street_without_number_keeps_the_city(): void
+    {
+        $venue = (new EventTextLabelExtractor)->extractVenue(
+            'Kde: Jezuitský kostol Najsvätejšieho Spasiteľa, Hlavné námestie (Františkánske nám.), Bratislava'
+        );
+
+        $this->assertSame('Jezuitský kostol Najsvätejšieho Spasiteľa', $venue['name']);
+        $this->assertSame('Bratislava', $venue['city']);
+    }
+
+    public function test_broadcast_schedule_does_not_pair_two_towns(): void
+    {
+        $this->assertNull((new EventTextLabelExtractor)->extractVenue(
+            '• Pondelok o 18:00 – z Dómu sv. Alžbety v Košiciach
+• Utorok o 18:00 – z Baziliky sv. Kríža v Kežmarku'
+        ));
+    }
 }

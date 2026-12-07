@@ -80,6 +80,10 @@ class ImportedVenueManager
                                 $venueCity,
                             );
                         }
+                        // Ulicu z článku detektor nevidí — bez nej by sa stratila.
+                        if (blank($payload['street'] ?? null) && $venueStreet) {
+                            $payload['street'] = Str::limit($venueStreet, 250, '');
+                        }
                         // A map-pin from the source article beats the geocoder guess.
                         // Znacku do clanku dal clovek, takze je to rovnaka
                         // uroven istoty ako rucne urcena poloha -- a hlavne

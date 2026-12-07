@@ -143,6 +143,11 @@ class EventTextLabelExtractor
                 return $addressFirst;
             }
 
+            $venueFirst = $this->venueFirstCity($parts);
+            if ($venueFirst !== null) {
+                return $venueFirst;
+            }
+
             // "city, venue" — first token is the municipality, rest is the venue
             $city = $parts[0];
             $name = implode(', ', array_slice($parts, 1));
@@ -205,6 +210,27 @@ class EventTextLabelExtractor
     }
 
     /**
+     * „Jezuitský kostol, Hlavné námestie, Bratislava“ — miesto, ulica bez čísla,
+     * mesto. Bez tohto sa kostol bral ako mesto a námestie ako názov miesta.
+     *
+     * @param  array<int, string>  $parts
+     * @return array{name: string, city: string, street: string|null}|null
+     */
+    private function venueFirstCity(array $parts): ?array
+    {
+        $last = count($parts) - 1;
+        $city = $parts[$last];
+
+        if (! VenueKeywords::matches($parts[0]) || VenueKeywords::matches($city) || preg_match('/d/u', $city) === 1) {
+            return null;
+        }
+
+        $street = implode(', ', array_slice($parts, 1, $last - 1));
+
+        return ['name' => $parts[0], 'city' => $city, 'street' => $street !== '' ? $street : null];
+    }
+
+    /**
      * Extracts venue mentioned inline in prose, e.g.:
      * "... o 18:00 v Katedrále svätého Martina v Bratislave."
      */
@@ -255,6 +281,9 @@ class EventTextLabelExtractor
             $tail = mb_substr($tail, 0, $stop);
         }
         $tail = mb_substr($tail, 0, 160);
+        // Ďalšia odrážka alebo ďalší čas je už iný bod programu — inak z dvoch
+        // prenosov vzniklo miesto „Kežmarku“ v obci „Košiciach“.
+        $tail = preg_split('/[•◦]|os+d{1,2}[:.]d{2}/u', $tail)[0];
 
         $prepositions = implode('|', self::LOCATION_PREPOSITIONS);
         $stopwords = $prepositions.'|a|i|o|s|so|z|zo|do|od|za|k|ku|pre|po|cez|u';

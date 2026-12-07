@@ -173,7 +173,7 @@ class ChatGPT
         $data = $this->decodeJson($content);
         $data = $this->normalizeResponseData($data);
         $data = $this->applyEventDateTimeFallbackFromText($data, $text);
-        $data = $this->enforceCurrentOrFutureYear($data, $referenceDate);
+        $data = $this->enforceCurrentOrFutureYear($data, $referenceDate, $text);
 
         $validator = Validator::make($data, $this->promptData->validator());
 
@@ -234,7 +234,7 @@ class ChatGPT
         $data = $this->decodeJson($content);
         $data = $this->normalizeResponseData($data);
         $data = $this->applyEventDateTimeFallbackFromText($data, $text);
-        $data = $this->enforceCurrentOrFutureYear($data, $referenceDate);
+        $data = $this->enforceCurrentOrFutureYear($data, $referenceDate, $text);
 
         $validator = Validator::make($data, $this->promptData->validator());
 
@@ -681,7 +681,7 @@ class ChatGPT
      * past year, only the current year or, if extracted in December for an
      * earlier-month event, the next year.
      */
-    private function enforceCurrentOrFutureYear(array $data, Carbon $referenceDate): array
+    private function enforceCurrentOrFutureYear(array $data, Carbon $referenceDate, string $text = ''): array
     {
         $startAt = $this->parseDateTime($data['start_at'] ?? null);
         if (! $startAt instanceof Carbon) {
@@ -690,10 +690,18 @@ class ChatGPT
 
         $minAllowedYear = $this->resolveMinimumEventYear($startAt->month, $referenceDate);
         if ($startAt->year >= $minAllowedYear) {
-            return $data;
-        }
+            // Opačná chyba: „7. decembra“ v článku zo 7. decembra model posunul
+            // o rok ďalej. Rok, ktorý v texte nie je, sa vráti, ak sa deň
+            // o rok skôr ešte len koná.
+            if (str_contains($text, (string) $startAt->year)
+                || $startAt->copy()->subYear()->lt($referenceDate->copy()->subDay()->startOfDay())) {
+                return $data;
+            }
 
-        $yearShift = $minAllowedYear - $startAt->year;
+            $yearShift = -1;
+        } else {
+            $yearShift = $minAllowedYear - $startAt->year;
+        }
         $data['start_at'] = $startAt->copy()->addYears($yearShift)->format('Y-m-d H:i:s');
 
         $endAt = $this->parseDateTime($data['end_at'] ?? null);
