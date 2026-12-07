@@ -91,10 +91,10 @@ export function forgetCanal(id: number) {
 export function useRecentViews() {
   const canals = ref(pick(read(), SHOWN))
 
-  function clear() {
-    write([])
-    canals.value = []
+  function forget(id: number) {
+    forgetCanal(id)
+    canals.value = pick(read(), SHOWN)
   }
 
-  return { canals, clear }
+  return { canals, forget }
 }

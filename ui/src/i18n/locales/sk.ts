@@ -1097,8 +1097,11 @@ const sk = {
       startsIn: 'Začína o',
     },
     recent: {
-      title: 'Naposledy pozreté kanály',
+      title: 'Koho hľadáte',
       clear: 'Vymazať',
+      search: 'Hľadať organizáciu',
+      placeholder: 'Názov organizácie…',
+      empty: 'Nič sa nenašlo',
     },
     canal: {
       loadFailed: 'Kanál sa nepodarilo načítať',

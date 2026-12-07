@@ -53,9 +53,12 @@ describe('useRecentViews', () => {
     expect(shown()).toEqual([])
   })
 
-  it('vymazanie vyčistí aj úložisko', () => {
+  it('vymazanie jedného kanála ostatné ponechá', () => {
     visit(1)
-    useRecentViews().clear()
-    expect(shown()).toEqual([])
+    visit(2)
+    const views = useRecentViews()
+    views.forget(2)
+    expect(views.canals.value.map(c => c.id)).toEqual([1])
+    expect(shown()).toEqual([1])
   })
 })

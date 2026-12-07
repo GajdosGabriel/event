@@ -38,4 +38,7 @@ interface CanalRepository extends InterfaceRepository
      * @return Collection<int, Canal>
      */
     public function publishedInMunicipalities(array $municipalityIds, int $limit);
+
+    /** Verejné hľadanie zverejnených kanálov podľa názvu, stránkované. */
+    public function publicSearchByName(string $search, int $perPage = 8);
 }

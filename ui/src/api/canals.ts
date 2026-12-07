@@ -132,6 +132,16 @@ export async function showCanalPublic(id: number): Promise<CanalItem> {
   return mapCanal((data.data ?? data) as Record<string, unknown>)
 }
 
+/** Verejné hľadanie organizátora podľa názvu. */
+export async function searchCanalsPublic(search: string): Promise<{ id: number; name: string; slug: string | null }[]> {
+  const { data } = await http.get('/canals', { params: { search } })
+  return (data.data as Record<string, unknown>[]).map(r => ({
+    id: r['id'] as number,
+    name: r['name'] as string,
+    slug: (r['slug'] as string) ?? null,
+  }))
+}
+
 // Zápis rešpektuje scope rovnako ako čítanie — viď rovnaký komentár vo venues.ts.
 export async function createCanal(payload: FormData | Record<string, unknown>, scope: Scope = 'dashboard'): Promise<CanalItem> {
   const { data } = await http.post(baseUrl(scope), payload)

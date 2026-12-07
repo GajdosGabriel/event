@@ -1,28 +1,89 @@
 <template>
-  <!-- Zámerne nenápadné: skratka pre toho, kto sa vracia, nie ďalší obsah.
-       Kto ešte žiadny kanál neotvoril, nevidí vôbec nič. -->
+  <!-- Zámerne nenápadné: skratka pre toho, kto sa vracia, a hľadanie
+       organizátora pod lupou. -->
   <nav
-    v-if="canals.length"
     :aria-label="t('public.recent.title')"
-    class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm"
+    class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
     :class="{ 'rounded-xl border border-slate-200 bg-white px-4 py-3': variant === 'panel' }"
   >
     <span class="text-xs text-slate-400" :class="{ grow: variant === 'panel' }">{{ t('public.recent.title') }}</span>
-    <RouterLink
+    <span
       v-for="canal in canals"
       :key="canal.id"
-      :to="publicCanalPath({ id: canal.id, slug: canal.slug })"
-      :title="canal.name"
-      class="truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
-      :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[14rem]'"
-    >{{ canal.name }}</RouterLink>
-    <button type="button" class="ml-auto text-xs text-slate-400 hover:text-slate-700 hover:underline" @click="clear">
-      {{ t('public.recent.clear') }}
+      class="flex min-w-0 items-center gap-1"
+      :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
+    >
+      <RouterLink
+        :to="publicCanalPath({ id: canal.id, slug: canal.slug })"
+        :title="canal.name"
+        class="grow truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
+      >{{ canal.name }}</RouterLink>
+      <button
+        type="button"
+        class="shrink-0 px-1 text-slate-300 hover:text-slate-700"
+        :title="t('public.recent.clear')"
+        :aria-label="`${t('public.recent.clear')}: ${canal.name}`"
+        @click="forget(canal.id)"
+      >×</button>
+    </span>
+    <button
+      type="button"
+      class="ml-auto p-1 text-slate-400 hover:text-slate-700"
+      :title="t('public.recent.search')"
+      :aria-label="t('public.recent.search')"
+      :aria-expanded="open"
+      @click="toggle"
+    >
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
     </button>
+
+    <div v-if="open" class="order-2 w-full">
+      <input
+        ref="input"
+        v-model="query"
+        type="search"
+        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        :placeholder="t('public.recent.placeholder')"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        :aria-label="t('public.recent.search')"
+        :aria-expanded="!!results?.length"
+        :aria-controls="listId"
+        :aria-activedescendant="active >= 0 ? `${listId}-${active}` : undefined"
+        @keydown.down.prevent="move(1)"
+        @keydown.up.prevent="move(-1)"
+        @keydown.enter.prevent="choose"
+        @keydown.esc="toggle"
+      >
+      <ul v-if="results" :id="listId" role="listbox" class="mt-1">
+        <li
+          v-for="(canal, index) in results"
+          :id="`${listId}-${index}`"
+          :key="canal.id"
+          role="option"
+          :aria-selected="index === active"
+          @mousemove="active = index"
+        >
+          <RouterLink
+            :to="publicCanalPath({ id: canal.id, slug: canal.slug })"
+            class="block truncate rounded px-2 py-1 no-underline"
+            :class="index === active ? 'bg-blue-50 text-blue-700' : 'text-slate-700'"
+          >{{ canal.name }}</RouterLink>
+        </li>
+        <li v-if="!results.length" class="py-1 text-xs text-slate-400">{{ t('public.recent.empty') }}</li>
+      </ul>
+    </div>
   </nav>
 </template>
 
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { searchCanalsPublic } from '@/api/canals'
 import { useRecentViews } from '@/composables/useRecentViews'
 import { publicCanalPath } from '@/utils/publicUrl'
 import { useI18n } from '@/i18n'
@@ -33,5 +94,60 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
-const { canals, clear } = useRecentViews()
+const { canals, forget } = useRecentViews()
+
+const open = ref(false)
+const query = ref('')
+const input = ref<HTMLInputElement>()
+/** `null` = ešte sa nehľadalo. */
+const results = ref<Awaited<ReturnType<typeof searchCanalsPublic>> | null>(null)
+let timer: number | undefined
+
+const router = useRouter()
+const listId = useId()
+/** Šípkami označený výsledok; `-1` = žiadny. */
+const active = ref(-1)
+
+watch(results, () => { active.value = -1 })
+
+// Za posledným sa pokračuje od prvého a naopak.
+function move(step: 1 | -1) {
+  const count = results.value?.length ?? 0
+  if (!count) return
+  active.value = active.value < 0 && step < 0 ? count - 1 : (active.value + step + count) % count
+}
+
+// Enter bez označenia otvorí prvý výsledok.
+function choose() {
+  const canal = results.value?.[Math.max(active.value, 0)]
+  if (canal) router.push(publicCanalPath({ id: canal.id, slug: canal.slug }))
+}
+
+async function toggle() {
+  open.value = !open.value
+  query.value = ''
+  if (!open.value) return
+  await nextTick()
+  input.value?.focus()
+}
+
+watch(query, value => {
+  window.clearTimeout(timer)
+  const term = value.trim()
+  if (term.length < 2) {
+    results.value = null
+    return
+  }
+  timer = window.setTimeout(async () => {
+    try {
+      const found = await searchCanalsPublic(term)
+      // Pomalšia odpoveď na starší výraz nesmie prepísať novšiu.
+      if (term === query.value.trim()) results.value = found
+    } catch {
+      results.value = null
+    }
+  }, 250)
+})
+
+onBeforeUnmount(() => window.clearTimeout(timer))
 </script>

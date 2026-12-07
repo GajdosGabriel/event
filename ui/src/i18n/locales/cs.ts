@@ -1039,8 +1039,11 @@ const cs: Messages = {
       startsIn: 'Začíná za',
     },
     recent: {
-      title: 'Naposledy zobrazené kanály',
+      title: 'Koho hledáte',
       clear: 'Vymazat',
+      search: 'Hledat organizaci',
+      placeholder: 'Název organizace…',
+      empty: 'Nic se nenašlo',
     },
     canal: {
       loadFailed: 'Kanál se nepodařilo načíst',

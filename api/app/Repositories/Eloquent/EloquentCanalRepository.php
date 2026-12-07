@@ -145,6 +145,16 @@ class EloquentCanalRepository extends AbstractRepository implements CanalReposit
         );
     }
 
+    /** Len podľa názvu — kontakty kanála sa verejne prehľadávať nesmú. */
+    public function publicSearchByName(string $search, int $perPage = 8)
+    {
+        return $this->publicIndexQuery()
+            ->reorder()
+            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->orderBy('name')
+            ->paginate($perPage);
+    }
+
     public function publishedInMunicipalities(array $municipalityIds, int $limit): Collection
     {
         return $this->publicIndexQuery()

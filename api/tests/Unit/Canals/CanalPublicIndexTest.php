@@ -26,6 +26,17 @@ class CanalPublicIndexTest extends TestCase // <-- Zmena základnej triedy
         $this->user = User::factory()->create();
     }
 
+    public function test_search_matches_published_canals_by_name_only()
+    {
+        $match = Canal::factory()->active()->create(['name' => 'Zbor Qwxsearch']);
+        Canal::factory()->inactive()->create(['name' => 'Skrytý Qwxsearch']);
+        Canal::factory()->active()->create(['name' => 'Iný', 'email' => 'qwxsearch@example.test']);
+
+        $response = $this->getJson('/api/canals?search=qwxsearch')->assertOk();
+
+        $this->assertSame([$match->id], array_column($response->json('data'), 'id'));
+    }
+
     public function test_it_returns_only_active_canals_in_public_index()
     {
         // Arrange: Vytvor rôzne typy kanálov

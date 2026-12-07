@@ -1040,8 +1040,11 @@ const de: Messages = {
       startsIn: 'Beginnt in',
     },
     recent: {
-      title: 'Zuletzt angesehene Kanäle',
+      title: 'Wen suchen Sie',
       clear: 'Löschen',
+      search: 'Organisation suchen',
+      placeholder: 'Name der Organisation…',
+      empty: 'Nichts gefunden',
     },
     canal: {
       loadFailed: 'Kanal konnte nicht geladen werden',

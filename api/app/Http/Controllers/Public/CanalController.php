@@ -27,8 +27,15 @@ class CanalController extends Controller
         $this->canalRepository = $canalRepository;
     }
 
-    public function index()
+    /** `?search=` hľadá organizátora podľa názvu (modul „Koho hľadáte"). */
+    public function index(Request $request)
     {
+        $search = trim((string) $request->string('search'));
+
+        if ($search !== '') {
+            return response()->json($this->canalRepository->publicSearchByName($search));
+        }
+
         return response()->json($this->canalRepository->publicIndex());
     }
 
