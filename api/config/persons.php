@@ -92,7 +92,7 @@ return [
     'female_names' => [
         'adela', 'adriana', 'agata', 'agnesa', 'alena', 'alexandra', 'alica', 'alzbeta', 'amalia',
         'andrea', 'anezka', 'angela', 'anna', 'antonia', 'barbora', 'beata', 'blanka', 'blazena',
-        'bozena', 'bronislava', 'dagmar', 'dana', 'daniela', 'darina', 'denisa', 'diana', 'dominika',
+        'bozena', 'bronislava', 'dagmar', 'dana', 'daniela', 'dara', 'darina', 'denisa', 'diana', 'dominika',
         'dorota', 'drahomira', 'edita', 'ela', 'elena', 'eliska', 'emilia', 'erika', 'ester', 'eva',
         'filomena', 'gabriela', 'gizela', 'hana', 'helena', 'henrieta', 'ingrid', 'irena', 'iveta',
         'ivana', 'izabela', 'jana', 'jarmila', 'jaroslava', 'jolana', 'jozefina', 'julia', 'kamila',

@@ -186,7 +186,7 @@ Vráť iba validný JSON bez komentárov.',
                     ."- emails: pole VSETKYCH e-mailov z textu, hlavny (rovnaky ako email) na prvom mieste; ziadny -> []\n"
                     ."- phone: JEDNO hlavne telefonne cislo (prednost ma kontakt na prihlasenie / informacie pred ustrednou), inak null; nikdy viac cisel v jednom retazci\n"
                     ."- phones: pole VSETKYCH telefonnych cisel z textu, hlavne (rovnake ako phone) na prvom mieste; kazde cislo samostatne; ziadne -> []\n"
-                    ."- persons: zahrn kazdu fyzicku osobu z textu; aj bez kontaktu; description je rola alebo kontext; chybajuci email/telefon nastav na null\n"
+                    ."- persons: zahrn kazdu fyzicku osobu z textu; aj bez kontaktu; description je rola alebo kontext; chybajuci email/telefon nastav na null; meno uved v 1. pade, krstne meno aj priezvisko (\"vedene Petrom Novakom\" -> Peter Novak), s diakritikou ako v texte, bez titulov; skratky institucii a funkcie nie su mena\n"
                     .($withPosterText ? $this->posterTextInstruction() : '')
                     .'Vrat iba validny JSON bez dalsieho textu.',
             ],

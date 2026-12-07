@@ -33,6 +33,11 @@ class CoupleReader
             foreach ($matches as $m) {
                 $last = $m[3][0];
                 $isPlural = preg_match('~^(.{2,}?)(?:'.self::PLURAL.')$~u', $last, $stem) === 1;
+                // „Metoda a Moniky Kandráčovej“ — skloňované priezvisko v jednotnom
+                // čísle patrí len druhému menu.
+                if (! $isPlural && preg_match('~(ovej|ovou|ovú|ého|ému|ým)$~u', $last)) {
+                    continue;
+                }
                 $firsts = $this->firsts($m[1][0], $m[2][0]);
                 if ($firsts === null) {
                     continue;

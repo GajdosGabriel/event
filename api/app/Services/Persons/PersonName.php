@@ -161,6 +161,10 @@ final class PersonName
         }
 
         $allCaps = mb_strtoupper(implode(' ', $tokens)) === implode(' ', $tokens);
+        // „TF KU“ je skratka fakulty, nie meno.
+        if ($allCaps && max(array_map('mb_strlen', $tokens)) <= 2) {
+            return null;
+        }
         foreach ($tokens as $i => $token) {
             $key = self::normalize($token);
             if (in_array($key, self::NOT_A_PERSON, true) || in_array($key, self::SAINTLY, true)) {

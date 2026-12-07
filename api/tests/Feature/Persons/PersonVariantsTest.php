@@ -3,6 +3,7 @@
 namespace Tests\Feature\Persons;
 
 use App\Models\Person;
+use App\Services\Persons\CoupleReader;
 use App\Services\Persons\PersonName;
 use App\Services\Persons\PersonRegistry;
 use PHPUnit\Framework\Attributes\Test;
@@ -54,6 +55,22 @@ class PersonVariantsTest extends EventSetupTest
         $this->assertSame($katka->id, $this->resolve('Katarína Koščová'));
         $this->assertSame('Katarína Koščová', $katka->refresh()->name);
         $this->assertSame($katka->id, $this->resolve('Katka Koščová'));
+    }
+
+    #[Test]
+    public function abbreviations_and_borrowed_surnames_are_not_people(): void
+    {
+        $this->assertNull(PersonName::parse('dekan TF KU'));
+        $this->assertSame([], app(CoupleReader::class)->find('Zboru sv. Cyrila a Metoda a Moniky Kandráčovej'));
+        $this->assertSame([], app(CoupleReader::class)->find('sv. Floriána a Jána Nepomuckého'));
+    }
+
+    #[Test]
+    public function declined_names_from_import_end_up_in_nominative(): void
+    {
+        $id = $this->resolve('sr. Dárou Miezgovou');
+
+        $this->assertSame('Dára Miezgová', Person::findOrFail($id)->name);
     }
 
     #[Test]
