@@ -8,6 +8,7 @@ use App\Models\DuplicateDecision;
 use App\Models\Municipality;
 use App\Models\Venue;
 use App\Services\OpenAI\ChatGPT;
+use App\Services\SystemLog\Recorder;
 use App\Support\NationwideCoordinates;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -471,6 +472,8 @@ class DuplicateResolver
                 // Výpadok AI nesmie zablokovať import — záznam sa založí a pri
                 // ďalšom behu sa posúdi znova (rozhodnutie sa nezapísalo).
                 Log::warning('Posúdenie duplicity zlyhalo.', ['entity' => $entity, 'name' => $name, 'error' => $e->getMessage()]);
+                Recorder::warning('import', 'duplicate_check', "Kontrola duplicity „{$name}“ zlyhala",
+                    status: 'failed', subject: $model, context: ['error' => mb_substr($e->getMessage(), 0, 250)]);
 
                 continue;
             }
@@ -528,6 +531,19 @@ class DuplicateResolver
             'source' => $source,
             'reason' => $reason !== null && $reason !== '' ? $reason : null,
         ]);
+
+        // Do denníka len verdikty AI — rozhodnutia pravidiel by ho zahltili.
+        if ($source === DuplicateDecision::SOURCE_AI) {
+            $verdict = match ($decision) {
+                DuplicateDecision::SAME => 'to isté',
+                DuplicateDecision::UNCERTAIN => 'neisté, na kontrolu',
+                default => 'rôzne',
+            };
+            $kind = $entity === DuplicateDecision::ENTITY_CANAL ? 'Kanál' : 'Miesto';
+
+            Recorder::info('import', 'duplicate_check', "{$kind} „{$name}“ vs. #{$candidate->getKey()} {$candidate->getAttribute('name')}: {$verdict}",
+                status: $decision, subject: $candidate, context: ['confidence' => $confidence, 'reason' => $reason]);
+        }
 
         // Aj odmietnutie človekom — z rozhodnutia má byť vidieť, čo vzniklo namiesto kandidáta.
         if ($decision === DuplicateDecision::UNCERTAIN || $source === DuplicateDecision::SOURCE_HUMAN) {

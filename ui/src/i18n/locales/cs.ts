@@ -3036,6 +3036,7 @@ const cs: Messages = {
       text_edit: 'Úprava textu (AI asistent)',
       tags: 'Štítkování akcí',
       venue_detection: 'Detekce místa',
+      duplicate_check: 'Kontrola duplicit',
       canal_name: 'Název pořadatele',
       profile_description: 'Popis kanálu / místa',
       profile_enrichment: 'Doplnění profilů a polohy',

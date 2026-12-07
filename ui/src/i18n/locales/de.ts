@@ -3037,6 +3037,7 @@ const de: Messages = {
       text_edit: 'Textbearbeitung (KI-Assistent)',
       tags: 'Verschlagwortung',
       venue_detection: 'Ortserkennung',
+      duplicate_check: 'Duplikatprüfung',
       canal_name: 'Name des Veranstalters',
       profile_description: 'Kanal-/Ortsbeschreibung',
       profile_enrichment: 'Profil- und Standortergänzung',

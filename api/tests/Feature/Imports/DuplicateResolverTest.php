@@ -55,6 +55,8 @@ class DuplicateResolverTest extends TestCase
             'decision' => DuplicateDecision::SAME,
             'source' => DuplicateDecision::SOURCE_AI,
         ]);
+        $this->assertDatabaseHas('system_logs', ['event' => 'import.duplicate_check', 'subject_id' => $existing->id]);
+        $this->assertDatabaseHas('ai_usages', ['feature' => 'duplicate_check']);
     }
 
     #[Test]

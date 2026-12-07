@@ -3144,6 +3144,7 @@ const sk = {
       text_edit: 'Úprava textu (AI asistent)',
       tags: 'Štítkovanie podujatí',
       venue_detection: 'Detekcia miesta',
+      duplicate_check: 'Kontrola duplicít',
       canal_name: 'Názov organizátora',
       profile_description: 'Popis kanála / miesta',
       profile_enrichment: 'Doplnenie profilov a polohy',

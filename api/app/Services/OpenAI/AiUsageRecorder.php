@@ -33,6 +33,7 @@ class AiUsageRecorder
         'extractCanalName' => 'canal_name',
         'extractProfileDescription' => 'profile_description',
         'extractContentReview' => 'content_review',
+        'judgeDuplicate' => 'duplicate_check',
     ];
 
     private ?Model $subject = null;

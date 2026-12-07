@@ -3037,6 +3037,7 @@ const en: Messages = {
       text_edit: 'Text editing (AI assistant)',
       tags: 'Event tagging',
       venue_detection: 'Venue detection',
+      duplicate_check: 'Duplicate check',
       canal_name: 'Organizer name',
       profile_description: 'Channel / venue description',
       profile_enrichment: 'Profile and location completion',
