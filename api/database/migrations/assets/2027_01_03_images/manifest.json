@@ -1,0 +1,39 @@
+[
+    {
+        "type": "venue",
+        "id": 1158,
+        "name": "Hlavné námestie (Františkánske nám.), Bratislava",
+        "file": "venue-1158.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Hauptplatz_Bratislava_September_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "page": "https://commons.wikimedia.org/wiki/File:Hauptplatz_Bratislava_September_2016.jpg",
+            "author": "Felix König",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1072,
+        "name": "Univerzitná knižnica Katolíckej univerzity v Ružomberku",
+        "file": "venue-1072.jpg",
+        "meta": {
+            "origin": "website",
+            "source_url": "https://www.ku.sk/image-handler/9724/407260ec530ec93c5/width-1400/3903-a6-srgb-crop.jpg",
+            "page": "https://www.ku.sk/katolicka-univerzita-v-ruzomberku/univerzitna-kniznica/kontakt.html"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1077,
+        "name": "Dvorana Evanjelického kolégia",
+        "file": "venue-1077.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Evangelic_Lutheran_College_Presov.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "page": "https://commons.wikimedia.org/wiki/File:Evangelic_Lutheran_College_Presov.jpg",
+            "author": "Martin Baran",
+            "license": "CC BY-SA 2.5"
+        }
+    }
+]
