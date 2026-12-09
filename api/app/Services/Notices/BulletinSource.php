@@ -24,6 +24,7 @@ class BulletinSource
     private const FILE_TYPES = [
         'pdf' => 'application/pdf',
         'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'odt' => 'application/vnd.oasis.opendocument.text',
     ];
 
     public function __construct(
@@ -74,7 +75,10 @@ class BulletinSource
         $body = $response->body();
 
         foreach (self::FILE_TYPES as $extension => $mime) {
-            if (str_contains($type, $mime) || ($extension === 'pdf' && str_starts_with($body, '%PDF-'))) {
+            // Servery prílohy často posielajú ako octet-stream — pozná sa aj podľa prípony adresy.
+            $byName = (bool) preg_match('~\.'.$extension.'$~i', (string) parse_url($url, PHP_URL_PATH));
+
+            if (str_contains($type, $mime) || ($extension === 'pdf' && str_starts_with($body, '%PDF-')) || ($byName && ! str_contains($type, 'html'))) {
                 $text = $this->fromDownload($body, $extension, $mime);
 
                 return ['text' => $text, 'main' => $text, 'documents' => []];

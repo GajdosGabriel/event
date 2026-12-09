@@ -57,8 +57,13 @@ class NoticeSourceChecker
         // Prvý uložený zoznam dokumentov je len východisko.
         $newDocuments = $source->documents === null ? [] : array_values(array_diff($documents, $source->documents));
         $changed = $textChanged || $newDocuments !== [];
+        // Prvé načítanie: prílohy, ktoré na stránke už sú, môžu niesť aktuálny program,
+        // preto sa prečíta posledná z nich (nová zmena to nie je).
+        $toRead = $newDocuments !== []
+            ? $this->readableDocuments($source, $newDocuments)
+            : ($source->documents === null ? $this->readableDocuments($source, $documents, latest: true) : []);
 
-        if ($changed && ! $allowAi) {
+        if (($changed || $toRead !== []) && ! $allowAi) {
             return false;
         }
 
@@ -82,7 +87,7 @@ class NoticeSourceChecker
 
         // Nová príloha (PDF, Word) môže niesť program, ktorý v texte stránky nie je.
         // Nečitateľná príloha kontrolu nezhodí — administrátor dostane odkaz.
-        foreach ($this->readableDocuments($source, $newDocuments) as $url) {
+        foreach ($toRead as $url) {
             try {
                 $result = $this->analyze($source, $this->source->snapshot($url)['text']);
                 $items = $this->merge($items, $result['items']);
@@ -126,8 +131,8 @@ class NoticeSourceChecker
             'found' => $found,
         ]);
 
-        if ($changed) {
-            Recorder::info('notices', 'source_changed', 'Zdroj oznamov sa zmenil: '.$source->url, subject: $source->canal, status: $found > 0 ? 'found' : 'empty',
+        if ($changed || $read !== []) {
+            Recorder::info('notices', 'source_changed', $changed ? 'Zdroj oznamov sa zmenil: '.$source->url : 'Prečítané existujúce prílohy zdroja: '.$source->url, subject: $source->canal, status: $found > 0 ? 'found' : 'empty',
                 context: ['source_id' => $source->id, 'text_changed' => $textChanged, 'new_documents' => $newDocuments, 'documents_read' => $read, 'found' => $found]);
         }
 
@@ -159,17 +164,18 @@ class NoticeSourceChecker
      * @param  list<string>  $documents
      * @return list<string>
      */
-    private function readableDocuments(NoticeSource $source, array $documents): array
+    private function readableDocuments(NoticeSource $source, array $documents, bool $latest = false): array
     {
         $urls = [];
 
         foreach ($documents as $document) {
-            if (preg_match('~\.(pdf|docx)($|\?)~i', $document)) {
+            if (preg_match('~\.(pdf|docx|odt)($|\?)~i', $document)) {
                 $urls[] = Str::limit((string) UriResolver::resolve(new Uri($source->url), new Uri($document)), 1000, '');
             }
         }
 
-        return array_slice($urls, 0, self::MAX_DOCUMENTS);
+        // Zoznam je zoradený podľa adresy; názvy príloh bývajú s dátumom či číslom, najnovšie sú na konci.
+        return $latest ? array_slice($urls, -self::MAX_DOCUMENTS) : array_slice($urls, 0, self::MAX_DOCUMENTS);
     }
 
     /**

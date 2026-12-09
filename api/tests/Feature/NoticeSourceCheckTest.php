@@ -9,7 +9,9 @@ use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\BulletinSource;
 use App\Services\Notices\NoticeSourceChecker;
 use App\Services\Posters\PosterExtractionException;
+use App\Services\Posters\PosterTextExtractor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Mockery;
 use Tests\TestCase;
 
@@ -131,8 +133,11 @@ class NoticeSourceCheckTest extends TestCase
 
         $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
             ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy', 'main' => 'Oznamy', 'documents' => ['/program.pdf']])));
-        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class));
+        // Prvé načítanie prečíta existujúcu prílohu — môže niesť aktuálny program.
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
+            ->shouldReceive('analyzeText')->once()->andReturn(['title' => 'Starý', 'items' => []])));
         $this->artisan('app:notice-sources-check')->assertSuccessful();
+        $this->assertNull($source->fresh()->new_document_url);
 
         $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
             ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy', 'main' => 'Oznamy', 'documents' => ['/program.pdf', '/novy.pdf']])));
@@ -164,5 +169,20 @@ class NoticeSourceCheckTest extends TestCase
         }
 
         $this->assertTrue($assessment->fresh()->next_review_at->lte(now()));
+    }
+
+    public function test_odt_attachment_is_converted_to_text(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'odt').'.odt';
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::CREATE);
+        $zip->addFromString('content.xml', '<office:text><text:h>Program</text:h><text:p>Púť 12. 5. 2027 o 10:00</text:p></office:text>');
+        $zip->close();
+
+        $extraction = app(PosterTextExtractor::class)
+            ->fromUploadedFile(new UploadedFile($path, 'program.odt', null, null, true));
+        @unlink($path);
+
+        $this->assertStringContainsString("Program\nPúť 12. 5. 2027 o 10:00", $extraction->text);
     }
 }

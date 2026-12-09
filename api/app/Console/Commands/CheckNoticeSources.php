@@ -42,6 +42,10 @@ class CheckNoticeSources extends Command
 
             if ($source->last_changed_at != $before) {
                 $changed++;
+            }
+
+            // AI sa mohla volať aj bez zmeny — pri čítaní príloh zdroja pri prvom načítaní.
+            if ($source->checks()->latest('id')->value('ai_called')) {
                 $aiLeft--;
             }
         }

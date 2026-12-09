@@ -125,6 +125,10 @@ class PosterTextExtractor
             return $this->fromDocx($file);
         }
 
+        if ($extension === 'odt' || str_contains($mime, 'opendocument.text')) {
+            return $this->fromOdt($file);
+        }
+
         if (in_array($extension, ['txt', 'md'], true) || str_starts_with($mime, 'text/')) {
             return $this->fromText((string) file_get_contents($file->getRealPath()));
         }
@@ -315,6 +319,43 @@ class PosterTextExtractor
         }
 
         return new PosterExtraction(text: $text, kind: 'docx');
+    }
+
+    /** ODT je ZIP s `content.xml`; odstavce a bunky tabuliek ostanú ako riadky a tabulátory. */
+    private function fromOdt(UploadedFile $file): PosterExtraction
+    {
+        if (! class_exists(\ZipArchive::class)) {
+            throw new PosterExtractionException(__('poster.extract.zip_missing'));
+        }
+
+        $zip = new \ZipArchive;
+
+        if ($zip->open($file->getRealPath()) !== true) {
+            throw new PosterExtractionException(__('poster.extract.docx_unreadable'));
+        }
+
+        try {
+            $xml = $zip->getFromName('content.xml');
+        } finally {
+            $zip->close();
+        }
+
+        if (! is_string($xml) || $xml === '') {
+            throw new PosterExtractionException(__('poster.extract.docx_no_text'));
+        }
+
+        $xml = preg_replace('~<text:(?:line-break|tab)\s*/?>~i', '
+', $xml) ?? $xml;
+        $xml = preg_replace('~</text:(?:p|h)>|</table:table-row>~i', '
+', $xml) ?? $xml;
+        $xml = preg_replace('~</table:table-cell>~i', '	', $xml) ?? $xml;
+        $text = $this->normalizeText(html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8'));
+
+        if ($text === '') {
+            throw new PosterExtractionException(__('poster.extract.no_text'));
+        }
+
+        return new PosterExtraction(text: $text, kind: 'odt');
     }
 
     private function docxXmlToText(string $xml): string
