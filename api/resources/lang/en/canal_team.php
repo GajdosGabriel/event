@@ -16,4 +16,6 @@ return [
     'contacts_ai_limit' => 'AI handles at most :limit addresses at once — split the list.',
     'contacts_ai_failed' => 'Recognition failed. Please try again.',
     'contacts_blocked' => 'Contact import is stopped for this canal. Please contact support.',
+    'followers_message_limit' => 'You can send a message at most once every 7 days.',
+    'followers_message_none' => 'The canal has no followers receiving e-mails yet.',
 ];

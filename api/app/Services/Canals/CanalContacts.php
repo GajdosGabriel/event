@@ -5,8 +5,10 @@ namespace App\Services\Canals;
 use App\Models\Canal;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\CanalFollowerMessage;
 use App\Services\SystemLog\Recorder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /**
@@ -112,6 +114,66 @@ class CanalContacts
             'name' => $contact->name,
             'registered' => $registered->has($contact->email_hash),
         ])->all();
+    }
+
+    /**
+     * Koľko ľudí kanál sleduje: `emails` dostávajú novinky e-mailom, `silent`
+     * sú z importu kontaktov (len majú kanál medzi sledovanými).
+     *
+     * @return array{total: int, emails: int, silent: int}
+     */
+    public function followerStats(Canal $canal): array
+    {
+        $rows = Subscription::query()->active()
+            ->where('subscribable_type', Canal::class)
+            ->where('subscribable_id', $canal->id)
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN silent = 1 THEN 1 ELSE 0 END) as silent')
+            ->first();
+
+        $total = (int) ($rows->total ?? 0);
+        $silent = (int) ($rows->silent ?? 0);
+
+        return ['total' => $total, 'emails' => $total - $silent, 'silent' => $silent];
+    }
+
+    /**
+     * Správa sledovateľom, ktorí dostávajú e-maily (nie tichým z importu).
+     * Najviac raz za týždeň na kanál — limit sa rezervuje atomicky, aby
+     * dvojklik neposlal správu dvakrát.
+     *
+     * @return int počet adresátov
+     */
+    public function messageFollowers(Canal $canal, string $subject, string $body, ?User $actor = null): int
+    {
+        $subscriptions = Subscription::query()->active()
+            ->where('subscribable_type', Canal::class)
+            ->where('subscribable_id', $canal->id)
+            ->whereNotNull('confirmed_at')
+            ->where('silent', false)
+            ->get();
+
+        abort_if($subscriptions->isEmpty(), 422, __('canal_team.followers_message_none'));
+
+        $reserved = DB::table('canals')->where('id', $canal->id)
+            ->where(fn ($q) => $q->whereNull('followers_messaged_at')->orWhere('followers_messaged_at', '<=', now()->subDays(7)))
+            ->update(['followers_messaged_at' => now()]);
+
+        abort_if($reserved === 0, 429, __('canal_team.followers_message_limit'));
+
+        foreach ($subscriptions as $subscription) {
+            $notification = new CanalFollowerMessage($canal, $subscription, $subject, $body);
+
+            if ($subscription->locale) {
+                $notification->locale($subscription->locale);
+            }
+
+            Notification::route('mail', $subscription->email)->notify($notification);
+        }
+
+        Recorder::info('contacts', 'followers_messaged', 'Správa sledovateľom kanála', status: 'ok',
+            userId: $actor?->id, subject: $canal, context: ['canal_id' => $canal->id, 'recipients' => $subscriptions->count()]);
+
+        return $subscriptions->count();
     }
 
     public function isBlocked(Canal $canal): bool

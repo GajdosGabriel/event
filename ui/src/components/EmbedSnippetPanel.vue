@@ -1,6 +1,5 @@
 <template>
-  <div class="show-card">
-    <h2 class="mb-1 text-base font-semibold text-slate-800">{{ t('embed.panel.title') }}</h2>
+  <CollapsibleCard :title="t('embed.panel.title')">
     <p class="mb-3 text-sm text-slate-500">{{ t('embed.panel.lead') }}</p>
 
     <div class="mb-3 grid gap-2 sm:grid-cols-2">
@@ -35,12 +34,13 @@
     </div>
 
     <p class="mt-3 text-xs text-slate-500">{{ t('embed.panel.note') }}</p>
-  </div>
+  </CollapsibleCard>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { t } from '@/i18n'
+import CollapsibleCard from '@/components/CollapsibleCard.vue'
 import { useToast } from '@/composables/useToast'
 import { absoluteUrl } from '@/utils/publicUrl'
 

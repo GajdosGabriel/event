@@ -515,6 +515,11 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->grou
     // Kontakty kanála (tiché sledovanie po registrácii) — právo ako pri tíme.
     Route::get('canals/{canal}/contacts', [DashboardCanalContactController::class, 'index'])
         ->name('canals.contacts.index');
+    Route::get('canals/{canal}/followers', [DashboardCanalContactController::class, 'followers'])
+        ->name('canals.followers.index');
+    Route::post('canals/{canal}/followers/message', [DashboardCanalContactController::class, 'message'])
+        ->name('canals.followers.message')
+        ->middleware('throttle:messages');
     Route::post('canals/{canal}/contacts', [DashboardCanalContactController::class, 'store'])
         ->name('canals.contacts.store')
         ->middleware('throttle:messages');

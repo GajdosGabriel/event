@@ -406,6 +406,12 @@ return [
     ],
 
     // App\Notifications\CanalNewEvents — Übersicht neuer Veranstaltungen eines gefolgten Veranstalters.
+    // AppNotificationsCanalFollowerMessage — správa správcu kanála sledovateľom.
+    'canal_message' => [
+        'intro' => 'Nachricht des Veranstalters **„:canal"**:',
+        'action' => 'Veranstalter anzeigen',
+    ],
+
     'canal_new_events' => [
         'subject_one' => 'Neue Veranstaltung: :event (:canal)',
         'subject_many' => ':canal hat :count neue Veranstaltungen veröffentlicht',

@@ -1,11 +1,7 @@
 <template>
-  <div id="team" ref="rootEl" class="show-card">
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-semibold text-slate-800">{{ t('team.title') }}</h2>
-      <span v-if="team" class="text-xs text-slate-500">
-        {{ plural('team.counts.members', team.members.length) }}
-      </span>
-    </div>
+  <div id="team" ref="rootEl">
+    <CollapsibleCard :title="t('team.title')" :summary="team ? plural('team.counts.members', team.members.length) : ''"
+      :default-open="route.hash === '#team'">
 
     <p v-if="loading" class="text-sm text-slate-500">{{ t('team.loading') }}</p>
     <p v-else-if="loadError" class="text-sm text-red-600">{{ t('team.loadFailed') }}</p>
@@ -131,6 +127,7 @@
         </dl>
       </form>
     </template>
+    </CollapsibleCard>
   </div>
 </template>
 
@@ -155,6 +152,7 @@ import { currentLocale, t, plural, type MessageKey } from '@/i18n'
 import { useToast } from '@/composables/useToast'
 import { provideFormValidation } from '@/composables/useFormValidation'
 import FormField from '@/components/FormField.vue'
+import CollapsibleCard from '@/components/CollapsibleCard.vue'
 
 /**
  * `readonly` = panel len ukazuje, kto je v tíme (detail kanála). Ovládanie

@@ -7,6 +7,23 @@ export interface CanalContact {
   registered: boolean
 }
 
+export interface CanalFollowerStats {
+  total: number
+  emails: number
+  silent: number
+}
+
+export async function fetchCanalFollowerStats(canalId: number): Promise<CanalFollowerStats> {
+  const { data } = await http.get(`/dashboard/canals/${canalId}/followers`)
+  return data.data
+}
+
+/** Správa sledovateľom, ktorí dostávajú e-maily. Vráti počet adresátov. */
+export async function messageCanalFollowers(canalId: number, subject: string, body: string): Promise<number> {
+  const { data } = await http.post(`/dashboard/canals/${canalId}/followers/message`, { subject, body })
+  return data.data.sent
+}
+
 export async function listCanalContacts(canalId: number): Promise<CanalContact[]> {
   const { data } = await http.get(`/dashboard/canals/${canalId}/contacts`)
   return data.data

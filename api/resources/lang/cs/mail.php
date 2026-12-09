@@ -406,6 +406,12 @@ return [
     ],
 
     // App\Notifications\CanalNewEvents — souhrn nových akcí sledovaného kanálu.
+    // AppNotificationsCanalFollowerMessage — správa správcu kanála sledovateľom.
+    'canal_message' => [
+        'intro' => 'Zpráva od organizátora **„:canal"**:',
+        'action' => 'Zobrazit organizátora',
+    ],
+
     'canal_new_events' => [
         'subject_one' => 'Nová akce: :event (:canal)',
         'subject_many' => ':canal zveřejnil :count nových akcí',

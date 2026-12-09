@@ -406,6 +406,12 @@ return [
     ],
 
     // App\Notifications\CanalNewEvents — digest of a followed organiser's new events.
+    // AppNotificationsCanalFollowerMessage — správa správcu kanála sledovateľom.
+    'canal_message' => [
+        'intro' => 'A message from the organiser **“:canal”**:',
+        'action' => 'View organiser',
+    ],
+
     'canal_new_events' => [
         'subject_one' => 'New event: :event (:canal)',
         'subject_many' => ':canal published :count new events',

@@ -26,6 +26,31 @@ class DashboardCanalContactController extends Controller
         return $this->payload($canal);
     }
 
+    /** Počty sledovateľov kanála (spolu / s e-mailom / z importu). */
+    public function followers(Canal $canal): JsonResponse
+    {
+        $this->authorize('manageTeam', $canal);
+
+        return response()->json(['data' => $this->contacts->followerStats($canal)]);
+    }
+
+    /** Správa sledovateľom, ktorí dostávajú e-maily. */
+    public function message(Request $request, Canal $canal): JsonResponse
+    {
+        $this->authorize('manageTeam', $canal);
+
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:120'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $sent = $this->contacts->messageFollowers(
+            $canal, strip_tags(trim($data['subject'])), strip_tags(trim($data['body'])), $request->user(),
+        );
+
+        return response()->json(['data' => ['sent' => $sent]]);
+    }
+
     public function store(Request $request, Canal $canal): JsonResponse
     {
         $this->authorize('manageTeam', $canal);

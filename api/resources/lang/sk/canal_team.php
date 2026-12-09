@@ -16,4 +16,6 @@ return [
     'contacts_ai_limit' => 'AI spracuje najviac :limit adries naraz — rozdeľte zoznam.',
     'contacts_ai_failed' => 'Rozpoznanie sa nepodarilo. Skúste to znova.',
     'contacts_blocked' => 'Import kontaktov je pre tento kanál zastavený. Ozvite sa podpore.',
+    'followers_message_limit' => 'Správu môžete posielať najviac raz za 7 dní.',
+    'followers_message_none' => 'Kanál zatiaľ nemá sledovateľov, ktorí by dostávali e-maily.',
 ];

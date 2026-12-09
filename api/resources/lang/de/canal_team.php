@@ -16,4 +16,6 @@ return [
     'contacts_ai_limit' => 'Die KI verarbeitet höchstens :limit Adressen auf einmal – teilen Sie die Liste.',
     'contacts_ai_failed' => 'Die Erkennung ist fehlgeschlagen. Bitte erneut versuchen.',
     'contacts_blocked' => 'Der Kontaktimport ist für diesen Kanal gesperrt. Bitte wenden Sie sich an den Support.',
+    'followers_message_limit' => 'Eine Nachricht ist höchstens alle 7 Tage möglich.',
+    'followers_message_none' => 'Der Kanal hat noch keine Follower, die E-Mails erhalten.',
 ];

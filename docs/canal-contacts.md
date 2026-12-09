@@ -31,6 +31,13 @@ Odtlačok je stále osobný údaj. Zbor je prevádzkovateľ, portál sprostredko
 a čísla účtov. Mená a ostatný text do OpenAI odchádzajú — patrí to do ochrany
 osobných údajov. Najviac 300 adries naraz; spotreba je v `/admin/ai-spotreba`.
 
+## Správa sledovateľom
+
+„Sledovatelia kanála“ → „Napísať sledovateľom“. Dostanú ju len sledovatelia
+s e-mailom (nie tichí z importu), najviac raz za 7 dní na kanál
+(`canals.followers_messaged_at`), s odkazom na odhlásenie. Odoslanie sa
+zapisuje do denníka `contacts` (`followers_messaged`).
+
 ## Otvorené
 
 - Doplniť import do obchodných podmienok a ochrany osobných údajov.

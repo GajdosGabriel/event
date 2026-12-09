@@ -8,6 +8,7 @@ use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\CanalFollowerMessage;
 use App\Services\Canals\CanalMembership;
 use App\Services\OpenAI\ChatGPT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,6 +84,63 @@ class CanalContactsTest extends TestCase
         Notification::fake();
         $this->artisan('app:canal-followers-notify')->assertSuccessful();
         Notification::assertNothingSent();
+    }
+
+    public function test_follower_stats_split_silent_from_emailed(): void
+    {
+        Notification::fake();
+        $canal = Canal::factory()->active()->create();
+        $owner = $this->owner($canal);
+        User::factory()->create(['email' => 'clen@example.com']);
+        Subscription::query()->forceCreate([
+            'subscribable_type' => Canal::class,
+            'subscribable_id' => $canal->id,
+            'email' => 'sam@example.com',
+            'token' => Subscription::freshToken(),
+            'confirmed_at' => now(),
+        ]);
+
+        $this->import($canal, $owner, ['clen@example.com'])->assertOk();
+
+        $this->actingAs($owner)->getJson("/api/dashboard/canals/{$canal->id}/followers")
+            ->assertOk()
+            ->assertJsonPath('data', ['total' => 2, 'emails' => 1, 'silent' => 1]);
+
+        $this->actingAs(User::factory()->create())->getJson("/api/dashboard/canals/{$canal->id}/followers")
+            ->assertForbidden();
+    }
+
+    public function test_message_goes_only_to_emailed_followers_once_a_week(): void
+    {
+        Notification::fake();
+        $canal = Canal::factory()->active()->create();
+        $owner = $this->owner($canal);
+        User::factory()->create(['email' => 'clen@example.com']);
+        Subscription::query()->forceCreate([
+            'subscribable_type' => Canal::class, 'subscribable_id' => $canal->id,
+            'email' => 'sam@example.com', 'token' => Subscription::freshToken(), 'confirmed_at' => now(),
+        ]);
+        $this->import($canal, $owner, ['clen@example.com'])->assertOk();
+        $payload = ['subject' => 'Skúška v utorok', 'body' => 'Dobrý deň, skúška bude o 18:00.'];
+        $url = "/api/dashboard/canals/{$canal->id}/followers/message";
+
+        $this->actingAs($owner)->postJson($url, $payload)->assertOk()->assertJsonPath('data.sent', 1);
+        Notification::assertSentOnDemandTimes(CanalFollowerMessage::class, 1);
+        Notification::assertSentOnDemand(CanalFollowerMessage::class,
+            fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'sam@example.com');
+
+        $this->actingAs($owner)->postJson($url, $payload)->assertStatus(429);
+        $this->actingAs(User::factory()->create())->postJson($url, $payload)->assertForbidden();
+    }
+
+    public function test_message_needs_emailed_followers(): void
+    {
+        Notification::fake();
+        $canal = Canal::factory()->active()->create();
+        $owner = $this->owner($canal);
+
+        $this->actingAs($owner)->postJson("/api/dashboard/canals/{$canal->id}/followers/message",
+            ['subject' => 'Ahoj', 'body' => 'Text'])->assertStatus(422);
     }
 
     public function test_follower_sees_the_canal_after_login_and_unfollow_is_permanent(): void

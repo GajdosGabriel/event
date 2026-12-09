@@ -1,7 +1,44 @@
 <template>
   <!-- Bez práva spravovať kanál API odpovie 403 a panel sa neukáže. -->
-  <div v-if="contacts" class="show-card">
-    <h2 class="mb-1 text-base font-semibold text-slate-800">{{ t('canalContacts.title') }}</h2>
+  <CollapsibleCard v-if="contacts" :title="t('canalContacts.title')"
+    :summary="plural('canalContacts.counts.followers', stats?.total ?? 0)">
+    <!-- Kto kanál sleduje: z importu (tichí) a tí, čo si e-maily vypýtali sami. -->
+    <dl v-if="stats" class="mb-4 grid gap-2 sm:grid-cols-3" :aria-label="t('canalContacts.statsTitle')">
+      <div class="detail-card">
+        <dt>{{ t('canalContacts.statTotal') }}</dt>
+        <dd class="text-2xl">{{ stats.total }}</dd>
+      </div>
+      <div class="detail-card">
+        <dt>{{ t('canalContacts.statEmails') }}</dt>
+        <dd class="text-2xl">{{ stats.emails }}</dd>
+      </div>
+      <div class="detail-card">
+        <dt>{{ t('canalContacts.statSilent') }}</dt>
+        <dd class="text-2xl">{{ stats.silent }}</dd>
+      </div>
+    </dl>
+
+    <!-- Správa sledovateľom: len tým, čo e-maily dostávajú (nie tichým z importu). -->
+    <form class="mb-5 grid gap-2 rounded-xl bg-slate-50 p-4" @submit.prevent="sendMessage">
+      <h3 class="text-sm font-semibold text-slate-800">{{ t('canalContacts.messageTitle') }}</h3>
+      <p class="text-xs text-slate-500">{{ t('canalContacts.messageHint', { n: stats?.emails ?? 0 }) }}</p>
+      <input v-model="messageSubject" type="text" maxlength="120" required
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        :placeholder="t('canalContacts.messageSubject')" :aria-label="t('canalContacts.messageSubject')" />
+      <textarea v-model="messageBody" rows="4" maxlength="5000" required
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        :placeholder="t('canalContacts.messageBody')" :aria-label="t('canalContacts.messageBody')" />
+      <p v-if="messageError" class="text-sm text-red-600">{{ messageError }}</p>
+      <p v-if="messageSent" class="text-sm text-green-700">{{ messageSent }}</p>
+      <div>
+        <button type="submit" class="btn btn-primary"
+          :disabled="busy || !stats?.emails || !messageSubject.trim() || !messageBody.trim()">
+          {{ t('canalContacts.messageSend') }} ({{ stats?.emails ?? 0 }})
+        </button>
+      </div>
+    </form>
+
+    <h3 class="mb-1 text-sm font-semibold text-slate-800">{{ t('canalContacts.importTitle') }}</h3>
     <p class="mb-3 text-sm text-slate-600">{{ t('canalContacts.lead') }}</p>
 
     <form class="grid gap-2" @submit.prevent="submit">
@@ -55,20 +92,56 @@
       </ul>
       <AppPaginator :current-page="page.page.value" :last-page="page.lastPage.value" @change="page.setPage" />
     </template>
-  </div>
+  </CollapsibleCard>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { importCanalContacts, listCanalContacts, parseContactsWithAi, removeCanalContacts, type CanalContact } from '@/api/canalContacts'
+import {
+  fetchCanalFollowerStats, importCanalContacts, listCanalContacts, messageCanalFollowers, parseContactsWithAi, removeCanalContacts,
+  type CanalContact, type CanalFollowerStats,
+} from '@/api/canalContacts'
 import AppPaginator from '@/components/AppPaginator.vue'
+import CollapsibleCard from '@/components/CollapsibleCard.vue'
 import { useClientPagination } from '@/composables/useClientPagination'
 import { parseContacts } from '@/utils/contactList'
-import { t } from '@/i18n'
+import { plural, t } from '@/i18n'
 
 const props = defineProps<{ canalId: number }>()
 
 const contacts = ref<CanalContact[] | null>(null)
+const stats = ref<CanalFollowerStats | null>(null)
+
+const messageSubject = ref('')
+const messageBody = ref('')
+const messageError = ref<string | null>(null)
+const messageSent = ref<string | null>(null)
+
+async function sendMessage() {
+  const n = stats.value?.emails ?? 0
+  if (!n || !window.confirm(t('canalContacts.messageConfirm', { n }))) return
+  busy.value = true
+  messageError.value = null
+  messageSent.value = null
+  try {
+    const sent = await messageCanalFollowers(props.canalId, messageSubject.value.trim(), messageBody.value.trim())
+    messageSent.value = t('canalContacts.messageSent', { n: sent })
+    messageSubject.value = ''
+    messageBody.value = ''
+  } catch (e: unknown) {
+    messageError.value = (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? t('canalContacts.failed')
+  } finally {
+    busy.value = false
+  }
+}
+
+async function loadStats() {
+  try {
+    stats.value = await fetchCanalFollowerStats(props.canalId)
+  } catch {
+    stats.value = null
+  }
+}
 const text = ref('')
 const consent = ref(false)
 const search = ref('')
@@ -89,6 +162,7 @@ async function run(action: () => Promise<CanalContact[]>): Promise<boolean> {
   error.value = null
   try {
     contacts.value = await action()
+    await loadStats()
     return true
   } catch (e: unknown) {
     error.value = (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? t('canalContacts.failed')
@@ -136,6 +210,7 @@ function remove(contact?: CanalContact) {
 onMounted(async () => {
   try {
     contacts.value = await listCanalContacts(props.canalId)
+    await loadStats()
   } catch {
     contacts.value = null
   }
