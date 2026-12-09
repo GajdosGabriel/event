@@ -829,7 +829,7 @@ const sk = {
     loadFailed: 'Program sa nepodarilo načítať.',
     detail: 'Zobraziť podujatie',
     panel: {
-      title: 'Program na váš web',
+      title: 'Zdieľať kanál',
       lead: 'Vložte tento kód na svoju stránku a bude na nej váš program — aktualizuje sa sám.',
       count: 'Počet podujatí',
       withTitle: 'Ukázať názov organizátora',
@@ -1623,11 +1623,20 @@ const sk = {
       before: 'Pred spustením doplňte import kontaktov do podmienok a ochrany osobných údajov vrátane sprostredkovateľskej zmluvy.',
     },
   },
+  dashboardFollowers: {
+    title: 'Rozšírte okruh sledovateľov',
+    noneLead: 'Váš kanál zatiaľ nemá sledovateľov. Nahrajte zoznam e-mailov svojich ľudí a o novej akcii sa dozvedia hneď po registrácii.',
+    fewLead: 'Čím viac sledovateľov, tým viac ľudí sa dozvie o vašich akciách. Pridajte ďalších zo zoznamu e-mailov.',
+    emails: 'e-mailom dostáva {n}',
+    silent: 'tichých z importu {n}',
+    import: 'Importovať e-maily',
+    manage: 'Zobraziť sledovateľov',
+  },
   canalContacts: {
     ai: 'Importovať pomocou AI',
     aiBusy: 'Spracúvam…',
     aiNote: 'Pre neupravené zoznamy. E-maily a telefóny sa do AI neposielajú, len okolitý text.',
-    title: 'Sledovatelia kanála',
+    title: 'Správy odberateľom',
     lead: 'Importujte zoznam svojich ľudí (napr. členov zboru). Kto sa s takou adresou zaregistruje, bude váš kanál rovno sledovať. Nič im neposielame a adresy neukladáme v čiteľnej podobe. Kto sa do roka nezaregistruje, toho záznam sa zmaže.',
     placeholder: 'Jedna osoba na riadok: Ján Novák, jan@priklad.sk',
     file: 'Alebo súbor CSV:',
@@ -1729,6 +1738,8 @@ const sk = {
       },
     },
     show: {
+      uploadImage: 'Nahrať obrázok',
+      noImages: 'Zatiaľ žiadne obrázky.',
       notFound: 'Kanál nenájdený',
       members: 'Členovia',
       origin: {

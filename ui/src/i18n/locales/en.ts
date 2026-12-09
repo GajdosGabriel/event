@@ -782,7 +782,7 @@ const en: Messages = {
     loadFailed: 'The programme could not be loaded.',
     detail: 'Open the event',
     panel: {
-      title: 'Your programme on your own site',
+      title: 'Share the canal',
       lead: 'Paste this code into your page and your programme appears there — it keeps itself up to date.',
       count: 'How many events',
       withTitle: 'Show the organiser name',
@@ -1547,11 +1547,20 @@ const en: Messages = {
       before: 'Before launch, add contact import to the terms and privacy policy, including a processing agreement.',
     },
   },
+  dashboardFollowers: {
+    title: 'Grow your followers',
+    noneLead: 'Your channel has no followers yet. Upload a list of your people’s email addresses and they will hear about new events as soon as they sign up.',
+    fewLead: 'The more followers, the more people hear about your events. Add more from an email list.',
+    emails: 'receiving emails {n}',
+    silent: 'silent from import {n}',
+    import: 'Import emails',
+    manage: 'View followers',
+  },
   canalContacts: {
     ai: 'Import with AI',
     aiBusy: 'Processing…',
     aiNote: 'For messy lists. E-mails and phone numbers are not sent to AI, only the surrounding text.',
-    title: 'Canal followers',
+    title: 'Messages to subscribers',
     lead: 'Import a list of your people (e.g. choir members). Anyone who registers with one of the addresses will follow your canal right away. We send them nothing and do not store the addresses in readable form. Entries of people who do not register within a year are deleted.',
     placeholder: 'One person per line: John Smith, john@example.com',
     file: 'Or a CSV file:',
@@ -1651,6 +1660,8 @@ const en: Messages = {
       },
     },
     show: {
+      uploadImage: 'Upload an image',
+      noImages: 'No images yet.',
       notFound: 'Channel not found',
       members: 'Members',
       origin: {

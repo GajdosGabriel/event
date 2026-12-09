@@ -781,7 +781,7 @@ const cs: Messages = {
     loadFailed: 'Program se nepodařilo načíst.',
     detail: 'Zobrazit akci',
     panel: {
-      title: 'Program na váš web',
+      title: 'Sdílet kanál',
       lead: 'Vložte tento kód na svou stránku a bude na ní váš program — aktualizuje se sám.',
       count: 'Počet akcí',
       withTitle: 'Ukázat název pořadatele',
@@ -1546,11 +1546,20 @@ const cs: Messages = {
       before: 'Před spuštěním doplňte import kontaktů do podmínek a ochrany osobních údajů včetně zpracovatelské smlouvy.',
     },
   },
+  dashboardFollowers: {
+    title: 'Rozšiřte okruh sledujících',
+    noneLead: 'Váš kanál zatím nemá žádné sledující. Nahrajte seznam e-mailů svých lidí a o nové akci se dozvědí hned po registraci.',
+    fewLead: 'Čím více sledujících, tím více lidí se dozví o vašich akcích. Přidejte další ze seznamu e-mailů.',
+    emails: 'e-mailem dostává {n}',
+    silent: 'tichých z importu {n}',
+    import: 'Importovat e-maily',
+    manage: 'Zobrazit sledující',
+  },
   canalContacts: {
     ai: 'Importovat pomocí AI',
     aiBusy: 'Zpracovávám…',
     aiNote: 'Pro neupravené seznamy. E-maily a telefony se do AI neposílají, jen okolní text.',
-    title: 'Sledující kanálu',
+    title: 'Zprávy odběratelům',
     lead: 'Importujte seznam svých lidí (např. členů sboru). Kdo se s takovou adresou zaregistruje, bude váš kanál rovnou sledovat. Nic jim neposíláme a adresy neukládáme v čitelné podobě. Kdo se do roka nezaregistruje, toho záznam se smaže.',
     placeholder: 'Jedna osoba na řádek: Jan Novák, jan@priklad.cz',
     file: 'Nebo soubor CSV:',
@@ -1650,6 +1659,8 @@ const cs: Messages = {
       },
     },
     show: {
+      uploadImage: 'Nahrát obrázek',
+      noImages: 'Zatím žádné obrázky.',
       notFound: 'Kanál nenalezen',
       members: 'Členové',
       origin: {

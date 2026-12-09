@@ -63,9 +63,15 @@
           </div>
 
           <!-- Galéria -->
-          <div v-if="files.length" class="show-card">
-            <h2 class="mb-3 text-base font-semibold text-slate-800">{{ t('common.gallery') }}</h2>
-            <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div v-if="files.length || scope === 'dashboard'" class="show-card">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-slate-800">{{ t('common.gallery') }}</h2>
+              <!-- Nahrávanie je vo formulári úprav, kde sa spravujú všetky obrázky kanála. -->
+              <RouterLink v-if="scope === 'dashboard'" :to="`${prefix}/canals/${canal.id}/edit#images`"
+                class="text-xs font-medium text-blue-600 hover:underline">{{ t('canals.show.uploadImage') }}</RouterLink>
+            </div>
+            <p v-if="!files.length" class="text-sm text-slate-500">{{ t('canals.show.noImages') }}</p>
+            <div v-else class="grid grid-cols-3 gap-2 sm:grid-cols-4">
               <a v-for="f in files" :key="f.id" :href="f.url" target="_blank"
                 class="block aspect-square overflow-hidden rounded-lg border border-slate-200">
                 <img :src="f.thumbUrl ?? f.url" :alt="f.name"
@@ -92,13 +98,8 @@
           </div>
 
           <!-- Tím kanála (len v dashboarde — admin spravuje používateľov inde).
-               Detail tím ukazuje, meniť sa dá v úprave kanála. -->
-          <CanalTeamPanel
-            v-if="scope === 'dashboard'"
-            :canal-id="canal.id"
-            readonly
-            :manage-to="`${prefix}/canals/${canal.id}/edit#team`"
-          />
+               Pozvánky, role a odobratie sa spravujú rovno tu. -->
+          <CanalTeamPanel v-if="scope === 'dashboard'" :canal-id="canal.id" />
 
           <!-- Kontakty (členovia zboru): po registrácii kanál rovno sledujú. -->
           <CanalContactsPanel v-if="scope === 'dashboard'" :canal-id="canal.id" />

@@ -99,7 +99,7 @@
           <CanalTeamPanel
             :canal-id="canal.id"
             readonly
-            :manage-to="`/dashboard/canals/${canal.id}/edit#team`"
+            :manage-to="`/dashboard/canals/${canal.id}#team`"
           />
         </template>
       </aside>

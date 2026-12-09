@@ -1,6 +1,6 @@
 <template>
-  <div class="edit-shell">
-    <div class="edit-card">
+  <div class="edit-shell edit-modules">
+    <div>
       <EditPageHeader :back-to="indexRoute" :back-label="t('canals.form.back')" kind="canal" :scope="scope" :values="readinessValues"
         :title="savedId || !isCreate ? t('canals.form.editTitle') : t('canals.form.createTitle')" />
       <p v-if="serverError" ref="errorBanner" class="text-red-600 mt-2">{{ serverError }}</p>
@@ -50,25 +50,23 @@
       </form>
     </div>
 
-    <div class="edit-card grid gap-6">
-      <RecordImages ref="images" kind="canals" fileable-type="canal" :fileable-id="fileableId" />
+    <!-- Obrázky a mapa: každé vo vlastnom module ako na detaile. Tím a
+         odberateľov spravuje detail kanála, preto tu nie sú. -->
+    <div class="mt-4 grid gap-4">
+      <div id="images" class="show-card">
+        <RecordImages ref="images" kind="canals" fileable-type="canal" :fileable-id="fileableId" />
+      </div>
 
-      <!-- Tím sa spravuje tu, kde sa upravuje kanál — detail naň už len
-           odkazuje. V admine nie: tam sa používatelia riešia inde. Nový kanál
-           ešte nemá komu poslať pozvánku, preto až po uložení. -->
-      <CanalTeamPanel v-if="scope === 'dashboard' && fileableId" :canal-id="fileableId" />
-
-      <!-- Kontakty (import zoznamu členov): po registrácii kanál rovno sledujú. -->
-      <CanalContactsPanel v-if="scope === 'dashboard' && fileableId" :canal-id="fileableId" />
-
-      <AddressMapField v-model="address" :errors="errors" />
+      <div class="show-card">
+        <AddressMapField v-model="address" :errors="errors" />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import SimilarRecords from '@/components/SimilarRecords.vue'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { addressFrom, emptyAddress, toAddressPayload } from '@/api/address'
 import { showCanal, createCanal, updateCanal, resendCanalEmailVerification } from '@/api/canals'
@@ -89,8 +87,6 @@ import ContactFieldset from '@/components/ContactFieldset.vue'
 import PublishBar from '@/components/PublishBar.vue'
 import { savedMessage } from '@/utils/publishFlow'
 import RecordImages from '@/components/RecordImages.vue'
-import CanalTeamPanel from '@/components/CanalTeamPanel.vue'
-import CanalContactsPanel from '@/components/CanalContactsPanel.vue'
 import FormField from '@/components/FormField.vue'
 
 const props = defineProps<{ scope?: 'dashboard' | 'admin' }>()
@@ -229,6 +225,12 @@ onMounted(async () => {
       applyEventOffer(c)
       address.value = addressFrom(c)
       applyWebsiteIssue(c)
+      // Odkaz „Nahrať obrázok“ z detailu mieri sem cez #images; stránka sa
+      // plní až po načítaní kanála, takže kotva by skôr nemala kam skočiť.
+      if (route.hash === '#images') {
+        await nextTick()
+        document.getElementById('images')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
     } catch { serverError.value = t('canals.form.loadFailed') }
   }
 })

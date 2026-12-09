@@ -14,6 +14,7 @@
       </nav>
     </div>
 
+    <DashboardFollowersCard />
     <DashboardNextActions />
     <FormSection :title="t('eventJourney.statistics')">
       <StatsOverview scope="dashboard" />
@@ -22,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import DashboardFollowersCard from '@/components/DashboardFollowersCard.vue'
 import DashboardNextActions from '@/components/DashboardNextActions.vue'
 import FormSection from '@/components/FormSection.vue'
 import StatsOverview from '@/components/stats/StatsOverview.vue'

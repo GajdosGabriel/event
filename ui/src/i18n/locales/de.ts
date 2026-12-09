@@ -782,7 +782,7 @@ const de: Messages = {
     loadFailed: 'Das Programm konnte nicht geladen werden.',
     detail: 'Veranstaltung öffnen',
     panel: {
-      title: 'Ihr Programm auf Ihrer Website',
+      title: 'Kanal teilen',
       lead: 'Fügen Sie diesen Code in Ihre Seite ein — Ihr Programm erscheint dort und hält sich selbst aktuell.',
       count: 'Anzahl der Veranstaltungen',
       withTitle: 'Namen des Veranstalters zeigen',
@@ -1547,11 +1547,20 @@ const de: Messages = {
       before: 'Vor dem Start den Kontaktimport in AGB und Datenschutzerklärung samt Auftragsverarbeitungsvertrag ergänzen.',
     },
   },
+  dashboardFollowers: {
+    title: 'Erweitern Sie Ihren Follower-Kreis',
+    noneLead: 'Ihr Kanal hat noch keine Follower. Laden Sie eine Liste der E-Mail-Adressen Ihrer Leute hoch – sie erfahren nach der Registrierung sofort von neuen Veranstaltungen.',
+    fewLead: 'Je mehr Follower, desto mehr Menschen erfahren von Ihren Veranstaltungen. Fügen Sie weitere aus einer E-Mail-Liste hinzu.',
+    emails: 'per E-Mail erhalten {n}',
+    silent: 'stille aus dem Import {n}',
+    import: 'E-Mails importieren',
+    manage: 'Follower anzeigen',
+  },
   canalContacts: {
     ai: 'Mit KI importieren',
     aiBusy: 'Verarbeitung läuft…',
     aiNote: 'Für ungeordnete Listen. E-Mails und Telefonnummern gehen nicht an die KI, nur der übrige Text.',
-    title: 'Follower des Kanals',
+    title: 'Nachrichten an Abonnenten',
     lead: 'Importieren Sie eine Liste Ihrer Leute (z. B. Chormitglieder). Wer sich mit einer der Adressen registriert, folgt Ihrem Kanal sofort. Wir senden ihnen nichts und speichern die Adressen nicht lesbar. Einträge von Personen, die sich nicht binnen eines Jahres registrieren, werden gelöscht.',
     placeholder: 'Eine Person pro Zeile: Max Muster, max@beispiel.de',
     file: 'Oder eine CSV-Datei:',
@@ -1651,6 +1660,8 @@ const de: Messages = {
       },
     },
     show: {
+      uploadImage: 'Bild hochladen',
+      noImages: 'Noch keine Bilder.',
       notFound: 'Kanal nicht gefunden',
       members: 'Mitglieder',
       origin: {
