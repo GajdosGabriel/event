@@ -3126,6 +3126,7 @@ const de: Messages = {
       poster_detection: 'Erkennung aus Plakat',
       contact_names: 'Namen in Kontakten',
       bulletin_detection: 'Analyse des Gemeindebriefs',
+      notice_source_assessment: 'Bewertung der Website für Mitteilungen',
       person_detection: 'Personen bei Veranstaltungen',
       copywriter: 'Beschreibung umschreiben (Copywriter)',
       html_format: 'HTML-Formatierung',

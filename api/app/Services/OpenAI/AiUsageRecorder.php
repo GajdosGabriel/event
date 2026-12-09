@@ -23,6 +23,7 @@ class AiUsageRecorder
         'extractDataFromPoster' => 'poster_detection',
         'extractPersons' => 'person_detection',
         'extractBulletin' => 'bulletin_detection',
+        'extractNoticeSourceVerdict' => 'notice_source_assessment',
         'extractContactNames' => 'contact_names',
         'extractCopywriter' => 'copywriter',
         'copywriteChunk' => 'copywriter',

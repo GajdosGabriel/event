@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Canal;
 use App\Models\NoticeSource;
+use App\Models\NoticeSourceAssessment;
 use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\BulletinSource;
 use App\Services\Notices\NoticeSourceChecker;
+use App\Services\Posters\PosterExtractionException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -53,19 +55,19 @@ class NoticeSourceCheckTest extends TestCase
         $this->assertSame(1, $source->checks()->where('changed', true)->count());
     }
 
-    public function test_new_document_is_noticed_without_calling_ai(): void
+    public function test_new_unreadable_document_is_noticed_without_calling_ai(): void
     {
         $source = $this->source();
 
-        $this->web('Oznamy', 0, ['/oznamy-1.pdf']);
+        $this->web('Oznamy', 0, ['/oznamy-1.xlsx']);
         $this->artisan('app:notice-sources-check')->assertSuccessful();
         $this->assertNull($source->fresh()->new_document_url);
 
-        $this->web('Oznamy', 0, ['/oznamy-1.pdf', '/oznamy-2.pdf']);
+        $this->web('Oznamy', 0, ['/oznamy-1.xlsx', '/oznamy-2.xlsx']);
         NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
         $this->artisan('app:notice-sources-check')->assertSuccessful();
 
-        $this->assertSame('https://farnost.example/oznamy-2.pdf', $source->fresh()->new_document_url);
+        $this->assertSame('https://farnost.example/oznamy-2.xlsx', $source->fresh()->new_document_url);
         $this->assertNotNull($source->fresh()->last_changed_at);
     }
 
@@ -120,5 +122,47 @@ class NoticeSourceCheckTest extends TestCase
         }
 
         $this->assertSame(7, app(NoticeSourceChecker::class)->estimate($source));
+    }
+
+    public function test_new_pdf_attachment_is_read_and_its_items_join_the_draft(): void
+    {
+        $source = $this->source();
+        $item = ['name' => 'Púť', 'date' => now()->addDays(10)->toDateString(), 'time' => '10:00', 'warnings' => [], 'existing_id' => null];
+
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy', 'main' => 'Oznamy', 'documents' => ['/program.pdf']])));
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class));
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy', 'main' => 'Oznamy', 'documents' => ['/program.pdf', '/novy.pdf']])));
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
+            ->shouldReceive('analyzeText')->once()->andReturn(['title' => 'Program', 'items' => [$item]])));
+        NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+
+        $source->refresh();
+        $this->assertSame('https://farnost.example/novy.pdf', $source->new_document_url);
+        $this->assertSame('Púť', $source->draft['items'][0]['name']);
+        $this->assertDatabaseHas('system_logs', ['event' => 'notices.source_changed']);
+    }
+
+    public function test_repeated_failures_mark_the_assessment_stale(): void
+    {
+        $source = $this->source();
+        $assessment = NoticeSourceAssessment::query()->create([
+            'canal_id' => $source->canal_id, 'website' => 'https://farnost.example', 'website_hash' => 'x', 'verdict' => 'worthwhile',
+            'assessed_at' => now()->subMonth(), 'next_review_at' => now()->addMonths(5),
+        ]);
+
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andThrow(new PosterExtractionException('Nedostupné'))));
+
+        for ($i = 0; $i < 5; $i++) {
+            NoticeSource::query()->update(['last_checked_at' => now()->subDays(10)]);
+            $this->artisan('app:notice-sources-check')->assertSuccessful();
+        }
+
+        $this->assertTrue($assessment->fresh()->next_review_at->lte(now()));
     }
 }

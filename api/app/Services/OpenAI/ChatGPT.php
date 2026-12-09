@@ -53,6 +53,7 @@ class ChatGPT
         private readonly PromptDuplicate $promptDuplicate = new PromptDuplicate,
         private readonly PromptPersons $promptPersons = new PromptPersons,
         private readonly PromptBulletin $promptBulletin = new PromptBulletin,
+        private readonly PromptNoticeSource $promptNoticeSource = new PromptNoticeSource,
         private readonly PromptContacts $promptContacts = new PromptContacts,
     ) {}
 
@@ -72,6 +73,29 @@ class ChatGPT
         ));
 
         return ['title' => $data['title'] ?? null, 'items' => array_values((array) ($data['items'] ?? []))];
+    }
+
+    /**
+     * Stojí web kanála za sledovanie akcií a ktorá stránka je tá pravá.
+     *
+     * @param  list<array{url: string, title: string, newest: ?string, future: int, excerpt: string}>  $pages
+     * @return array{worthwhile: bool, url: ?string, interval_days: int, reason: string}
+     */
+    public function extractNoticeSourceVerdict(string $canalName, array $pages, string $today): array
+    {
+        $data = $this->decodeJson($this->chatComplete(
+            0,
+            $this->promptNoticeSource->prompt($this->sanitizeUtf8($canalName), $pages, $today),
+            $this->promptNoticeSource->jsonSchema(),
+            timeout: 90,
+        ));
+
+        return [
+            'worthwhile' => (bool) ($data['worthwhile'] ?? false),
+            'url' => is_string($data['url'] ?? null) ? $data['url'] : null,
+            'interval_days' => (int) ($data['interval_days'] ?? 30),
+            'reason' => (string) ($data['reason'] ?? ''),
+        ];
     }
 
     /**

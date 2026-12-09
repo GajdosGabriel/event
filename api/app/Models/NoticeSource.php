@@ -12,6 +12,7 @@ class NoticeSource extends Model
     protected $guarded = [];
 
     protected $casts = [
+        'auto' => 'boolean',
         'draft' => 'array',
         'documents' => 'array',
         'new_document_at' => 'datetime',

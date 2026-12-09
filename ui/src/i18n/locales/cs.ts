@@ -3125,6 +3125,7 @@ const cs: Messages = {
       poster_detection: 'Detekce z plakátu',
       contact_names: 'Jména v kontaktech',
       bulletin_detection: 'Rozbor informačního listu',
+      notice_source_assessment: 'Posouzení webu pro oznámení',
       person_detection: 'Osoby na akcích',
       copywriter: 'Přepis popisu (copywriter)',
       html_format: 'Formátování do HTML',

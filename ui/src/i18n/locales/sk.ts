@@ -3233,6 +3233,7 @@ const sk = {
       poster_detection: 'Detekcia z plagátu',
       contact_names: 'Mená v kontaktoch',
       bulletin_detection: 'Rozbor informačného listu',
+      notice_source_assessment: 'Posúdenie webu pre oznamy',
       person_detection: 'Osoby na podujatiach',
       copywriter: 'Prepis popisu (copywriter)',
       html_format: 'Formátovanie do HTML',

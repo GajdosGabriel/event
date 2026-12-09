@@ -122,6 +122,9 @@ $artisan('app:canal-outreach')->dailyAt('10:15')->withoutOverlapping(30);
 // Zdroje oznamov: lacná kontrola zmeny webu, AI len pri zmene a v malej dávke
 // (cudzie HTTP dotazy aj OpenAI v jednom webcron requeste).
 $artisan('app:notice-sources-check')->everyTenMinutes()->withoutOverlapping(15);
+// Pečiatka webu nových kanálov: má zmysel sledovať na ňom akcie? Po dopísaní profilu
+// a po zmene adresy webu; najviac pár kanálov na beh (sťahuje stránky a volá AI).
+$artisan('app:notice-sources-assess')->everyTenMinutes()->withoutOverlapping(15);
 // Riadky zobrazení slúžia len na dedup a časové štatistiky; trvalý počet je
 // v stĺpci views_count, takže mazanie starých riadkov oň nepripraví.
 $artisan('app:views-prune')->dailyAt('03:20');

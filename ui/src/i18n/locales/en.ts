@@ -3126,6 +3126,7 @@ const en: Messages = {
       poster_detection: 'Detection from poster',
       contact_names: 'Names in contacts',
       bulletin_detection: 'Bulletin analysis',
+      notice_source_assessment: 'Website assessment for notices',
       person_detection: 'People at events',
       copywriter: 'Description rewrite (copywriter)',
       html_format: 'HTML formatting',

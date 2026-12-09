@@ -1,0 +1,113 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Canal;
+use App\Models\NoticeSource;
+use App\Models\NoticeSourceAssessment;
+use App\Models\ProfileEnrichment;
+use App\Services\Canals\CanalWebsitePages;
+use App\Services\Notices\NoticeSourceAssessor;
+use App\Services\OpenAI\ChatGPT;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
+use Tests\TestCase;
+
+class NoticeSourceAssessmentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function canal(string $website = 'https://farnost.example'): Canal
+    {
+        config(['openai.api_key' => 'test']);
+
+        return Canal::factory()->active()->create(['website' => $website, 'identity_mode' => 'organization']);
+    }
+
+    private function home(?string $body): void
+    {
+        $this->app->instance(CanalWebsitePages::class, Mockery::mock(CanalWebsitePages::class, fn ($m) => $m
+            ->shouldReceive('fetchPage')->andReturn($body === null ? null : ['url' => 'https://farnost.example/', 'body' => $body])
+            ->shouldReceive('absolute')->andReturnUsing(fn ($base, $href) => 'https://farnost.example'.$href)));
+    }
+
+    private function page(string $text): string
+    {
+        return '<html><head><title>Farnosť</title></head><body><main>'.str_repeat($text.' ', 8).'</main></body></html>';
+    }
+
+    public function test_unreachable_website_is_retried_later_and_costs_nothing(): void
+    {
+        $canal = $this->canal();
+        $this->home(null);
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class)->shouldNotReceive('extractNoticeSourceVerdict')->getMock());
+
+        $assessment = app(NoticeSourceAssessor::class)->assess($canal);
+
+        $this->assertSame('unreachable', $assessment->verdict);
+        $this->assertTrue($assessment->next_review_at->lt(now()->addDays(8)));
+        $this->assertDatabaseHas('system_logs', ['event' => 'notices.source_assessed']);
+    }
+
+    public function test_dead_website_is_inactive_without_calling_ai(): void
+    {
+        $canal = $this->canal();
+        $this->home($this->page('Pozvánka na púť 12. 5. 2019 a koncert 3. 6. 2020 pre všetkých farníkov a hostí.'));
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class)->shouldNotReceive('extractNoticeSourceVerdict')->getMock());
+
+        $this->assertSame('inactive', app(NoticeSourceAssessor::class)->assess($canal)->verdict);
+        $this->assertSame(0, NoticeSource::query()->count());
+    }
+
+    public function test_active_website_gets_source_and_url_change_repoints_it(): void
+    {
+        $canal = $this->canal();
+        $date = now()->addDays(20)->format('j. n. Y');
+        $this->home($this->page("Pozývame na farský ples dňa $date v kultúrnom dome, vstup voľný pre všetkých."));
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class, fn ($m) => $m
+            ->shouldReceive('extractNoticeSourceVerdict')->once()->andReturn(['worthwhile' => true, 'url' => 'https://farnost.example/', 'interval_days' => 14, 'reason' => 'Web má program akcií.'])));
+
+        $assessment = app(NoticeSourceAssessor::class)->assess($canal);
+
+        $this->assertSame('worthwhile', $assessment->verdict);
+        $source = NoticeSource::query()->where('canal_id', $canal->id)->firstOrFail();
+        $this->assertTrue($source->auto);
+        $this->assertSame(14, $source->estimated_interval_days);
+
+        // Nový web: automatický zdroj sa presmeruje a sleduje od začiatku.
+        $this->home($this->page("Pozývame na farský ples dňa $date v kultúrnom dome, vstup voľný pre všetkých."));
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class, fn ($m) => $m
+            ->shouldReceive('extractNoticeSourceVerdict')->once()->andReturn(['worthwhile' => true, 'url' => 'https://farnost.example/', 'interval_days' => 7, 'reason' => 'Nový web.'])));
+        $source->update(['content_hash' => 'abc', 'url' => 'https://stary.example/oznamy']);
+
+        app(NoticeSourceAssessor::class)->assess($canal->fresh());
+
+        $this->assertSame(1, NoticeSource::query()->where('canal_id', $canal->id)->count());
+        $this->assertSame('https://farnost.example/', $source->fresh()->url);
+        $this->assertNull($source->fresh()->content_hash);
+    }
+
+    public function test_command_assesses_new_canals_and_reassesses_after_website_change(): void
+    {
+        $canal = $this->canal();
+        $this->home(null);
+
+        // Kým sa profil dopĺňa, čaká sa.
+        $this->artisan('app:notice-sources-assess')->assertSuccessful();
+        $this->assertSame(0, NoticeSourceAssessment::query()->count());
+
+        ProfileEnrichment::query()->create(['subject_type' => $canal->getMorphClass(), 'subject_id' => $canal->id, 'completed_at' => now()]);
+        $this->artisan('app:notice-sources-assess')->assertSuccessful();
+        $this->assertSame('unreachable', NoticeSourceAssessment::query()->where('canal_id', $canal->id)->value('verdict'));
+
+        // Rovnaká adresa a posúdenie ešte platí: nič sa nerobí.
+        $before = NoticeSourceAssessment::query()->value('assessed_at');
+        $this->travel(1)->hours();
+        $this->artisan('app:notice-sources-assess')->assertSuccessful();
+        $this->assertEquals($before, NoticeSourceAssessment::query()->value('assessed_at'));
+
+        $canal->update(['website' => 'https://novy.example']);
+        $this->artisan('app:notice-sources-assess')->assertSuccessful();
+        $this->assertSame(NoticeSourceAssessment::hashFor('https://novy.example'), NoticeSourceAssessment::query()->value('website_hash'));
+    }
+}
