@@ -1,0 +1,86 @@
+[
+    {
+        "type": "venue",
+        "id": 1165,
+        "name": "Poslucháreň P1, Evanjelická bohoslovecká fakulta UK",
+        "file": "venue-1165.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:EBF_UK.jpg",
+            "author": "Martin Kovac",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1166,
+        "name": "Diakonický domov Elim",
+        "file": "venue-1166.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Baštová,_Prešov_23_Slovakia_1.jpg",
+            "author": "Ing. Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1167,
+        "name": "Evanjelický a. v. kostol",
+        "file": "venue-1167.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Revúca-Kostol_ev.a.v.,_Muránska_ulica_č.7.JPG",
+            "author": "zuzana medveová",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1169,
+        "name": "Evanjelický a. v. kostol",
+        "file": "venue-1169.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Evanjelický_a.v.kostol.jpg",
+            "author": "Jaro1984",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2015,
+        "name": "DD Elim",
+        "file": "canal-2015.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Baštová,_Prešov_23_Slovakia_1.jpg",
+            "author": "Ing. Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2016,
+        "name": "CZ ECAV Revúca",
+        "file": "canal-2016.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Revúca-Kostol_ev.a.v.,_Muránska_ulica_č.7.JPG",
+            "author": "zuzana medveová",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2018,
+        "name": "CZ ECAV Mengusovce",
+        "file": "canal-2018.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Evanjelický_a.v.kostol.jpg",
+            "author": "Jaro1984",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
