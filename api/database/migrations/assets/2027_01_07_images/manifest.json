@@ -1,0 +1,98 @@
+[
+    {
+        "type": "venue",
+        "id": 1159,
+        "name": "Evanjelický kostol",
+        "file": "venue-1159.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Felsőszeli_evangélikus_templom_1.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1161,
+        "name": "Evanjelický kostol (Košice)",
+        "file": "venue-1161.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Košice_-_Evanjelický_kostol_-_Mlynská_23.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1162,
+        "name": "Evanjelický kostol",
+        "file": "venue-1162.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Rimavská_Sobota_-_Evanjelický_kostol.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1163,
+        "name": "Mincovňa",
+        "file": "venue-1163.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kremnica,_mincovňa.jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2009,
+        "name": "CZ ECAV Batizovce",
+        "file": "canal-2009.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Evangelic_church_in_Batizovce.jpg",
+            "author": "Kristo",
+            "license": "CC BY-SA 2.5"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2011,
+        "name": "CZ ECAV Bratislava Legionárska a EBF UK",
+        "file": "canal-2011.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Legionárska_kostol_01.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2012,
+        "name": "CZ ECAV Rimavská Sobota",
+        "file": "canal-2012.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Rimavská_Sobota_-_Evanjelický_kostol.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2013,
+        "name": "CZ ECAV Kremnica",
+        "file": "canal-2013.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kremnica_-_Evanjelický_kostol.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
