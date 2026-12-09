@@ -93,6 +93,24 @@ class NoticeSourceCheckTest extends TestCase
         }
     }
 
+    public function test_daily_lines_do_not_change_fingerprint(): void
+    {
+        $notice = str_repeat('Farský ples bude v sobotu. ', 10);
+        $page = fn (string $daily) => "<body><main><p>{$daily}</p><p>{$notice}</p><p>Dnes sa koná sv. omša o 18.00.</p></main></body>";
+
+        $source = app(BulletinSource::class);
+        $monday = $source->mainText($page('Dnes je pondelok, 7. december 2026'));
+        $tuesday = $source->mainText($page('Dnes je utorok, 8. december 2026'));
+
+        $this->assertSame($monday, $tuesday);
+        $this->assertStringContainsString('Dnes sa koná sv. omša', $monday);
+        $this->assertStringNotContainsString('Dnes je', $monday);
+        $this->assertSame(
+            $source->mainText($page('Meniny má Izabela, zajtra Radúz')),
+            $source->mainText($page('Meniny má Radúz, zajtra Alina')),
+        );
+    }
+
     public function test_frequency_is_estimated_from_change_history(): void
     {
         $source = $this->source();

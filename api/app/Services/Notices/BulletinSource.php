@@ -135,9 +135,22 @@ class BulletinSource
             }
         }
 
-        $text = $this->htmlToText((string) $document->saveHTML());
+        $text = $this->withoutDailyNoise($this->htmlToText((string) $document->saveHTML()));
 
-        return mb_strlen($text) >= 200 ? $text : $fallback;
+        return mb_strlen($text) >= 200 ? $text : $this->withoutDailyNoise($fallback);
+    }
+
+    /**
+     * Riadky, ktoré sa menia každý deň bez ohľadu na oznamy (dnešný dátum,
+     * meniny, liturgický kalendár, evanjelium dňa) — inak by sa web hlásil
+     * ako zmenený pri každej kontrole. Vzory sú úzke, aby nezmizol skutočný oznam.
+     */
+    private function withoutDailyNoise(string $text): string
+    {
+        $days = 'pondelok|utorok|streda|štvrtok|piatok|sobota|nedeľa';
+        $pattern = "/^(?:dnes\\s+je\\s+(?:$days)\\b|(?:dnes\\s+)?meniny\\s*(?:má|majú|:)|zajtra\\s+má\\s+meniny|liturgický\\s+kalendár\\s*:|evanjelium\\s+na\\s+dnes\\b).*$/miu";
+
+        return trim(preg_replace($pattern, '', $text) ?? $text);
     }
 
     /**
