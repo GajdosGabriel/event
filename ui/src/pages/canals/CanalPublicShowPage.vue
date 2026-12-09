@@ -115,7 +115,7 @@
           <aside class="space-y-4">
             <!-- Sledovanie hore: jediná vec, ktorú tu návštevník môže spraviť
                  „na neskôr" — o nových akciách sa dozvie e-mailom. -->
-            <RemindMeButton :canal-id="canal.id" :event-name="canal.name" />
+            <CanalFollow :canal-id="canal.id" :canal-name="canal.name" />
 
             <div v-if="canal.phone || canal.website || canal.contactable" class="rounded-2xl border border-slate-200 bg-white p-5">
               <div class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -165,7 +165,7 @@ import { useHead } from '@unhead/vue'
 import { showCanalPublic, listCanalEvents, type CanalEventItem } from '@/api/canals'
 import type { CanalItem } from '@/types'
 import ContactButton from '@/components/ContactButton.vue'
-import RemindMeButton from '@/components/RemindMeButton.vue'
+import CanalFollow from '@/components/CanalFollow.vue'
 import CanalClaimBox from '@/components/CanalClaimBox.vue'
 import CanalProgram from '@/components/CanalProgram.vue'
 import { listCanalNotices, type NoticeItem } from '@/api/notices'

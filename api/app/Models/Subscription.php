@@ -46,6 +46,7 @@ class Subscription extends Model
         'confirmed_at' => 'datetime',
         'notified_at' => 'datetime',
         'unsubscribed_at' => 'datetime',
+        'silent' => 'boolean',
     ];
 
     /**

@@ -85,6 +85,7 @@ class NotifyCanalFollowers extends Command
             ->where('subscribable_type', Canal::class)
             ->where('subscribable_id', $canalId)
             ->whereNotNull('confirmed_at')
+            ->where('silent', false)
             ->get();
 
         $sent = 0;

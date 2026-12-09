@@ -11,4 +11,9 @@ return [
     'self_role_change' => 'Vlastnú rolu v kanáli meniť nemôžete.',
     'self_remove' => 'Sami seba z tímu odobrať nemôžete.',
     'primary_steward' => 'Hlavného správcu, ktorý kanál prevzal, môže odobrať alebo preradiť len administrátor portálu.',
+    'contacts_limit' => 'Kanál môže mať najviac :limit kontaktov.',
+    'contacts_none' => 'V texte nie je žiadna e-mailová adresa.',
+    'contacts_ai_limit' => 'AI spracuje najviac :limit adries naraz — rozdeľte zoznam.',
+    'contacts_ai_failed' => 'Rozpoznanie sa nepodarilo. Skúste to znova.',
+    'contacts_blocked' => 'Import kontaktov je pre tento kanál zastavený. Ozvite sa podpore.',
 ];

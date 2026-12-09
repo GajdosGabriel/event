@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AiLimitsController as AdminAiLimitsController;
 use App\Http\Controllers\Admin\AiUsageController as AdminAiUsageController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\CanalClaimController as AdminCanalClaimController;
+use App\Http\Controllers\Admin\CanalContactController as AdminCanalContactController;
 use App\Http\Controllers\Admin\CanalController as AdminCanalController;
 use App\Http\Controllers\Admin\CanalLookupController as AdminCanalLookupController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Dashboard\DashboardAttendeeController;
 use App\Http\Controllers\Dashboard\DashboardBulletinController;
+use App\Http\Controllers\Dashboard\DashboardCanalContactController;
 use App\Http\Controllers\Dashboard\DashboardCanalController;
 use App\Http\Controllers\Dashboard\DashboardCanalTeamController;
 use App\Http\Controllers\Dashboard\DashboardCheckinLinkController;
@@ -50,6 +52,7 @@ use App\Http\Controllers\Dashboard\DashboardVenueController;
 use App\Http\Controllers\EventPersonController;
 use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Me\CanalFollowController as MeCanalFollowController;
 use App\Http\Controllers\Me\NotificationController;
 use App\Http\Controllers\Me\SubscriptionController as MeSubscriptionController;
 use App\Http\Controllers\Me\TicketController as MeTicketController;
@@ -442,6 +445,9 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
     Route::get('subscriptions', [MeSubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::delete('subscriptions/{subscription}', [MeSubscriptionController::class, 'destroy'])
         ->name('subscriptions.destroy');
+    Route::get('home', [MeCanalFollowController::class, 'home'])->name('home');
+    Route::get('canals/{canal}/follow', [MeCanalFollowController::class, 'show'])->name('canals.follow.show');
+    Route::delete('canals/{canal}/follow', [MeCanalFollowController::class, 'destroy'])->name('canals.follow.destroy');
 });
 
 Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->group(function () {
@@ -505,6 +511,19 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->grou
     Route::post('canals/{canal}/emails/verification', [DashboardCanalController::class, 'resendEmailVerification'])
         ->name('canals.emails.verification')
         ->middleware(['permission:canal.update', 'throttle:messages']);
+
+    // Kontakty kanála (tiché sledovanie po registrácii) — právo ako pri tíme.
+    Route::get('canals/{canal}/contacts', [DashboardCanalContactController::class, 'index'])
+        ->name('canals.contacts.index');
+    Route::post('canals/{canal}/contacts', [DashboardCanalContactController::class, 'store'])
+        ->name('canals.contacts.store')
+        ->middleware('throttle:messages');
+    Route::post('canals/{canal}/contacts/parse', [DashboardCanalContactController::class, 'parse'])
+        ->name('canals.contacts.parse')
+        ->middleware('throttle:ai');
+    Route::delete('canals/{canal}/contacts/{contact?}', [DashboardCanalContactController::class, 'destroy'])
+        ->whereNumber('contact')
+        ->name('canals.contacts.destroy');
 
     // Tím kanála. Bez `permission:` middlewaru — právo je per kanál a rieši ho
     // CanalPolicy (viewTeam / manageTeam), nie globálna rola používateľa.
@@ -903,6 +922,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
     Route::post('notice-sources/{notice_source}/load', [AdminNoticeSourceController::class, 'load'])
         ->name('notice-sources.load')
         ->middleware('throttle:ai');
+    // Dohľad nad kontaktmi kanálov (CanalContacts).
+    Route::get('contacts', [AdminCanalContactController::class, 'index'])->name('contacts.index');
+    Route::post('contacts/lookup', [AdminCanalContactController::class, 'lookup'])->name('contacts.lookup');
+    Route::post('contacts/forget', [AdminCanalContactController::class, 'forget'])->name('contacts.forget');
+    Route::put('contacts/{canal}', [AdminCanalContactController::class, 'block'])->name('contacts.block');
+    Route::delete('contacts/{canal}', [AdminCanalContactController::class, 'destroy'])->name('contacts.destroy');
     // Denník udalostí — maily, prihlásenia, importy, cron. Len čítanie.
     Route::get('system-logs', [AdminSystemLogController::class, 'index'])->name('system-logs.index');
     // Všetky vstupenky/rezervácie a otázky z publika naprieč podujatiami. Len čítanie.

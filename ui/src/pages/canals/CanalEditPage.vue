@@ -58,6 +58,9 @@
            ešte nemá komu poslať pozvánku, preto až po uložení. -->
       <CanalTeamPanel v-if="scope === 'dashboard' && fileableId" :canal-id="fileableId" />
 
+      <!-- Kontakty (import zoznamu členov): po registrácii kanál rovno sledujú. -->
+      <CanalContactsPanel v-if="scope === 'dashboard' && fileableId" :canal-id="fileableId" />
+
       <AddressMapField v-model="address" :errors="errors" />
     </div>
   </div>
@@ -87,6 +90,7 @@ import PublishBar from '@/components/PublishBar.vue'
 import { savedMessage } from '@/utils/publishFlow'
 import RecordImages from '@/components/RecordImages.vue'
 import CanalTeamPanel from '@/components/CanalTeamPanel.vue'
+import CanalContactsPanel from '@/components/CanalContactsPanel.vue'
 import FormField from '@/components/FormField.vue'
 
 const props = defineProps<{ scope?: 'dashboard' | 'admin' }>()

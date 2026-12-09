@@ -40,6 +40,7 @@ import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { t } from '@/i18n'
+import { homePath } from '@/api/me'
 import { internalRedirect } from '@/utils/authRedirect'
 import { usePrivatePageHead } from '@/composables/usePrivatePageHead'
 import { provideFormValidation } from '@/composables/useFormValidation'
@@ -74,9 +75,9 @@ const redirect = internalRedirect(route.query.redirect)
 // Registrácia dostane to isté, aby človek bez účtu nestratil, odkiaľ prišiel.
 const authQuery = eventId ? { event: eventId } : redirect ? { redirect } : undefined
 
-function redirectTarget() {
+async function redirectTarget() {
   if (eventId) return `/prihlasenie/${eventId}`
-  return redirect ?? '/dashboard'
+  return redirect ?? await homePath()
 }
 
 async function submit() {
@@ -85,7 +86,7 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(form.value.email, form.value.password)
-    router.push(redirectTarget())
+    router.push(await redirectTarget())
   } catch (e: unknown) {
     const data = (e as { response?: { data?: { message?: string; code?: string } } })?.response?.data
     if (data?.code === 'email_not_verified') {
@@ -129,7 +130,7 @@ async function runGoogleLogin(termsAccepted: boolean) {
       id_token: pendingCredential,
       terms_accepted: termsAccepted || undefined,
     })
-    router.push(redirectTarget())
+    router.push(await redirectTarget())
   } catch (e: unknown) {
     const res = (e as { response?: { data?: { message?: string; code?: string } } })?.response
     if (res?.data?.code === 'terms_required') {

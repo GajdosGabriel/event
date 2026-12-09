@@ -11,4 +11,9 @@ return [
     'self_role_change' => 'You cannot change your own role in the canal.',
     'self_remove' => 'You cannot remove yourself from the team.',
     'primary_steward' => 'Only a portal administrator can remove or reassign the main manager who claimed the canal.',
+    'contacts_limit' => 'A canal can hold at most :limit contacts.',
+    'contacts_none' => 'The text contains no e-mail address.',
+    'contacts_ai_limit' => 'AI handles at most :limit addresses at once — split the list.',
+    'contacts_ai_failed' => 'Recognition failed. Please try again.',
+    'contacts_blocked' => 'Contact import is stopped for this canal. Please contact support.',
 ];

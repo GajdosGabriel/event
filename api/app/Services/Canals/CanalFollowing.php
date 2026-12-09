@@ -44,7 +44,14 @@ class CanalFollowing
             'confirmed_at' => now(),
         ]);
 
-        if ($subscription->wasRecentlyCreated) {
+        // Tiché sledovanie z importu: tlačidlom si e-maily vypýtal sám.
+        $wasSilent = (bool) $subscription->silent;
+
+        if ($wasSilent) {
+            $subscription->forceFill(['silent' => false, 'confirmed_at' => now()])->save();
+        }
+
+        if ($subscription->wasRecentlyCreated || $wasSilent) {
             $notification = new CanalFollowStarted($canal, $subscription);
 
             if ($locale) {
@@ -97,6 +104,28 @@ class CanalFollowing
                 'error' => $e->getMessage(),
             ]);
         }
+    }
+
+    /**
+     * Sledovanie z kontaktov kanála (CanalContacts): bez e-mailov. Existujúci
+     * odber ani výslovné odhlásenie neprepíše.
+     */
+    public function followSilently(Canal $canal, string $email): void
+    {
+        $email = mb_strtolower(trim($email));
+
+        if ($this->activeFor($canal->id, $email) !== null || $this->hasUnsubscribed($canal->id, $email)) {
+            return;
+        }
+
+        Subscription::query()->forceCreate([
+            'subscribable_type' => Canal::class,
+            'subscribable_id' => $canal->id,
+            'email' => $email,
+            'token' => Subscription::freshToken(),
+            'confirmed_at' => now(),
+            'silent' => true,
+        ]);
     }
 
     private function activeFor(int $canalId, string $email): ?Subscription

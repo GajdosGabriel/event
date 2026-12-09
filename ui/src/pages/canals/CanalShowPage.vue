@@ -100,6 +100,9 @@
             :manage-to="`${prefix}/canals/${canal.id}/edit#team`"
           />
 
+          <!-- Kontakty (členovia zboru): po registrácii kanál rovno sledujú. -->
+          <CanalContactsPanel v-if="scope === 'dashboard'" :canal-id="canal.id" />
+
           <!-- Widget na vlastný web organizátora. Len v dashboarde: je to
                nástroj pre majiteľa kanála, nie pre správu portálu. -->
           <EmbedSnippetPanel v-if="scope === 'dashboard'" :canal-id="canal.id" :canal-slug="canal.slug" />
@@ -260,6 +263,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showCanal, listCanalEvents, type CanalEventItem } from '@/api/canals'
 import { listFiles, type FileItem } from '@/api/files'
+import CanalContactsPanel from '@/components/CanalContactsPanel.vue'
 import CanalTeamPanel from '@/components/CanalTeamPanel.vue'
 import EmbedSnippetPanel from '@/components/EmbedSnippetPanel.vue'
 import ActionButton from '@/components/ActionButton.vue'

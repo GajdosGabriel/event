@@ -60,3 +60,23 @@ export async function mySubscriptions(): Promise<MySubscription[]> {
 export async function cancelMySubscription(id: number): Promise<void> {
   await http.delete(`/me/subscriptions/${id}`)
 }
+
+export async function isFollowingCanal(canalId: number): Promise<boolean> {
+  const { data } = await http.get(`/me/canals/${canalId}/follow`)
+  return data.following === true
+}
+
+export async function unfollowCanal(canalId: number): Promise<void> {
+  await http.delete(`/me/canals/${canalId}/follow`)
+}
+
+/** Kam po prihlásení bez cieľa: na stránku svojho zboru, inak na nástenku. */
+export async function homePath(): Promise<string> {
+  try {
+    const { data } = await http.get('/me/home')
+    return typeof data.path === 'string' ? data.path : '/dashboard'
+  } catch {
+    // Presmerovanie je pohodlie — nesmie zablokovať prihlásenie.
+    return '/dashboard'
+  }
+}

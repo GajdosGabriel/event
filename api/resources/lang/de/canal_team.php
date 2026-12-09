@@ -11,4 +11,9 @@ return [
     'self_role_change' => 'Sie können Ihre eigene Rolle im Kanal nicht ändern.',
     'self_remove' => 'Sie können sich nicht selbst aus dem Team entfernen.',
     'primary_steward' => 'Den Hauptverwalter, der den Kanal übernommen hat, kann nur ein Portaladministrator entfernen oder neu zuweisen.',
+    'contacts_limit' => 'Ein Kanal kann höchstens :limit Kontakte enthalten.',
+    'contacts_none' => 'Der Text enthält keine E-Mail-Adresse.',
+    'contacts_ai_limit' => 'Die KI verarbeitet höchstens :limit Adressen auf einmal – teilen Sie die Liste.',
+    'contacts_ai_failed' => 'Die Erkennung ist fehlgeschlagen. Bitte erneut versuchen.',
+    'contacts_blocked' => 'Der Kontaktimport ist für diesen Kanal gesperrt. Bitte wenden Sie sich an den Support.',
 ];

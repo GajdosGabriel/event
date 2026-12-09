@@ -50,7 +50,7 @@ class ResourceMerger
             // two different channels, so their links are united instead of compared (below).
             $supported = ['events', 'canal_venue'];
             if ($class === Canal::class) {
-                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach', 'persons'];
+                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach', 'persons', 'canal_contacts'];
                 // Neprijatá pozvánka na prevzatie ide s kanálom (nižšie); prijatá znamená,
                 // že kanál niekto spravuje, a zlúčenie nech posúdi človek.
                 if (! DB::table('canal_invitations')->where('canal_id', $sourceId)->whereNotNull('accepted_at')->exists()) {
@@ -123,6 +123,10 @@ class ResourceMerger
                 // (CanalOutreachSender::mayContact) sa počítajú podľa kanála.
                 $moved['canal_outreach'] = DB::table('canal_outreach')->where('canal_id', $sourceId)->lockForUpdate()->pluck('id')->all();
                 DB::table('canal_outreach')->where('canal_id', $sourceId)->update(['canal_id' => $targetId]);
+                // Kontakty idú s organizáciou; rovnaký odtlačok sa nezdvojí.
+                DB::table('canal_contacts')->insertOrIgnore(DB::table('canal_contacts')->where('canal_id', $sourceId)->get()
+                    ->map(fn ($row) => ['canal_id' => $targetId, 'email_hash' => $row->email_hash, 'name' => $row->name, 'created_at' => $row->created_at])->all());
+                DB::table('canal_contacts')->where('canal_id', $sourceId)->delete();
                 app(CanalEmails::class)->refresh($target);
                 $moved['canal_user'] = DB::table('canal_user')->where('canal_id', $sourceId)->get()->map(fn ($row) => (array) $row)->all();
                 DB::table('canal_user')->where('canal_id', $sourceId)->delete();

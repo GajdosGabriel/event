@@ -19,6 +19,7 @@ use App\Models\Traits\InteractsAsMessageable;
 use App\Models\Traits\ProtectsReferencedRecords;
 use App\Models\Traits\SanitizesHtmlBody;
 use App\Services\Canals\CanalRecipients;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
 
 class Canal extends Model implements Messageable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use AlwaysHasCoordinates, HasCheckedAttributes, HasCommonFilters, HasContentReview, HasFactory, HasFile, HasViews, InteractsAsMessageable, ProtectsReferencedRecords, SanitizesHtmlBody, SoftDeletes;
 
     /** Indexy dodáva migrácia `add_fulltext_search_indexes`. */
@@ -53,7 +54,7 @@ class Canal extends Model implements Messageable
      *
      * @var list<string>
      */
-    protected $hidden = ['email', 'email_verified_at', 'claimed_by_user_id', 'event_offer_disabled'];
+    protected $hidden = ['contacts_blocked_at', 'email', 'email_verified_at', 'claimed_by_user_id', 'event_offer_disabled'];
 
     protected $casts = [
         'name' => StringLength250::class,
@@ -62,7 +63,7 @@ class Canal extends Model implements Messageable
         'email_verified_at' => 'datetime',
         'event_offer_disabled' => 'boolean',
         'status' => ModelStatus::class,
-        'registration_source' => \App\Enums\RegistrationSource::class,
+        'registration_source' => RegistrationSource::class,
         'identity_mode' => CanalIdentityMode::class,
         'claimed_at' => 'datetime',
     ];
@@ -75,7 +76,7 @@ class Canal extends Model implements Messageable
 
     public function municipality()
     {
-        return $this->belongsTo(\App\Models\Municipality::class, 'municipality_id');
+        return $this->belongsTo(Municipality::class, 'municipality_id');
     }
 
     /**

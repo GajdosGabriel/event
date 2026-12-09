@@ -53,6 +53,7 @@ class ChatGPT
         private readonly PromptDuplicate $promptDuplicate = new PromptDuplicate,
         private readonly PromptPersons $promptPersons = new PromptPersons,
         private readonly PromptBulletin $promptBulletin = new PromptBulletin,
+        private readonly PromptContacts $promptContacts = new PromptContacts,
     ) {}
 
     /**
@@ -71,6 +72,23 @@ class ChatGPT
         ));
 
         return ['title' => $data['title'] ?? null, 'items' => array_values((array) ($data['items'] ?? []))];
+    }
+
+    /**
+     * Mená k značkám adries (ContactTextParser).
+     *
+     * @return list<array{id: int, name: ?string}>
+     */
+    public function extractContactNames(string $text): array
+    {
+        $data = $this->decodeJson($this->chatComplete(
+            0,
+            $this->promptContacts->prompt($this->sanitizeUtf8($text)),
+            $this->promptContacts->jsonSchema(),
+            timeout: 120,
+        ));
+
+        return array_values(array_filter((array) ($data['contacts'] ?? []), fn ($row) => is_array($row) && isset($row['id'])));
     }
 
     /**

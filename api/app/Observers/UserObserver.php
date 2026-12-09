@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\User;
 use App\Services\Account\AccountMailing;
+use App\Services\Canals\CanalContacts;
 use App\Services\Canals\CanalOwnerAccounts;
 use App\Services\SystemLog\Recorder;
 use App\Services\Users\PersonalCanalProvisioner;
@@ -26,6 +27,7 @@ class UserObserver
 
         if ($user->email_verified_at !== null) {
             $this->ensureVerifiedCanal($user);
+            app(CanalContacts::class)->attach($user);
         }
 
         app(AccountMailing::class)->syncContact($user->email);
@@ -48,6 +50,11 @@ class UserObserver
             // Účet z prihlášky / správy dostal kanál ešte neoverený — teraz
             // je jeho adresa overená aj v kanáloch, ktoré vlastní.
             app(CanalOwnerAccounts::class)->verified($user, except: $created);
+        }
+
+        // Kanály, ktoré túto adresu nahrali medzi kontakty.
+        if ($user->wasChanged(['email', 'email_verified_at'])) {
+            app(CanalContacts::class)->attach($user);
         }
 
         // Adresár v Accounte: štítky `user`/`verified` (pri zmene adresy aj

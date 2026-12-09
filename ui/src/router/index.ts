@@ -248,6 +248,8 @@ const router = createRouter({
         { path: 'ai-spotreba', name: 'admin-ai-usage', component: () => import('@/pages/admin/AdminAiUsagePage.vue') },
         // Weby organizácií, z ktorých sa na kliknutie načítajú oznamy.
         { path: 'zdroje-oznamov', name: 'admin-notice-sources', component: () => import('@/pages/admin/AdminNoticeSourcesPage.vue') },
+        // Dohľad nad kontaktmi kanálov a žiadosti o výmaz.
+        { path: 'kontakty', name: 'admin-contacts', component: () => import('@/pages/admin/AdminContactsPage.vue') },
         // Denník udalostí — maily, prihlásenia, importy, cron.
         { path: 'dennik', name: 'admin-system-logs', component: () => import('@/pages/admin/AdminSystemLogsPage.vue') },
         // Všetky vstupenky/rezervácie a otázky z publika naprieč podujatiami.

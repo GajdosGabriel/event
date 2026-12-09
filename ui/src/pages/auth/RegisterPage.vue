@@ -60,6 +60,7 @@ import { register } from '@/api/auth'
 import { showPublicEvent } from '@/api/events'
 import { useAuthStore } from '@/stores/auth'
 import { t } from '@/i18n'
+import { homePath } from '@/api/me'
 import { internalRedirect, rememberRedirect } from '@/utils/authRedirect'
 import { usePrivatePageHead } from '@/composables/usePrivatePageHead'
 import { provideFormValidation } from '@/composables/useFormValidation'
@@ -198,7 +199,7 @@ async function onGoogleCredential(credential: string) {
   try {
     await auth.socialLogin('register', 'google', { id_token: credential, terms_accepted: true })
     // Google e-mail overil — na akciu sa hlási hneď.
-    router.push(eventId ? { name: 'event-signup', params: { id: eventId } } : redirect ?? '/dashboard')
+    router.push(eventId ? { name: 'event-signup', params: { id: eventId } } : redirect ?? await homePath())
   } catch (e: unknown) {
     error.value = (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? t('auth.register.failed')
   } finally {

@@ -89,6 +89,8 @@ $artisan('app:events-send-reminders')->everyTenMinutes();
 // Súhrn nových akcií pre sledovateľov kanála. Štvrťhodina stačí a zbiera
 // hromadné zverejnenia (import, séria) do jedného e-mailu.
 $artisan('app:canal-followers-notify')->everyFifteenMinutes()->withoutOverlapping(10);
+// Nahrané kontakty bez registrácie sa po roku mažú (CanalContacts::prune).
+$artisan('app:canal-contacts-prune')->dailyAt('03:40')->withoutOverlapping(10);
 // To isté pre sledovateľov osôb.
 $artisan('app:person-followers-notify')->everyFifteenMinutes()->withoutOverlapping(10);
 $artisan('app:registrations-expire-pending')->everyTenMinutes();
