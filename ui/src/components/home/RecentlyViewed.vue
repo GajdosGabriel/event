@@ -1,6 +1,6 @@
 <template>
-  <!-- Zámerne nenápadné: skratka pre toho, kto sa vracia, a hľadanie
-       organizátora pod lupou. -->
+  <!-- Zámerne nenápadné: skratka pre toho, kto sa vracia, kanály, ktoré
+       sleduje, a hľadanie organizátora pod lupou. -->
   <nav
     :aria-label="t('public.recent.title')"
     class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
@@ -8,7 +8,7 @@
   >
     <span class="text-xs text-slate-400" :class="{ grow: variant === 'panel' }">{{ t('public.recent.title') }}</span>
     <span
-      v-for="canal in canals"
+      v-for="canal in recent"
       :key="canal.id"
       class="flex min-w-0 items-center gap-1"
       :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
@@ -26,6 +26,23 @@
         @click="forget(canal.id)"
       >×</button>
     </span>
+    <template v-if="followed.length">
+      <span class="text-xs text-slate-400" :class="{ 'order-1 mt-1 w-full': variant === 'panel' }">{{ t('public.recent.followed') }}</span>
+      <RouterLink
+        v-for="canal in shownFollowed"
+        :key="canal.id"
+        :to="canal.path"
+        :title="canal.name"
+        class="truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
+        :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
+      >{{ canal.name }}</RouterLink>
+      <RouterLink
+        v-if="followed.length > shownFollowed.length"
+        to="/dashboard/moje-listky"
+        class="text-xs text-slate-400 no-underline hover:text-blue-700 hover:underline"
+        :class="{ 'order-1 w-full': variant === 'panel' }"
+      >{{ t('public.recent.allFollowed') }} ({{ followed.length }})</RouterLink>
+    </template>
     <button
       type="button"
       class="ml-auto p-1 text-slate-400 hover:text-slate-700"
@@ -81,9 +98,10 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchCanalsPublic } from '@/api/canals'
+import { useFollowedCanals } from '@/composables/useFollowedCanals'
 import { useRecentViews } from '@/composables/useRecentViews'
 import { publicCanalPath } from '@/utils/publicUrl'
 import { useI18n } from '@/i18n'
@@ -95,6 +113,11 @@ defineProps<{
 
 const { t } = useI18n()
 const { canals, forget } = useRecentViews()
+const { followed } = useFollowedCanals()
+
+const shownFollowed = computed(() => followed.value.slice(0, 5))
+// Sledovaný kanál sa medzi naposledy pozretými neopakuje.
+const recent = computed(() => canals.value.filter(canal => !shownFollowed.value.some(f => f.id === canal.id)))
 
 const open = ref(false)
 const query = ref('')

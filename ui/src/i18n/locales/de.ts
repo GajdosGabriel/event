@@ -1051,6 +1051,8 @@ const de: Messages = {
       search: 'Organisation suchen',
       placeholder: 'Name der Organisation…',
       empty: 'Nichts gefunden',
+      followed: 'Sie folgen',
+      allFollowed: 'Alle gefolgten',
     },
     canal: {
       loadFailed: 'Kanal konnte nicht geladen werden',

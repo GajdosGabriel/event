@@ -108,7 +108,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, defineComponent, h } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n } from '@/i18n'
 
@@ -122,6 +122,7 @@ const props = withDefaults(defineProps<{
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const { t } = useI18n()
 const open = ref(false)
 const canalsOpen = ref(false)
@@ -161,7 +162,11 @@ const navLinks = computed(() => {
 
   links.push({ to: '/', label: t('nav.public'), icon: IconGlobe })
 
-  return links
+  // Odkaz na časť, v ktorej človek práve je, by bol nadbytočný.
+  const section = route.path.split('/')[1]
+  const current = section === 'admin' || section === 'dashboard' ? `/${section}` : '/'
+
+  return links.filter((link) => link.to !== current)
 })
 
 /**

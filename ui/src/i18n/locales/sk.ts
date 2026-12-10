@@ -1108,6 +1108,8 @@ const sk = {
       search: 'Hľadať organizáciu',
       placeholder: 'Názov organizácie…',
       empty: 'Nič sa nenašlo',
+      followed: 'Sledujete',
+      allFollowed: 'Všetky sledované',
     },
     canal: {
       loadFailed: 'Kanál sa nepodarilo načítať',

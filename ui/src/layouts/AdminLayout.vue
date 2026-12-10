@@ -2,9 +2,11 @@
   <div class="layout-shell admin-layout" :class="{ collapsed }">
     <aside class="aside" :class="{ 'more-open': moreOpen }">
       <RouterLink to="/admin" class="aside-brand">
+        <!-- Rovnaké logo ako vo verejnej časti; do zbaleného panela sa nápis
+             nezmestí, tam zostáva len znak. -->
         <BrandMark class="brand-mark" />
         <span class="brand-copy">
-          <strong>tixio<span class="text-rose-400">.</span></strong>
+          <BrandLogo />
           <small>{{ t('nav.admin') }}</small>
         </span>
       </RouterLink>
@@ -128,6 +130,7 @@ import UserDropdown from '@/components/UserDropdown.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
 import MunicipalityAside from '@/components/MunicipalityAside.vue'
 import LangSwitcher from '@/components/LangSwitcher.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 import BrandMark from '@/components/BrandMark.vue'
 import { useI18n, type MessageKey } from '@/i18n'
 import { useAreaHead } from '@/composables/useAreaHead'
@@ -318,10 +321,9 @@ const munResource = computed(() => {
 .aside-brand {
   @apply flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-white no-underline hover:bg-amber-200/12 overflow-hidden;
 }
-.brand-mark { @apply size-10 shrink-0 rounded-lg shadow-sm ring-1 ring-white/20; }
+.brand-mark { @apply hidden size-9 shrink-0 rounded-lg shadow-sm ring-1 ring-white/20; }
 .brand-copy { @apply min-w-0 overflow-hidden transition-all duration-200; }
-.brand-copy strong { @apply block truncate text-sm leading-tight text-white; }
-.brand-copy small { @apply mt-0.5 block text-xs text-amber-100/70; }
+.brand-copy small { @apply mt-1 block truncate text-xs text-amber-100/70; }
 
 .aside-nav { @apply mt-3 flex flex-col gap-0.5; }
 .nav-links { @apply flex flex-col gap-0.5; }
@@ -355,7 +357,9 @@ const munResource = computed(() => {
 .toggle-icon { @apply h-4 w-4 transition-transform duration-200; }
 
 /* Collapsed state */
-.collapsed .brand-copy { @apply w-0 opacity-0; }
+.collapsed .aside-brand { @apply justify-center px-0; }
+.collapsed .brand-mark { @apply block; }
+.collapsed .brand-copy { @apply hidden; }
 .collapsed .nav-label { @apply w-0 opacity-0; }
 .collapsed .aside-link { @apply justify-center px-2; }
 .collapsed .toggle-btn { @apply justify-center; }

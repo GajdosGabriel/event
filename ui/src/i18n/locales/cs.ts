@@ -1050,6 +1050,8 @@ const cs: Messages = {
       search: 'Hledat organizaci',
       placeholder: 'Název organizace…',
       empty: 'Nic se nenašlo',
+      followed: 'Sledujete',
+      allFollowed: 'Všichni sledovaní',
     },
     canal: {
       loadFailed: 'Kanál se nepodařilo načíst',
