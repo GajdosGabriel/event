@@ -75,7 +75,7 @@ class CanalContactOfferTest extends TestCase
 
         $this->assertOfferTo('zbor@ecav.test');
         $this->assertNotNull($event->fresh()->takeover_notified_at);
-        // Kanál zo včerajšieho importu: e-mail hovorí aj o vytvorení kanála.
+        // Kanál zo včerajšieho importu: ide o prvý kontakt (nový kanál).
         Notification::assertSentOnDemand(CanalEventPublishedOffer::class, fn (CanalEventPublishedOffer $n) => $n->isNewCanal());
     }
 

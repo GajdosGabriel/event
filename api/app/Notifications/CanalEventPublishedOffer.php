@@ -14,8 +14,9 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Kontaktu nespravovaného kanála: zverejnili sme jeho akciu, kanál si môže
- * prevziať (App\Services\Canals\CanalEventOffer). Pri prvej akcii nového
- * kanála e-mail hovorí aj o vytvorení kanála.
+ * prevziať (App\Services\Canals\CanalEventOffer). E-mail oznamuje podujatie,
+ * o založení kanála nehovorí; pri prvej akcii nového kanála len pridá odkaz
+ * pre organizátorov.
  *
  * Technický e-mail, nie kampaň: nedá sa odhlásiť (bez odkazu aj bez hlavičky
  * List-Unsubscribe). Ide cez Account messaging (keď je zapnutý),
@@ -56,16 +57,13 @@ class CanalEventPublishedOffer extends Notification implements ShouldQueue
         $this->event->loadMissing(['canal', 'venue']);
 
         $event = MailText::name($this->event->name) ?: __('mail.common.event_fallback');
-        $canal = $this->event->canal?->name ?? __('mail.canal_invitation.canal_fallback');
         $url = rtrim((string) config('app.frontend_url'), '/').'/pozvanka/'.$this->invitation->token;
         $when = MailText::range($this->event->start_at, $this->event->end_at);
-        $variant = $this->newCanal ? 'new_canal' : 'new_event';
-        $replace = ['event' => $event, 'canal' => $canal, 'site' => (string) config('app.name')];
 
         $mail = (new MailMessage)
-            ->subject(__('mail.canal_event_offer.'.$variant.'.subject', [...$replace, 'event' => MailText::subjectName($event)]))
+            ->subject(__('mail.canal_event_offer.subject', ['event' => MailText::subjectName($event)]))
             ->greeting(__('mail.common.greeting'))
-            ->line(__('mail.canal_event_offer.'.$variant.'.intro', $replace));
+            ->line(__('mail.canal_event_offer.intro', ['event' => $event, 'site' => (string) config('app.name')]));
 
         if ($when) {
             $mail->line(__('mail.canal_event_offer.when', ['when' => $when]));

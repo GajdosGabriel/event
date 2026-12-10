@@ -568,14 +568,8 @@ return [
     ],
 
     'canal_event_offer' => [
-        'new_event' => [
-            'subject' => 'Wir haben Ihre Veranstaltung „:event“ veröffentlicht',
-            'intro' => 'Auf dem Portal :site haben wir die Veranstaltung **„:event“** im Kanal **„:canal“** veröffentlicht, der noch von niemandem verwaltet wird.',
-        ],
-        'new_canal' => [
-            'subject' => 'Wir haben Ihren Kanal „:canal“ erstellt und „:event“ veröffentlicht',
-            'intro' => 'Auf dem Portal :site haben wir für Sie den Kanal **„:canal“** erstellt und darin die Veranstaltung **„:event“** veröffentlicht. Der Kanal wird noch von niemandem verwaltet.',
-        ],
+        'subject' => 'Wir haben Ihre Veranstaltung „:event“ veröffentlicht',
+        'intro' => 'Auf dem Portal :site haben wir die Veranstaltung **„:event“** veröffentlicht.',
         'when' => 'Termin: :when',
         'where' => 'Ort: :where',
         'event_link' => 'Veranstaltung: :url',

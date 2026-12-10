@@ -11,8 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Technický e-mail kontaktu nespravovaného kanála: zverejnili sme jeho akciu
- * (pri prvej akcii nového kanála aj „vytvorili sme váš kanál") a kanál si
- * môže prevziať.
+ * a kanál si môže prevziať.
  *
  * Nejde cez Account Emailing (kampane), ale ako ostatné e-maily na kontakt
  * kanála cez CanalTakeover: rovnaký výber adresy (kanál, záložne akcia),
@@ -151,13 +150,14 @@ class CanalEventOffer
     }
 
     /**
-     * Adresa na doméne (alebo jej subdoméne) zo zoznamu
-     * `canals.event_offer_excluded_domains` — zdroje importu s množstvom akcií,
-     * ktorým by šiel e-mail pri každej z nich.
+     * Adresa vylúčená zoznamom `canals.event_offer_excluded_domains` — zdroje
+     * importu s množstvom akcií, ktorým by šiel e-mail pri každej z nich.
+     * Položka s `@` vylučuje len presnú adresu, bez `@` celú doménu aj subdomény.
      */
     public static function excludedDomain(?string $email): bool
     {
-        $domain = mb_strtolower((string) substr(strrchr((string) $email, '@') ?: '', 1));
+        $address = mb_strtolower(trim((string) $email));
+        $domain = (string) substr(strrchr($address, '@') ?: '', 1);
 
         if ($domain === '') {
             return false;
@@ -166,7 +166,15 @@ class CanalEventOffer
         foreach ((array) config('canals.event_offer_excluded_domains', []) as $excluded) {
             $excluded = mb_strtolower(trim((string) $excluded));
 
-            if ($excluded !== '' && ($domain === $excluded || str_ends_with($domain, '.'.$excluded))) {
+            if ($excluded === '') {
+                continue;
+            }
+
+            $matches = str_contains($excluded, '@')
+                ? $address === $excluded
+                : $domain === $excluded || str_ends_with($domain, '.'.$excluded);
+
+            if ($matches) {
                 return true;
             }
         }

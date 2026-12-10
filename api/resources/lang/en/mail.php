@@ -569,14 +569,8 @@ return [
     ],
 
     'canal_event_offer' => [
-        'new_event' => [
-            'subject' => 'We have published your event ":event"',
-            'intro' => 'On :site we have published the event **":event"** under the channel **":canal"**, which nobody manages yet.',
-        ],
-        'new_canal' => [
-            'subject' => 'We have created your channel ":canal" and published ":event"',
-            'intro' => 'On :site we have created the channel **":canal"** for you and published the event **":event"** in it. Nobody manages the channel yet.',
-        ],
+        'subject' => 'We have published your event ":event"',
+        'intro' => 'On :site we have published the event **":event"**.',
         'when' => 'Date: :when',
         'where' => 'Venue: :where',
         'event_link' => 'Event: :url',

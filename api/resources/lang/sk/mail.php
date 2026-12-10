@@ -603,14 +603,8 @@ return [
     ],
 
     'canal_event_offer' => [
-        'new_event' => [
-            'subject' => 'Zverejnili sme vaše podujatie „:event“',
-            'intro' => 'Na portáli :site sme zverejnili podujatie **„:event“** pod kanálom **„:canal“**, ktorý zatiaľ nikto nespravuje.',
-        ],
-        'new_canal' => [
-            'subject' => 'Zverejnili sme vaše podujatie „:event“ v novom kanáli „:canal“',
-            'intro' => 'Na portáli :site sme zverejnili podujatie **„:event“**. Založili sme preň kanál **„:canal“**, ktorý zatiaľ nikto nespravuje.',
-        ],
+        'subject' => 'Zverejnili sme vaše podujatie „:event“',
+        'intro' => 'Na portáli :site sme zverejnili podujatie **„:event“**.',
         'when' => 'Termín: :when',
         'where' => 'Miesto: :where',
         'event_link' => 'Podujatie: :url',

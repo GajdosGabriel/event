@@ -73,7 +73,7 @@ class CanalEventOfferTest extends TestCase
     }
 
     #[Test]
-    public function first_event_of_a_new_canal_says_the_canal_was_created(): void
+    public function only_the_first_event_of_a_new_canal_counts_as_new(): void
     {
         $canal = $this->importedCanal();
 
@@ -187,8 +187,10 @@ class CanalEventOfferTest extends TestCase
         $this->publish($this->importedCanal(['email' => 'reporter@tkkbs.sk']));
         $this->publish($this->importedCanal(['email' => 'info@vyveska.sk']));
         $this->publish($this->importedCanal(['email' => 'redakcia@www.vyveska.sk']));
-        // ECAV ako zdroj má vypnutý prepínač v kanáli, nie celú doménu.
-        $this->publish($this->importedCanal(['email' => 'media@ecav.sk', 'event_offer_disabled' => true]));
+        // Z ecav.sk je vylúčená len adresa zdroja — aj bez prepínača v kanáli
+        // a aj keď je len záložným kontaktom akcie.
+        $this->publish($this->importedCanal(['email' => 'Media@ECAV.sk']));
+        $this->publish($this->importedCanal(['email' => null]), ['email' => 'media@ecav.sk']);
 
         Notification::assertSentOnDemandTimes(CanalEventPublishedOffer::class, 0);
 
@@ -229,8 +231,9 @@ class CanalEventOfferTest extends TestCase
             $mail = $n->toMail($to);
             $text = implode("\n", [...$mail->introLines, ...$mail->outroLines]);
 
-            $this->assertStringContainsString('v novom kanáli', (string) $mail->subject);
-            $this->assertStringContainsString('Farnosť Lamač', $text);
+            // Oznamuje podujatie, nie založenie kanála — aj pri novom kanáli.
+            $this->assertSame('Zverejnili sme vaše podujatie „Adventný koncert“', $mail->subject);
+            $this->assertStringNotContainsString('Založili sme', $text);
             $this->assertStringContainsString('/pozvanka/', (string) $mail->actionUrl);
             $this->assertStringNotContainsString('email/unsubscribe', $text);
             $this->assertStringContainsString('/pre-organizatorov', $text);
