@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\ContentReview;
+use App\Notifications\Channels\BellChannel;
+use App\Services\Publishing\PublishReadiness;
 use App\Support\DashboardUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,17 +42,17 @@ class ContentReviewNotice extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return [\App\Notifications\Channels\BellChannel::class, 'mail'];
+        return [BellChannel::class, 'mail'];
     }
 
     public function toBell(object $notifiable): array
     {
-        return ['message' => __('mail.content_review.subject', ['name' => $this->subject->name]), 'link' => \App\Support\DashboardUrl::edit($this->subject)];
+        return ['message' => __('mail.content_review.subject', ['name' => $this->subject->name]), 'link' => DashboardUrl::edit($this->subject)];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $alias = app(\App\Services\Publishing\PublishReadiness::class)->aliasFor($this->subject) ?? 'event';
+        $alias = app(PublishReadiness::class)->aliasFor($this->subject) ?? 'event';
         $type = __('mail.content_review.types.'.$alias);
         $name = trim((string) ($this->subject->name ?? ''));
 
@@ -66,7 +68,7 @@ class ContentReviewNotice extends Notification implements ShouldQueue
         foreach (array_slice($this->issues, 0, 3) as $issue) {
             $quote = trim((string) ($issue['quote'] ?? ''));
 
-            $mail->line('• '.$issue['message'].($quote !== '' ? ' — *„'.$quote.'"*' : ''));
+            $mail->line('• '.$issue['message'].($quote !== '' ? ' — *„'.$quote.'“*' : ''));
         }
 
         $url = $this->editUrl();
