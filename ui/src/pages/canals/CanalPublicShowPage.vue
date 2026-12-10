@@ -181,8 +181,11 @@ import { useBodyHtml } from '@/composables/useBodyHtml'
 import { useI18n, localeTag } from '@/i18n'
 import { useViewBeacon } from '@/composables/useViewBeacon'
 import { forgetCanal, rememberCanal } from '@/composables/useRecentViews'
+import { markCanalSeen } from '@/api/me'
+import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 // Výsledok odkazu na overenie kontaktu (CanalContactVerifier). Odloží sa hneď —
@@ -241,6 +244,8 @@ onMounted(async () => {
     canal.value = await showCanalPublic(id)
     viewBeacon.start(canal.value.id)
     rememberCanal(canal.value)
+    // Zlyhanie nevadí — nanajvýš bude počet nových svietiť do ďalšej návštevy.
+    if (auth.isAuthenticated) markCanalSeen(canal.value.id).catch(() => {})
 
     const canonicalPath = publicCanalPath(canal.value)
     if (route.path !== canonicalPath) {

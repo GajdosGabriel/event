@@ -1,0 +1,1 @@
+import{L as e,P as t}from"./i18n-DuQb9ebd.js";function n(n){e(()=>window.addEventListener(`keydown`,n)),t(()=>window.removeEventListener(`keydown`,n))}export{n as t};

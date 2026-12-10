@@ -33,9 +33,15 @@
         :key="canal.id"
         :to="canal.path"
         :title="canal.name"
-        class="truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
+        class="flex min-w-0 items-center gap-2 text-slate-700 no-underline hover:text-blue-700"
         :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
-      >{{ canal.name }}</RouterLink>
+      >
+        <span class="grow truncate" :class="{ 'font-semibold': canal.newEvents }">{{ canal.name }}</span>
+        <span
+          v-if="canal.newEvents"
+          class="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700"
+        >{{ plural('public.recent.fresh', canal.newEvents) }}</span>
+      </RouterLink>
       <RouterLink
         v-if="followed.length > shownFollowed.length"
         to="/dashboard/moje-listky"
@@ -104,7 +110,7 @@ import { searchCanalsPublic } from '@/api/canals'
 import { useFollowedCanals } from '@/composables/useFollowedCanals'
 import { useRecentViews } from '@/composables/useRecentViews'
 import { publicCanalPath } from '@/utils/publicUrl'
-import { useI18n } from '@/i18n'
+import { plural, useI18n } from '@/i18n'
 
 defineProps<{
   /** `panel` do bočného stĺpca, `strip` jeden riadok na úzkych obrazovkách. */

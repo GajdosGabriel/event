@@ -1053,6 +1053,7 @@ const en: Messages = {
       empty: 'Nothing found',
       followed: 'Following',
       allFollowed: 'All followed',
+      fresh: { one: '{n} new', few: '{n} new', many: '{n} new' },
     },
     canal: {
       loadFailed: 'The channel could not be loaded',
@@ -1800,7 +1801,7 @@ const en: Messages = {
     fields: {
       eventOfferDisabled: 'Do not send technical emails about published events',
       eventOfferDisabledHint: 'The channel contact will not get an email offering takeover for every published event. For import sources with very many events.',
-      eventOfferDomainExcluded: 'The channel contact is on an import source domain (vyveska.sk, tkkbs.sk) — it gets no event emails even without this box ticked.',
+      eventOfferDomainExcluded: 'The channel contact belongs to an import source (vyveska.sk, tkkbs.sk, media@ecav.sk) — it gets no event emails even without this box ticked.',
       name: 'Name',
       titlePrefix: 'Name prefix',
       titlePrefixPlaceholder: 'e.g. Company',

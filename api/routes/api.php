@@ -448,6 +448,7 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
     Route::get('home', [MeCanalFollowController::class, 'home'])->name('home');
     Route::get('canals/{canal}/follow', [MeCanalFollowController::class, 'show'])->name('canals.follow.show');
     Route::delete('canals/{canal}/follow', [MeCanalFollowController::class, 'destroy'])->name('canals.follow.destroy');
+    Route::post('canals/{canal}/seen', [MeCanalFollowController::class, 'seen'])->name('canals.seen');
 });
 
 Route::prefix('dashboard')->name('dashboard.')->middleware('auth:sanctum')->group(function () {

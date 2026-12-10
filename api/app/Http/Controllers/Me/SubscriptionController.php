@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Me;
 
+use App\Enums\ModelStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Canal;
+use App\Models\Event;
 use App\Models\Subscription;
 use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * Odbery „daj mi vedieť", ktoré účet vytvoril.
@@ -28,8 +32,12 @@ class SubscriptionController extends Controller
         $subscriptions = $this->ownQuery($request)
             ->with('subscribable')
             ->latest('id')
-            ->get()
-            ->map(fn (Subscription $subscription) => $this->present($subscription))
+            ->get();
+
+        $newEvents = $this->newEventCounts($subscriptions);
+
+        $subscriptions = $subscriptions
+            ->map(fn (Subscription $subscription) => $this->present($subscription, $newEvents))
             ->values();
 
         return response()->json(['data' => $subscriptions]);
@@ -63,13 +71,49 @@ class SubscriptionController extends Controller
     }
 
     /**
+     * Koľko príspevkov (podujatí a oznamov) pribudlo v sledovaných kanáloch od
+     * poslednej návštevy kanála, kým ju účet nemá, od začiatku sledovania.
+     * Skončené sa nerátajú — upozorňovať na to, čo už bolo, nemá zmysel.
+     *
+     * @param  Collection<int, Subscription>  $subscriptions
+     * @return Collection<int, int> id kanála => počet
+     */
+    private function newEventCounts(Collection $subscriptions): Collection
+    {
+        $canals = $subscriptions->where('subscribable_type', Canal::class);
+
+        if ($canals->isEmpty()) {
+            return collect();
+        }
+
+        return Event::query()
+            ->where('status', ModelStatus::Published->value)
+            ->where(function (Builder $query) {
+                $query->where('end_at', '>=', now())
+                    ->orWhere(fn (Builder $q) => $q->whereNull('end_at')
+                        ->where(fn (Builder $start) => $start->whereNull('start_at')->orWhere('start_at', '>=', today())));
+            })
+            ->where(function (Builder $query) use ($canals) {
+                foreach ($canals as $subscription) {
+                    $query->orWhere(fn (Builder $q) => $q
+                        ->where('canal_id', $subscription->subscribable_id)
+                        ->where('published_at', '>', $subscription->seen_at ?? $subscription->created_at));
+                }
+            })
+            ->selectRaw('canal_id, count(*) as total')
+            ->groupBy('canal_id')
+            ->pluck('total', 'canal_id');
+    }
+
+    /**
      * Odber sám o sebe je len adresa a token — pre výpis treba vedieť, čoho sa
      * týka. Cieľ je morph (podujatie, kanál alebo osoba), takže tvar zjednocujeme
      * tu a nie v resource triede pre každý typ zvlášť.
      *
+     * @param  Collection<int, int>  $newEvents
      * @return array<string, mixed>
      */
-    private function present(Subscription $subscription): array
+    private function present(Subscription $subscription, Collection $newEvents): array
     {
         $target = $subscription->subscribable;
         $alias = array_search($subscription->subscribable_type, Subscription::TARGETS, true) ?: null;
@@ -78,6 +122,7 @@ class SubscriptionController extends Controller
             'id' => $subscription->id,
             'type' => $alias,
             'created_at' => $subscription->created_at,
+            'new_events' => $alias === 'canal' ? (int) $newEvents->get($subscription->subscribable_id, 0) : 0,
             'target' => $target === null ? null : [
                 'id' => $target->getKey(),
                 'name' => $target->name ?? null,

@@ -45,6 +45,7 @@ class Subscription extends Model
     protected $casts = [
         'confirmed_at' => 'datetime',
         'notified_at' => 'datetime',
+        'seen_at' => 'datetime',
         'unsubscribed_at' => 'datetime',
         'silent' => 'boolean',
     ];

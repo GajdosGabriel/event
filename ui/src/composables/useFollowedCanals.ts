@@ -6,6 +6,7 @@ export interface FollowedCanal {
   id: number
   name: string
   path: string
+  newEvents: number
 }
 
 // Modul na homepage je v stránke dvakrát (pás aj panel) — obe inštancie sa
@@ -18,7 +19,7 @@ function load() {
   return pending
 }
 
-/** Kanály, ktoré sleduje prihlásený účet, od najnovšie sledovaného. */
+/** Sledované kanály: najprv tie s novými príspevkami, inak od najnovšie sledovaného. */
 export function useFollowedCanals() {
   const auth = useAuthStore()
   const followed = ref<FollowedCanal[]>([])
@@ -29,12 +30,12 @@ export function useFollowedCanals() {
       return
     }
     try {
-      followed.value = (await load()).flatMap(({ type, target }) =>
+      followed.value = (await load()).flatMap(({ type, target, newEvents }) =>
         type === 'canal' && target?.name && target.url
           // API posiela absolútnu adresu, router potrebuje len cestu.
-          ? [{ id: target.id, name: target.name, path: new URL(target.url, window.location.origin).pathname }]
+          ? [{ id: target.id, name: target.name, path: new URL(target.url, window.location.origin).pathname, newEvents }]
           : [],
-      )
+      ).sort((a, b) => Number(b.newEvents > 0) - Number(a.newEvents > 0))
     } catch {
       // Skratka je doplnok — bez nej stránka funguje ďalej.
       followed.value = []

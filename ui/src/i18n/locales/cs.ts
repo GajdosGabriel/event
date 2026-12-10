@@ -1052,6 +1052,7 @@ const cs: Messages = {
       empty: 'Nic se nenašlo',
       followed: 'Sledujete',
       allFollowed: 'Všichni sledovaní',
+      fresh: { one: '{n} nový', few: '{n} nové', many: '{n} nových' },
     },
     canal: {
       loadFailed: 'Kanál se nepodařilo načíst',
@@ -1799,7 +1800,7 @@ const cs: Messages = {
     fields: {
       eventOfferDisabled: 'Neposílat technické e-maily o zveřejněných akcích',
       eventOfferDisabledHint: 'Kontakt kanálu nedostane e-mail s nabídkou převzetí při každé zveřejněné akci. Pro zdroje importu s množstvím akcí.',
-      eventOfferDomainExcluded: 'Kontakt kanálu je na doméně zdroje importu (vyveska.sk, tkkbs.sk) — e-mail o akcích mu nechodí ani bez zaškrtnutí.',
+      eventOfferDomainExcluded: 'Kontakt kanálu patří zdroji importu (vyveska.sk, tkkbs.sk, media@ecav.sk) — e-mail o akcích mu nechodí ani bez zaškrtnutí.',
       name: 'Název',
       titlePrefix: 'Předpona názvu',
       titlePrefixPlaceholder: 'např. Společnost',

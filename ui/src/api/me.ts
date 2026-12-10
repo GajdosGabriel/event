@@ -7,6 +7,8 @@ export interface MySubscription {
   id: number
   type: 'event' | 'canal' | 'person' | null
   createdAt: string | null
+  /** Pri kanáli počet príspevkov od poslednej návštevy, inak 0. */
+  newEvents: number
   target: {
     id: number
     name: string | null
@@ -45,6 +47,7 @@ export async function mySubscriptions(): Promise<MySubscription[]> {
       id: raw['id'] as number,
       type: (raw['type'] as MySubscription['type']) ?? null,
       createdAt: (raw['created_at'] as string) ?? null,
+      newEvents: (raw['new_events'] as number) ?? 0,
       target: target
         ? {
             id: target['id'] as number,
@@ -68,6 +71,11 @@ export async function isFollowingCanal(canalId: number): Promise<boolean> {
 
 export async function unfollowCanal(canalId: number): Promise<void> {
   await http.delete(`/me/canals/${canalId}/follow`)
+}
+
+/** Otvorený kanál: doterajšie príspevky už sledovateľovi nesvietia ako nové. */
+export async function markCanalSeen(canalId: number): Promise<void> {
+  await http.post(`/me/canals/${canalId}/seen`)
 }
 
 /** Kam po prihlásení bez cieľa: na stránku svojho zboru, inak na nástenku. */

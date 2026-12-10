@@ -27,6 +27,14 @@ class CanalFollowController extends Controller
         return response()->json(['following' => false]);
     }
 
+    /** Sledovateľ si otvoril kanál — doterajšie príspevky už nie sú nové. */
+    public function seen(Request $request, Canal $canal): JsonResponse
+    {
+        $this->query($request)->where('subscribable_id', $canal->id)->update(['seen_at' => now()]);
+
+        return response()->json(['status' => 'ok']);
+    }
+
     /**
      * Kam po prihlásení, keď človek nikam konkrétne nemieril. `null` = nástenka.
      * Platí len pre toho, koho kanál nahral medzi kontakty (tiché sledovanie)

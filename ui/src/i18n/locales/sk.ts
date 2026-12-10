@@ -1110,6 +1110,7 @@ const sk = {
       empty: 'Nič sa nenašlo',
       followed: 'Sledujete',
       allFollowed: 'Všetky sledované',
+      fresh: { one: '{n} nový', few: '{n} nové', many: '{n} nových' },
     },
     canal: {
       loadFailed: 'Kanál sa nepodarilo načítať',
@@ -1878,7 +1879,7 @@ const sk = {
     fields: {
       eventOfferDisabled: 'Neposielať technické e-maily o zverejnených akciách',
       eventOfferDisabledHint: 'Kontakt kanála nedostane e-mail s ponukou prevzatia pri každej zverejnenej akcii. Pre zdroje importu s množstvom akcií.',
-      eventOfferDomainExcluded: 'Kontakt kanála je na doméne zdroja importu (vyveska.sk, tkkbs.sk) — e-mail o akciách mu nechodí ani bez zaškrtnutia.',
+      eventOfferDomainExcluded: 'Kontakt kanála patrí zdroju importu (vyveska.sk, tkkbs.sk, media@ecav.sk) — e-mail o akciách mu nechodí ani bez zaškrtnutia.',
       name: 'Názov',
       titlePrefix: 'Predpona názvu',
       titlePrefixPlaceholder: 'napr. Spoločnosť',
