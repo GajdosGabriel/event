@@ -49,7 +49,8 @@ class SitemapController extends Controller
 
         return response($xml, 200)
             ->header('Content-Type', 'application/xml; charset=utf-8')
-            ->header('Cache-Control', 'public, max-age=3600');
+            ->header('Cache-Control', 'public, max-age=3600')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     private function build(): string
@@ -80,9 +81,8 @@ class SitemapController extends Controller
     private function events()
     {
         return $this->publishedUpcomingEvents()
-            ->with(['canal:id,slug,name'])
             ->orderBy('start_at')
-            ->get()
+            ->get(['events.id', 'events.slug', 'events.name', 'events.updated_at'])
             ->map(fn (Event $event) => $this->url(
                 PublicUrl::event($event),
                 $event->updated_at,
@@ -101,10 +101,9 @@ class SitemapController extends Controller
     {
         return EventTimeframe::past(Event::query()->regular(), 'events')
             ->whereIn('events.status', ModelStatus::publiclyReadableValues())
-            ->with(['canal:id,slug,name'])
             ->orderByDesc('events.start_at')
             ->limit(self::PAST_LIMIT)
-            ->get()
+            ->get(['events.id', 'events.slug', 'events.name', 'events.updated_at'])
             ->map(fn (Event $event) => $this->url(
                 PublicUrl::event($event),
                 $event->updated_at,

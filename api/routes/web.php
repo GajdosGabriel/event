@@ -20,6 +20,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  */
 Route::get('/sitemap.xml', SitemapController::class)
     ->name('public.sitemap.root')
+    ->withoutMiddleware('web')
     ->middleware('throttle:60,1');
 
 Route::get('/login', function () {

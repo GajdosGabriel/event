@@ -155,8 +155,7 @@ Route::get('sitemap.xml', SitemapController::class)
     ->name('public.sitemap')
     ->middleware('throttle:60,1');
 Route::get('prerender', PrerenderController::class)
-    ->name('public.prerender')
-    ->middleware('throttle:120,1');
+    ->name('public.prerender');
 
 Route::get('events/municipalities-overview', [PublicEventController::class, 'municipalitiesOverview'])
     ->name('public.events.municipalities.overview');
