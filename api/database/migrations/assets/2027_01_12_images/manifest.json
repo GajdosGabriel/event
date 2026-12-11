@@ -1,0 +1,34 @@
+[
+    {
+        "type": "canal",
+        "id": 2020,
+        "name": "Slovenská evanjelická aliancia",
+        "file": "canal-2020.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.eask.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2021,
+        "name": "Il Cuore Barocco o.z",
+        "file": "canal-2021.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ilcuorebarocco.com"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1171,
+        "name": "Nyáryovská kúria",
+        "file": "venue-1171.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bu%C4%8Dany_k%C3%BAria_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
