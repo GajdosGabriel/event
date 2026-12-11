@@ -11,6 +11,9 @@ class CoupleReader
 {
     private const PLURAL = 'ovci|ovcov|ovcom|ovcami|ovcoch';
 
+    /** Prídavné tvary pri dvojici mien: „Jana a Lukáš Zubajoví", „Zubajovými", „Gavalových". */
+    private const PAIR_PLURAL = self::PLURAL.'|oví|ovi|ových|ovým|ovými';
+
     private const WORD = '\p{Lu}[\p{Ll}\'’]+';
 
     public function __construct(
@@ -32,7 +35,7 @@ class CoupleReader
         if (preg_match_all('~(?<![\p{L}])'.$pair.' ('.self::WORD.')(?![\p{L}])~u', $line, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
             foreach ($matches as $m) {
                 $last = $m[3][0];
-                $isPlural = preg_match('~^(.{2,}?)(?:'.self::PLURAL.')$~u', $last, $stem) === 1;
+                $isPlural = preg_match('~^(.{2,}?)(?:'.self::PAIR_PLURAL.')$~u', $last, $stem) === 1;
                 // „Metoda a Moniky Kandráčovej“ — skloňované priezvisko v jednotnom
                 // čísle patrí len druhému menu.
                 if (! $isPlural && preg_match('~(ovej|ovou|ovú|ého|ému|ým)$~u', $last)) {

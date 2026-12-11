@@ -43,6 +43,7 @@ final class PersonName
         'obec', 'univerzita', 'fakulta', 'skola', 'charita', 'quo', 'vadis', 'kristus', 'jezis', 'jezisko', 'boh',
         'duch', 'otca', 'syna', 'vsetci', 'rodina', 'manzelia', 'rodinka', 'orchester', 'subor', 'choir', 'worship',
         'ministries', 'church', 'slovensko', 'slovenska', 'konferencia', 'biskupov', 'redakcia', 'agentura',
+        'duo', 'trio', 'kvarteto', 'kvinteto', 'ansambel',
     ];
 
     private const PARTICLES = ['van', 'von', 'de', 'del', 'da', 'di', 'der', 'le', 'la', 'z', 'ze', 'zo'];
@@ -74,6 +75,8 @@ final class PersonName
     public static function normalize(string $text): string
     {
         $ascii = Str::lower(Str::ascii(self::fold($text)));
+        // Apostrof namiesto mäkčeňa („Hal'ko") nesmie roztrhnúť slovo medzerou.
+        $ascii = (string) preg_replace("~(?<=[a-z])['’](?=[a-z])~", '', $ascii);
 
         return trim((string) preg_replace('~[^a-z0-9]+~', ' ', $ascii));
     }

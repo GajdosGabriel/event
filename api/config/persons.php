@@ -64,6 +64,10 @@ return [
         'misko' => 'michal', 'ondro' => 'ondrej', 'robo' => 'robert', 'tomi' => 'tomas', 'juro' => 'juraj',
         'durko' => 'juraj', 'kubo' => 'jakub', 'janko' => 'jan', 'janci' => 'jan', 'palko' => 'pavol',
         'jojo' => 'jozef', 'ben' => 'benjamin', 'dano' => 'daniel', 'rasto' => 'rastislav', 'miro' => 'miroslav',
+        'alenka' => 'alena', 'andrejka' => 'andrea', 'darinka' => 'darina', 'ivka' => 'ivana',
+        'jarka' => 'jaroslava', 'lubka' => 'lubica', 'mata' => 'martina', 'matka' => 'martina',
+        'renatka' => 'renata', 'sima' => 'simona', 'simonka' => 'simona', 'vlado' => 'vladimir',
+        'zdenko' => 'zdeno', 'josef' => 'jozef', 'marie' => 'maria', 'pawel' => 'pavol',
     ],
 
     // Krstné mená (bez diakritiky) — určujú rod pri skloňovaní a potvrdzujú,
@@ -104,5 +108,7 @@ return [
         'simona', 'slavka', 'sona', 'stanislava', 'stefania', 'tamara', 'tatiana', 'terezia',
         'tereza', 'terezka', 'valeria', 'vanda', 'veronika', 'viera', 'viktoria', 'vladimira',
         'vlasta', 'zdenka', 'zlatica', 'zofia', 'zuzana', 'raffaella', 'katerina',
+        'dagmara', 'damiana', 'daria', 'dusana', 'frantiska', 'hermana', 'iva', 'judita',
+        'mariana', 'pavla', 'roberta', 'romana', 'rudolfa', 'samuela', 'slavomira', 'vladislava', 'zdena',
     ],
 ];

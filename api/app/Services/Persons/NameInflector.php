@@ -91,9 +91,15 @@ final class NameInflector
                 return $this->bare($male, mb_substr($last, 0, -strlen($ending)));
             }
         }
+        // Ženské priezvisko v nominatíve na -á („Kúšiková", „Vyšná") sa nikdy
+        // nesmie vrátiť ako mužský genitív („Kúšikov", „Vyšn").
+        if (str_ends_with(mb_strtolower($last), 'á')) {
+            return null;
+        }
+
         // Genitív a akuzatív na -a. „Petra Nováka" je Peter; pri mene, ktoré je
         // aj ženské, to dovolí len typické mužské priezvisko.
-        if (str_ends_with($f, 'a') && str_ends_with($l, 'a')
+        if (str_ends_with($f, 'a') && str_ends_with($l, 'a') && ! str_contains($l, ' ')
             && (! $isNominative || preg_match('~(ak|ik|ac|ic|er|ar|an|uk)a$~', $l))) {
             return $this->bare($male, mb_substr($last, 0, -1));
         }

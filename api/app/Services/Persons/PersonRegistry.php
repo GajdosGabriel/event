@@ -15,7 +15,7 @@ class PersonRegistry
 {
     private const MAX_NAME_WORDS = 4;
 
-    private const OWN_NAMES = ['maros', 'petr', 'pavel', 'karel', 'jiri', 'ben'];
+    private const OWN_NAMES = ['maros', 'petr', 'pavel', 'karel', 'jiri', 'ben', 'sima', 'josef', 'marie', 'pawel', 'zdeno'];
 
     /** @var array<string, array<int, bool>>|null podoba mena → [id => je to základný tvar] */
     private ?array $forms = null;
@@ -26,6 +26,9 @@ class PersonRegistry
     /** @var array<int, string> id → krstné meno (normalizované) */
     private array $firsts = [];
 
+    /** @var array<int, string> id → celé meno (normalizované) */
+    private array $baseNames = [];
+
     public function __construct(private readonly NameInflector $inflector = new NameInflector) {}
 
     public function forget(): void
@@ -33,6 +36,21 @@ class PersonRegistry
         $this->forms = null;
         $this->surnames = [];
         $this->firsts = [];
+        $this->baseNames = [];
+    }
+
+    /** Je `$normalized` predponou celého mena niektorej z už nájdených osôb? */
+    public function isSubNameOf(string $normalized, array $personIds): bool
+    {
+        $this->load();
+        $prefix = $normalized.' ';
+        foreach ($personIds as $id) {
+            if (isset($this->baseNames[$id]) && str_starts_with($this->baseNames[$id], $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -179,6 +197,19 @@ class PersonRegistry
         if (str_contains($name->last, ' ') && count($words) === 3
             && ($id = $this->pick($words[0].' '.$words[2])) !== null) {
             return $id;
+        }
+
+        // Ženské priezvisko raz s -ová a raz bez nej („Terezka Marett" / „Terezka Marettová").
+        if ($this->inflector->isFemale($name->first, $name->last) && ! str_contains($name->last, ' ')) {
+            $last = PersonName::normalize($name->last);
+            $candidates = str_ends_with($last, 'ova')
+                ? [substr($last, 0, -3), substr($last, 0, -3).'a', substr($last, 0, -3).'o']
+                : [PersonName::normalize(CoupleReader::feminine($name->last))];
+            foreach ($candidates as $candidate) {
+                if ($candidate !== '' && ($id = $this->pick($first.' '.$candidate)) !== null) {
+                    return $id;
+                }
+            }
         }
 
         if ($canalId !== null && count($words) === 2 && strlen($words[0]) >= 3) {
@@ -375,6 +406,7 @@ class PersonRegistry
         $this->forms = [];
         $this->surnames = [];
         $this->firsts = [];
+        $this->baseNames = [];
 
         foreach (DB::table('persons')->get(['id', 'first_name', 'last_name']) as $person) {
             $this->add($person->id, $person->first_name, $person->last_name);
@@ -391,6 +423,7 @@ class PersonRegistry
     {
         $this->addForms($id, $first, $last);
         $this->firsts[$id] = PersonName::normalize($first);
+        $this->baseNames[$id] = PersonName::normalize($first.' '.$last);
 
         $surname = PersonName::normalize($last);
         if (strlen($surname) >= 4 && ! str_contains($surname, ' ') && ! PersonName::isFirstName($surname)

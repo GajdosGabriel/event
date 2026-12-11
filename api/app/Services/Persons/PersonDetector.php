@@ -307,6 +307,11 @@ class PersonDetector
                     if ($verdict['role'] === null) {
                         continue;
                     }
+                    // Dvojslovný úsek z trojslovného mena už nájdenej osoby
+                    // („Cyril Jaroslav" z „Cyril Jaroslav Brázda") nezakladá novú osobu.
+                    if ($this->registry->isSubNameOf($name->normalized(), array_keys($found))) {
+                        continue;
+                    }
                     $id = $this->registry->resolve($name, true, $this->canalId);
                     if ($id !== null && ! isset($found[$id])) {
                         $this->add($found, $id, $verdict['role'], $source, 70, $raw);
