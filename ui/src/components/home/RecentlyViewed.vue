@@ -79,12 +79,14 @@
         :title="canal.name"
         class="flex min-w-0 items-center gap-2 text-slate-700 no-underline hover:text-blue-700"
         :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
+        @click="markFollowedSeenLocally(canal.id)"
       >
         <span class="grow truncate" :class="{ 'font-semibold': canal.newEvents }">{{ canal.name }}</span>
         <span
           v-if="canal.newEvents"
+          :title="plural('public.recent.fresh', canal.newEvents)"
           class="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700"
-        >{{ plural('public.recent.fresh', canal.newEvents) }}</span>
+        >{{ canal.newEvents }}</span>
       </RouterLink>
       <RouterLink
         v-if="followed.length > shownFollowed.length"
@@ -151,7 +153,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchCanalsPublic } from '@/api/canals'
-import { useFollowedCanals } from '@/composables/useFollowedCanals'
+import { markFollowedSeenLocally, useFollowedCanals } from '@/composables/useFollowedCanals'
 import { useRecentViews } from '@/composables/useRecentViews'
 import { useServerRecentViews } from '@/composables/useServerRecentViews'
 import { useAuthStore } from '@/stores/auth'

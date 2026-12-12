@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { mySubscriptions } from '@/api/me'
 import { useAuthStore } from '@/stores/auth'
 
@@ -35,6 +35,12 @@ async function refresh(): Promise<void> {
   }
 }
 
+export function markFollowedSeenLocally(canalId: number): void {
+  followed.value = followed.value
+    .map(c => (c.id === canalId ? { ...c, newEvents: 0 } : c))
+    .sort((a, b) => Number(b.newEvents > 0) - Number(a.newEvents > 0))
+}
+
 /** Sledované kanály: najprv tie s novými príspevkami, inak od najnovšie sledovaného. */
 export function useFollowedCanals() {
   const auth = useAuthStore()
@@ -49,6 +55,10 @@ export function useFollowedCanals() {
       await refresh()
     }, { immediate: true })
   }
+
+  onMounted(() => {
+    if (auth.isAuthenticated) void refresh()
+  })
 
   return { followed, refresh }
 }

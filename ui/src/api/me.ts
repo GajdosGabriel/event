@@ -7,6 +7,7 @@ export interface MySubscription {
   id: number
   type: 'event' | 'canal' | 'person' | null
   createdAt: string | null
+  seenAt: string | null
   /** Pri kanáli počet príspevkov od poslednej návštevy, inak 0. */
   newEvents: number
   target: {
@@ -47,6 +48,7 @@ export async function mySubscriptions(): Promise<MySubscription[]> {
       id: raw['id'] as number,
       type: (raw['type'] as MySubscription['type']) ?? null,
       createdAt: (raw['created_at'] as string) ?? null,
+      seenAt: (raw['seen_at'] as string) ?? null,
       newEvents: (raw['new_events'] as number) ?? 0,
       target: target
         ? {

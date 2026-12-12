@@ -122,6 +122,7 @@ class SubscriptionController extends Controller
             'id' => $subscription->id,
             'type' => $alias,
             'created_at' => $subscription->created_at,
+            'seen_at' => $subscription->seen_at,
             'new_events' => $alias === 'canal' ? (int) $newEvents->get($subscription->subscribable_id, 0) : 0,
             'target' => $target === null ? null : [
                 'id' => $target->getKey(),

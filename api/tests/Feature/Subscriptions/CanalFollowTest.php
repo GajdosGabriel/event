@@ -108,7 +108,7 @@ class CanalFollowTest extends EventSetupTest
         $this->assertNotNull($subscription->confirmed_at);
         $this->assertSame(1, $this->followers()->count());
 
-        Notification::assertSentOnDemandTimes(CanalFollowStarted::class, 1);
+        Notification::assertSentOnDemandTimes(CanalFollowStarted::class, 0);
     }
 
     #[Test]

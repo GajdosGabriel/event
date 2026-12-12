@@ -6,9 +6,7 @@ use App\Enums\ModelStatus;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Subscription;
-use App\Notifications\CanalFollowStarted;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
 
 /**
  * Sledovanie organizátora — jediné miesto, ktoré ho zakladá.
@@ -42,23 +40,14 @@ class CanalFollowing
             'token' => Subscription::freshToken(),
             'locale' => $locale,
             'confirmed_at' => now(),
+            'seen_at' => now(),
         ]);
 
         // Tiché sledovanie z importu: tlačidlom si e-maily vypýtal sám.
         $wasSilent = (bool) $subscription->silent;
 
         if ($wasSilent) {
-            $subscription->forceFill(['silent' => false, 'confirmed_at' => now()])->save();
-        }
-
-        if ($subscription->wasRecentlyCreated || $wasSilent) {
-            $notification = new CanalFollowStarted($canal, $subscription);
-
-            if ($locale) {
-                $notification->locale($locale);
-            }
-
-            Notification::route('mail', $email)->notify($notification);
+            $subscription->forceFill(['silent' => false, 'confirmed_at' => now(), 'seen_at' => now()])->save();
         }
 
         return $subscription;

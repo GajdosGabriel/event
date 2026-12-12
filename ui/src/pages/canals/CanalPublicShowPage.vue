@@ -182,6 +182,7 @@ import { useI18n, localeTag } from '@/i18n'
 import { useViewBeacon } from '@/composables/useViewBeacon'
 import { forgetCanal, rememberCanal } from '@/composables/useRecentViews'
 import { markCanalSeen } from '@/api/me'
+import { markFollowedSeenLocally } from '@/composables/useFollowedCanals'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -245,7 +246,10 @@ onMounted(async () => {
     viewBeacon.start(canal.value.id)
     rememberCanal(canal.value)
     // Zlyhanie nevadí — nanajvýš bude počet nových svietiť do ďalšej návštevy.
-    if (auth.isAuthenticated) markCanalSeen(canal.value.id).catch(() => {})
+    if (auth.isAuthenticated) {
+      markFollowedSeenLocally(canal.value.id)
+      void markCanalSeen(canal.value.id).catch(() => {})
+    }
 
     const canonicalPath = publicCanalPath(canal.value)
     if (route.path !== canonicalPath) {
