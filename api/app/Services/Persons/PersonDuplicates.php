@@ -18,20 +18,30 @@ class PersonDuplicates
         $persons = DB::table('persons')->whereNull('ignored_at')->get(['id', 'normalized_name']);
         $nicknames = config('persons.nicknames', []);
 
-        // Porovnávajú sa len mená s rovnakým začiatkom priezviska alebo krstného mena.
+        // Porovnávajú sa mená s rovnakým začiatkom priezviska alebo krstného mena,
+        // aby sa zachytil preklep aj v krstnom mene či na začiatku priezviska.
         $buckets = [];
         foreach ($persons as $person) {
             $words = explode(' ', $person->normalized_name);
-            $buckets['l:'.substr((string) end($words), 0, 4)][] = $person;
+            $buckets['l:'.substr((string) end($words), 0, 3)][] = $person;
+            $buckets['f:'.substr($words[0], 0, 3)][] = $person;
         }
 
         $pairs = [];
+        $seen = [];
         foreach ($buckets as $bucket) {
             for ($i = 0; $i < count($bucket); $i++) {
                 for ($j = $i + 1; $j < count($bucket); $j++) {
-                    $reason = $this->compare($bucket[$i]->normalized_name, $bucket[$j]->normalized_name, $nicknames);
+                    $a = $bucket[$i];
+                    $b = $bucket[$j];
+                    $key = min($a->id, $b->id).'-'.max($a->id, $b->id);
+                    if (isset($seen[$key])) {
+                        continue;
+                    }
+                    $reason = $this->compare($a->normalized_name, $b->normalized_name, $nicknames);
                     if ($reason !== null) {
-                        $pairs[] = ['a' => $bucket[$i]->id, 'b' => $bucket[$j]->id, 'reason' => $reason];
+                        $seen[$key] = true;
+                        $pairs[] = ['a' => $a->id, 'b' => $b->id, 'reason' => $reason];
                         if (count($pairs) >= self::LIMIT) {
                             return $pairs;
                         }
@@ -51,15 +61,21 @@ class PersonDuplicates
         $firstY = $nicknames[$y[0]] ?? $y[0];
         $lastX = (string) end($x);
         $lastY = (string) end($y);
+        $restX = implode(' ', array_slice($x, 1));
+        $restY = implode(' ', array_slice($y, 1));
 
-        if ($firstX === $firstY && $lastX === $lastY) {
+        if ($firstX === $firstY && ($lastX === $lastY
+            || ($restX !== '' && $restY !== '' && (str_starts_with($restX, $restY.' ') || str_starts_with($restY, $restX.' '))))) {
             return 'name';
         }
         // „Ján" a „Jana", „Daniel" a „Daniela" nie sú preklep.
-        if ($x[0] !== $y[0] && (str_starts_with($x[0], $y[0]) || str_starts_with($y[0], $x[0]))) {
+        if ($x[0] !== $y[0] && ($y[0] === $x[0].'a' || $x[0] === $y[0].'a')) {
             return null;
         }
-        if ($firstX === $firstY && (str_starts_with($lastX, $lastY.' ') || levenshtein($lastX, $lastY) === 1)) {
+        if ($firstX === $firstY && count($x) === count($y) && levenshtein($lastX, $lastY) === 1) {
+            return 'typo';
+        }
+        if ($restX === $restY && levenshtein($firstX, $firstY) === 1) {
             return 'typo';
         }
 

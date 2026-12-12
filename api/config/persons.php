@@ -64,9 +64,9 @@ return [
         'misko' => 'michal', 'ondro' => 'ondrej', 'robo' => 'robert', 'tomi' => 'tomas', 'juro' => 'juraj',
         'durko' => 'juraj', 'kubo' => 'jakub', 'janko' => 'jan', 'janci' => 'jan', 'palko' => 'pavol',
         'jojo' => 'jozef', 'ben' => 'benjamin', 'dano' => 'daniel', 'rasto' => 'rastislav', 'miro' => 'miroslav',
-        'alenka' => 'alena', 'andrejka' => 'andrea', 'darinka' => 'darina', 'ivka' => 'ivana',
+        'alenka' => 'alena', 'andrejka' => 'andrea', 'beatka' => 'beata', 'darinka' => 'darina', 'ivka' => 'ivana',
         'jarka' => 'jaroslava', 'lubka' => 'lubica', 'mata' => 'martina', 'matka' => 'martina',
-        'renatka' => 'renata', 'sima' => 'simona', 'simonka' => 'simona', 'vlado' => 'vladimir',
+        'renatka' => 'renata', 'sima' => 'simona', 'simonka' => 'simona', 'vierka' => 'viera', 'vlado' => 'vladimir',
         'zdenko' => 'zdeno', 'josef' => 'jozef', 'marie' => 'maria', 'pawel' => 'pavol',
     ],
 

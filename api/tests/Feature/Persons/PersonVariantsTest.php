@@ -4,6 +4,7 @@ namespace Tests\Feature\Persons;
 
 use App\Models\Person;
 use App\Services\Persons\CoupleReader;
+use App\Services\Persons\PersonDuplicates;
 use App\Services\Persons\PersonName;
 use App\Services\Persons\PersonRegistry;
 use PHPUnit\Framework\Attributes\Test;
@@ -167,5 +168,29 @@ class PersonVariantsTest extends EventSetupTest
             'name' => 'Marian Mrázov',
         ]);
         $this->assertNotNull($bogus->refresh()->ignored_at);
+    }
+
+    #[Test]
+    public function duplicate_finder_catches_first_name_typos_and_double_surnames_without_false_positives(): void
+    {
+        $bernardo = $this->person('Bernardo Ibarra');
+        $bernard = $this->person('Bernard Ibarra');
+        $lenka = $this->person('Lenka Antalová');
+        $lenkaDouble = $this->person('Lenka Antalová Plavuchová');
+        $jan = $this->person('Ján Novák');
+        $jana = $this->person('Jana Novák');
+        $koren = $this->person('Ján Koreň');
+        $korec = $this->person('Ján Chryzostom Korec');
+
+        $pairs = app(PersonDuplicates::class)->find();
+        $has = fn (int $a, int $b, string $reason): bool => collect($pairs)->contains(
+            fn (array $p) => $p['reason'] === $reason
+                && (($p['a'] === $a && $p['b'] === $b) || ($p['a'] === $b && $p['b'] === $a))
+        );
+
+        $this->assertTrue($has($bernardo->id, $bernard->id, 'typo'));
+        $this->assertTrue($has($lenka->id, $lenkaDouble->id, 'name'));
+        $this->assertFalse($has($jan->id, $jana->id, 'typo'));
+        $this->assertFalse($has($koren->id, $korec->id, 'typo'));
     }
 }

@@ -1,0 +1,98 @@
+[
+    {
+        "type": "canal",
+        "id": 2019,
+        "name": "Fórum života",
+        "file": "canal-2019.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.forumzivota.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2014,
+        "name": "Chorus Comenianus",
+        "file": "canal-2014.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.choruscomenianus.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2007,
+        "name": "Spoločnosť Ježišova",
+        "file": "canal-2007.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://jezuiti.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1991,
+        "name": "Miroslav Uhrič",
+        "file": "canal-1991.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.goldorchestra.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1180,
+        "name": "Kostol Kráľovnej pokoja (Košice)",
+        "file": "venue-1180.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Kostol_Kr%C3%A1%C4%BEovnej_pokoja.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1177,
+        "name": "Penzión Caritas** charitný dom",
+        "file": "venue-1177.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.penzioncaritas.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1174,
+        "name": "Katedrála sv. Štefana",
+        "file": "venue-1174.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_(1).JPG",
+            "author": "C.Stadler/Bwag",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1173,
+        "name": "Kostol sv. Michala Archanjela",
+        "file": "venue-1173.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:C%C3%ADfer_kostol_03.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1164,
+        "name": "Bábkovom divadle",
+        "file": "venue-1164.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://bdz.sk"
+        }
+    }
+]
