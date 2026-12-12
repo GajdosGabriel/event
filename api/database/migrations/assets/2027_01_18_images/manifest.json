@@ -1,0 +1,394 @@
+[
+    {
+        "type": "canal",
+        "id": 2017,
+        "name": "OZ KRÉDO Diakovce a ECAV Diakovce",
+        "file": "canal-2017.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Diakovce_Kostol_Nanebovzatia_Panny_Marie.jpg",
+            "author": "Marek Šeregi",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2010,
+        "name": "CZ ECAV Soľ",
+        "file": "canal-2010.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:So%C4%BE.JPG",
+            "author": "Szeder László",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1970,
+        "name": "Myjavský seniorát ECAV",
+        "file": "canal-1970.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Tur%C3%A1_L%C3%BAka_-_kostol_sv._J%C3%A1na_Nepomuck%C3%A9ho.jpg",
+            "author": "Akul59",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1950,
+        "name": "Emanuel",
+        "file": "canal-1950.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kloko%C4%8Dov_kostol_02.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1949,
+        "name": "Univerzitné pastoračné centrum sv. Stanislava Kostku",
+        "file": "canal-1949.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_Trnava_Frantiskanska_ulica.JPG",
+            "author": "Rado Bahna",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1920,
+        "name": "Chrámový spevácky zbor Cantica Sacra Tyrnaviae",
+        "file": "canal-1920.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Trnava,_kostol_Najsv%C3%A4tej%C5%A1ej_Trojice,_interi%C3%A9r.JPG",
+            "author": "palickap",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1919,
+        "name": "Nadácia rodiny Ulmových SOAR",
+        "file": "canal-1919.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Markowa-kosciol2.jpg",
+            "author": "ABach",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1900,
+        "name": "Inštitút Ladislava Hanusa",
+        "file": "canal-1900.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://hanusovedni.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1884,
+        "name": "Donacia.sk",
+        "file": "canal-1884.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Trnava,_%C5%A0tef%C3%A1nikova_33,_port%C3%A1l.jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1878,
+        "name": "Združenie Chemin Neuf",
+        "file": "canal-1878.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_Lubotice_1.JPG",
+            "author": "Jozef Kotulič",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1874,
+        "name": "Farnosť Belá",
+        "file": "canal-1874.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Crest_-_Bel%C3%A1,_%C5%BDilina_District.png",
+            "author": "Fafik",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1870,
+        "name": "Združenie obcí Termál",
+        "file": "canal-1870.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bellegszencse_templom_1.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1864,
+        "name": "evanjelická, reformovaná a metodistická cirkev a rímskokatolícka diecéza v Graz-Seckau",
+        "file": "canal-1864.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.katholische-kirche-steiermark.at"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1862,
+        "name": "Nadácia Antona Srholca António",
+        "file": "canal-1862.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Sk_ba_ruzinov_01-06-2008.jpg",
+            "author": "Vincent",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1859,
+        "name": "Misijné centrum Prameň",
+        "file": "canal-1859.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.detskamisia.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1848,
+        "name": "Nezisková organizácia Rádu premonštrátov – Opátstva Jasov",
+        "file": "canal-1848.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kl%C3%A1%C5%A1tor,_Jasov,_2019.jpg",
+            "author": "Robert Jahoda",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1841,
+        "name": "CZ ECAV Hanušovce nad Topľou",
+        "file": "canal-1841.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Hanu%C5%A1ovce_nad_Top%C4%BEou_16Slovakia81.JPG",
+            "author": "Ing. Mgr. Jozef Kotulič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1840,
+        "name": "CZ ECAV Svätý Jur",
+        "file": "canal-1840.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Svaty_Jur_zeleznica.jpg",
+            "author": "Tomáš Bartovič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1839,
+        "name": "Gréckokatolícke mládežnícke pastoračné centrum",
+        "file": "canal-1839.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.grkatpo.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1179,
+        "name": "Evanjelický zbor",
+        "file": "venue-1179.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Radva%C5%88_-a.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1178,
+        "name": "Zariadenie REKREA Škutovky pri Liptovskej Osade",
+        "file": "venue-1178.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Liptovsk%C3%A1_Osada_-_R%C3%ADmsko-katol%C3%ADcky_kostol.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1176,
+        "name": "Centrum voľného času v Modre",
+        "file": "venue-1176.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Modra_(Modern,_Modor)_-_Horn%C3%A1_br%C3%A1na.JPG",
+            "author": "Pudelek (Marcin Szala)",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1168,
+        "name": "Diakovce 958",
+        "file": "venue-1168.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:De%C3%A1ki_templom_1.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1160,
+        "name": "Sála kultúrneho domu",
+        "file": "venue-1160.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Batizovce_under_High_Tatras.jpg",
+            "author": "Kristo",
+            "license": "CC BY-SA 2.5"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1139,
+        "name": "Duchovné centrum sv. Norberta",
+        "file": "venue-1139.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Vrbov%C3%A9,_Slovakia_-_synagogue_-_2024.jpg",
+            "author": "Patrik Kunec",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1127,
+        "name": "Kostol sv. Michala archanjela (Nitrica)",
+        "file": "venue-1127.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Nitrica_-_Koliba_Solec.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1122,
+        "name": "Kultúrny dom (Stredné Plachtince)",
+        "file": "venue-1122.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.stredneplachtince.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1098,
+        "name": "Dom blahoslavenej Emílie (Trebišov)",
+        "file": "venue-1098.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Trebisov_vlastivedne_muzeum.jpg",
+            "author": "Mercy",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1089,
+        "name": "Sála obecného úradu (Mníšek nad Hnilcom)",
+        "file": "venue-1089.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.mnisek.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1070,
+        "name": "Salónik reštaurácie U Kormidla (Brno)",
+        "file": "venue-1070.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Brno,_Kounicova_(2).jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1065,
+        "name": "Farská záhrada (Bratislava-Prievoz)",
+        "file": "venue-1065.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://fara-ba-prievoz.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1044,
+        "name": "Záhorské osvetové stredisko (Senica)",
+        "file": "venue-1044.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Senica_-_kult%C3%BArne_stredisko.jpg",
+            "author": "Akul59",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1043,
+        "name": "Pápežský slovenský ústav svätých Cyrila a Metoda",
+        "file": "venue-1043.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://kolegiumrim.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1893,
+        "name": "Diecézny synodálny tím Spišskej diecézy",
+        "file": "canal-1893.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Spi%C5%A1sk%C3%A1_Kapitula.png",
+            "author": "Jerney János",
+            "license": "Public domain"
+        }
+    }
+]
