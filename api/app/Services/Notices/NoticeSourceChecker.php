@@ -4,11 +4,14 @@ namespace App\Services\Notices;
 
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
+use App\Models\User;
+use App\Notifications\NoticeSourceDraftReady;
 use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\Posters\PosterExtractionException;
 use App\Services\SystemLog\Recorder;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -102,7 +105,12 @@ class NoticeSourceChecker
 
         // Starý návrh čakajúci na schválenie sa neprepíše prázdnym.
         if ($items !== []) {
+            $previousKeys = $this->itemKeys($source->draft['items'] ?? []);
             $source->update(['draft' => ['title' => $title, 'items' => $items], 'loaded_at' => now()]);
+
+            if ($this->itemKeys($items) !== $previousKeys) {
+                $this->notifyAdmins($source, count($items));
+            }
         }
 
         $found = count($items);
@@ -208,6 +216,29 @@ class NoticeSourceChecker
     private function key(array $item): string
     {
         return $item['date'].'|'.($item['time'] ?? '').'|'.mb_strtolower((string) $item['name']);
+    }
+
+    /** @param  list<array<string, mixed>>  $items
+     * @return list<string>
+     */
+    private function itemKeys(array $items): array
+    {
+        $keys = array_map(fn (array $item) => $this->key($item), $items);
+        sort($keys);
+
+        return array_values(array_unique($keys));
+    }
+
+    private function notifyAdmins(NoticeSource $source, int $count): void
+    {
+        $admins = User::query()
+            ->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))
+            ->whereNotNull('email_verified_at')
+            ->get();
+
+        if ($admins->isNotEmpty()) {
+            Notification::send($admins, new NoticeSourceDraftReady($source, $count));
+        }
     }
 
     private function recordFailure(NoticeSource $source, string $message): bool

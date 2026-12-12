@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Canal;
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
+use App\Models\User;
+use App\Notifications\NoticeSourceDraftReady;
 use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\BulletinSource;
 use App\Services\Notices\NoticeSourceChecker;
@@ -13,6 +15,7 @@ use App\Services\Posters\PosterTextExtractor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Mockery;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class NoticeSourceCheckTest extends TestCase
@@ -190,5 +193,45 @@ class NoticeSourceCheckTest extends TestCase
         @unlink($path);
 
         $this->assertStringContainsString("Program\nPúť 12. 5. 2027 o 10:00", $extraction->text);
+    }
+
+    public function test_new_draft_notifies_super_admin_bell_without_duplicating_same_items(): void
+    {
+        Role::findOrCreate('super-admin');
+        $admin = User::factory()->create(['email_verified_at' => now()]);
+        $admin->assignRole('super-admin');
+
+        $source = $this->source();
+        $item = ['name' => 'Adventný koncert', 'date' => now()->addDays(5)->toDateString(), 'time' => '18:00', 'warnings' => [], 'existing_id' => null];
+
+        // Východisko.
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 1', 'main' => 'Oznamy 1', 'documents' => []])));
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class));
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+        $this->assertSame(0, $admin->notifications()->count());
+
+        // Zmena s novým návrhom → zvonček zazvoní raz.
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 2', 'main' => 'Oznamy 2', 'documents' => []])));
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
+            ->shouldReceive('analyzeText')->once()->andReturn(['title' => 'Oznamy', 'items' => [$item]])));
+        NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+
+        $this->assertSame(1, $admin->notifications()->where('type', NoticeSourceDraftReady::class)->count());
+        $data = $admin->notifications()->first()->data;
+        $this->assertStringContainsString('1 návrh na schválenie', $data['message']);
+        $this->assertSame('/admin/canals/'.$source->canal_id.'/bulletin?source='.$source->id, $data['link']);
+
+        // Ďalšia zmena na stránke s tou istou položkou návrhu → zvonček sa neduplikuje.
+        $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
+            ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 3', 'main' => 'Oznamy 3', 'documents' => []])));
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
+            ->shouldReceive('analyzeText')->once()->andReturn(['title' => 'Oznamy', 'items' => [$item]])));
+        NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+
+        $this->assertSame(1, $admin->notifications()->where('type', NoticeSourceDraftReady::class)->count());
     }
 }
