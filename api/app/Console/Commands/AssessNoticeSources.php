@@ -39,8 +39,8 @@ class AssessNoticeSources extends Command
             $done = 0;
 
             foreach ($this->candidates((int) $this->option('batch') * 4) as $canal) {
-                // Web a kontakty sa ešte dopisujú — posúdi sa, až keď to skončí.
-                if ($enricher->pending($canal)) {
+                // Pri novom kanáli sa web a kontakty ešte môžu dopisovať — staršie kanály už majú web ustálený.
+                if ($canal->created_at?->gt(now()->subDay()) && $enricher->pending($canal)) {
                     continue;
                 }
 
@@ -78,7 +78,7 @@ class AssessNoticeSources extends Command
             ->when(! $this->option('backlog'), function ($q) use ($since) {
                 $q->where(fn ($q) => $q->whereNotNull('a.id')
                     ->orWhere('canals.created_at', '>=', $since)
-                    ->orWhereExists(fn ($s) => $s->select(DB::raw(1))->from('notice_sources')->whereColumn('notice_sources.canal_id', 'canals.id')));
+                    ->orWhereExists(fn ($s) => $s->select(DB::raw(1))->from('notice_sources')->whereColumn('notice_sources.canal_id', 'canals.id')->where('notice_sources.auto', true)));
             })
             // Najnovšie kanály prvé, potom tie, čo čakajú najdlhšie.
             ->orderByRaw('a.id IS NULL DESC')->orderByDesc('canals.id')

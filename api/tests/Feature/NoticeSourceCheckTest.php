@@ -75,7 +75,8 @@ class NoticeSourceCheckTest extends TestCase
 
     public function test_only_document_links_are_collected(): void
     {
-        $html = '<a href="/b.pdf#s=2">B</a> <a class="x" href=\'a.docx?v=1\'>A</a> <a href="/kontakt">K</a> <a href="/foto.jpg">F</a>';
+        $html = '<main><a href="/b.pdf#s=2">B</a> <a class="x" href=\'a.docx?v=1\'>A</a> <a href="/kontakt">K</a> <a href="/foto.jpg">F</a></main>'
+            .'<footer><a href="/footer/gdpr.pdf">GDPR</a></footer>';
 
         $this->assertSame(['/b.pdf', 'a.docx?v=1'], app(BulletinSource::class)->documentLinks($html));
     }
@@ -121,6 +122,11 @@ class NoticeSourceCheckTest extends TestCase
 
         foreach ([0, 7, 14, 21] as $day) {
             $source->checks()->create(['checked_at' => now()->subDays(30 - $day), 'changed' => true]);
+        }
+
+        // Šum (AI volaná, ale nenašla žiadne akcie) sa do odhadu frekvencie nezapočíta.
+        foreach ([22, 23, 24] as $day) {
+            $source->checks()->create(['checked_at' => now()->subDays(30 - $day), 'changed' => true, 'ai_called' => true, 'found' => 0]);
         }
 
         $this->assertSame(7, app(NoticeSourceChecker::class)->estimate($source));

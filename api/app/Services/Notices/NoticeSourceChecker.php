@@ -233,7 +233,13 @@ class NoticeSourceChecker
     /** Medián odstupov medzi zmenami v dňoch, zaokrúhlený; bez dosť dát null. */
     public function estimate(NoticeSource $source): ?int
     {
-        $times = $source->checks()->where('changed', true)->orderBy('checked_at')->pluck('checked_at');
+        // Zmeny, po ktorých AI nenašla žiadnu budúcu akciu (napr. bočný blok článkov),
+        // nie sú skutočnou aktualizáciou oznamov a nesmú skracovať interval kontrol.
+        $times = $source->checks()
+            ->where('changed', true)
+            ->where(fn ($q) => $q->where('ai_called', false)->orWhere('found', '>', 0))
+            ->orderBy('checked_at')
+            ->pluck('checked_at');
 
         if ($times->count() < self::MIN_CHANGES) {
             return null;

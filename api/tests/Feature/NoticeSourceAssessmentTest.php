@@ -110,4 +110,31 @@ class NoticeSourceAssessmentTest extends TestCase
         $this->artisan('app:notice-sources-assess')->assertSuccessful();
         $this->assertSame(NoticeSourceAssessment::hashFor('https://novy.example'), NoticeSourceAssessment::query()->value('website_hash'));
     }
+
+    public function test_manual_source_is_not_duplicated_and_portal_subpage_stays_within_prefix(): void
+    {
+        $canal = $this->canal('https://portal.example/distrikt/seniorat/zbor');
+        NoticeSource::query()->create(['canal_id' => $canal->id, 'url' => 'https://portal.example/distrikt/seniorat/zbor/oznamy', 'auto' => false]);
+
+        $date = now()->addDays(15)->format('j. n. Y');
+        $body = '<html><head><title>Zbor</title></head><body>'
+            .'<a href="/aktuality/pozvanky">Pozvánky celého portálu</a>'
+            .'<main>'.str_repeat("Pozvánka na koncert dňa $date v chráme pre všetkých. ", 8).'</main></body></html>';
+
+        $this->app->instance(CanalWebsitePages::class, Mockery::mock(CanalWebsitePages::class, fn ($m) => $m
+            ->shouldReceive('fetchPage')->andReturn(['url' => 'https://portal.example/distrikt/seniorat/zbor', 'body' => $body])
+            ->shouldReceive('absolute')->andReturnUsing(fn ($base, $href) => 'https://portal.example'.$href)));
+
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class, fn ($m) => $m
+            ->shouldReceive('extractNoticeSourceVerdict')->once()->withArgs(function (string $name, array $pages): bool {
+                // Hľadanie nesmie utiecť do /aktuality/pozvanky nadradeného portálu.
+                return count($pages) === 1 && $pages[0]['url'] === 'https://portal.example/distrikt/seniorat/zbor';
+            })->andReturn(['worthwhile' => true, 'url' => 'https://portal.example/distrikt/seniorat/zbor', 'interval_days' => 7, 'reason' => 'OK'])));
+
+        app(NoticeSourceAssessor::class)->assess($canal);
+
+        // Existujúci ručný zdroj ostáva jediný, automatický duplikát nevznikol.
+        $this->assertSame(1, NoticeSource::query()->where('canal_id', $canal->id)->count());
+        $this->assertFalse((bool) NoticeSource::query()->where('canal_id', $canal->id)->value('auto'));
+    }
 }

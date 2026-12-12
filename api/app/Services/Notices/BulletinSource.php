@@ -109,7 +109,20 @@ class BulletinSource
     public function mainText(string $html, ?string $fallback = null): string
     {
         $fallback ??= $this->htmlToText($html);
+        $stripped = $this->stripChrome($html);
 
+        if ($stripped === null) {
+            return $fallback;
+        }
+
+        $text = $this->withoutDailyNoise($this->htmlToText($stripped));
+
+        return mb_strlen($text) >= 200 ? $text : $this->withoutDailyNoise($fallback);
+    }
+
+    /** Odstráni menu, hlavičku, pätičku a bočné panely — meniny či PDF v pätičke nie sú oznamy. */
+    private function stripChrome(string $html): ?string
+    {
         $document = new DOMDocument;
         $previous = libxml_use_internal_errors(true);
         $loaded = $document->loadHTML('<?xml encoding="UTF-8">'.mb_scrub($html, 'UTF-8'), LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -117,7 +130,7 @@ class BulletinSource
         libxml_use_internal_errors($previous);
 
         if (! $loaded) {
-            return $fallback;
+            return null;
         }
 
         // Celé názvy tried, nie podreťazce: `has-sidebar` býva na obale celej stránky.
@@ -139,9 +152,7 @@ class BulletinSource
             }
         }
 
-        $text = $this->withoutDailyNoise($this->htmlToText((string) $document->saveHTML()));
-
-        return mb_strlen($text) >= 200 ? $text : $this->withoutDailyNoise($fallback);
+        return (string) $document->saveHTML();
     }
 
     /**
@@ -165,6 +176,8 @@ class BulletinSource
      */
     public function documentLinks(string $html): array
     {
+        $html = $this->stripChrome($html) ?? $html;
+
         preg_match_all('~<a\b[^>]*?\bhref\s*=\s*(["\'])(.*?)\1~is', $html, $matches);
 
         $links = [];

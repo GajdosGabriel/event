@@ -199,6 +199,7 @@ class NoticeSourceAssessor
         preg_match_all('~<a\b[^>]*?\bhref\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>~is', $home['body'], $matches, PREG_SET_ORDER);
 
         $host = $this->host($home['url']);
+        $prefix = $this->subpagePrefix($home['url']);
         $scored = [];
 
         foreach ($matches as $match) {
@@ -206,6 +207,14 @@ class NoticeSourceAssessor
             $absolute = $href === '' ? null : $this->pages->absolute($home['url'], $href);
 
             if ($absolute === null || $this->host($absolute) !== $host || rtrim($absolute, '/') === rtrim($home['url'], '/')) {
+                continue;
+            }
+
+            if ($prefix !== null && ! str_starts_with(mb_strtolower((string) parse_url($absolute, PHP_URL_PATH)), $prefix)) {
+                continue;
+            }
+
+            if ($this->isImportedSource($absolute)) {
                 continue;
             }
 
@@ -269,16 +278,53 @@ class NoticeSourceAssessor
         return preg_replace('/^www\./i', '', mb_strtolower((string) parse_url($url, PHP_URL_HOST))) ?? '';
     }
 
-    /** Adresa od AI platí, len keď je to jedna zo skutočne posúdených stránok. */
+    /** Adresa od AI platí, len keď je to jedna zo skutočne posúdených stránok a nejde o už importovaný portál. */
     private function chosenUrl(?string $url, array $pages): ?string
     {
         foreach ($pages as $page) {
             if ($url !== null && rtrim($page['url'], '/') === rtrim($url, '/')) {
-                return $page['url'];
+                return $this->isImportedSource($page['url']) ? null : $page['url'];
             }
         }
 
         return null;
+    }
+
+    /**
+     * Keď web kanála vedie na hlbšiu podstránku zdieľaného portálu (napr. ecav.sk/distrikt/seniorat/zbor),
+     * hľadanie nesmie utiecť do nadradených sekcií celého portálu.
+     */
+    private function subpagePrefix(string $url): ?string
+    {
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        if ($path === '' || ! str_contains($path, '/')) {
+            return null;
+        }
+
+        return '/'.mb_strtolower($path).'/';
+    }
+
+    private function isImportedSource(string $url): bool
+    {
+        $normalized = $this->normalizeUrl($url);
+
+        foreach ((array) config('services.imports.sources.urls', []) as $imported) {
+            if (is_string($imported) && $this->normalizeUrl($imported) === $normalized) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeUrl(string $url): string
+    {
+        $host = $this->host($url);
+        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $query = (string) parse_url($url, PHP_URL_QUERY);
+
+        return $host.mb_strtolower($path).($query !== '' ? '?'.$query : '');
     }
 
     /** @param  array<int, array<string, mixed>>  $signals */
@@ -315,11 +361,20 @@ class NoticeSourceAssessor
     /** @return string created|updated|existing */
     private function syncSource(Canal $canal, string $url, int $interval, string $reason): string
     {
-        if (NoticeSource::query()->where('canal_id', $canal->id)->where('url', $url)->exists()) {
+        $existing = NoticeSource::query()->where('canal_id', $canal->id)->get();
+
+        // Ručne spravovaný zdroj neprepisujeme ani neduplikujeme automatickým.
+        if ($existing->contains('auto', false)) {
             return 'existing';
         }
 
-        $stale = NoticeSource::query()->where('canal_id', $canal->id)->where('auto', true)->orderBy('id')->get();
+        $normalized = $this->normalizeUrl($url);
+
+        if ($existing->contains(fn (NoticeSource $source) => $this->normalizeUrl($source->url) === $normalized)) {
+            return 'existing';
+        }
+
+        $stale = $existing->where('auto', true)->sortBy('id')->values();
         $first = $stale->shift();
 
         // Web zmenil adresu: automatický zdroj sa presmeruje a sleduje od začiatku.
