@@ -9,7 +9,7 @@
     <span class="text-xs text-slate-400" :class="{ grow: variant === 'panel' }">{{ t('public.recent.title') }}</span>
     <span
       v-for="canal in recent"
-      :key="canal.id"
+      :key="`c-${canal.id}`"
       class="flex min-w-0 items-center gap-1"
       :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[15rem]'"
     >
@@ -19,13 +19,57 @@
         class="grow truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
       >{{ canal.name }}</RouterLink>
       <button
+        v-if="auth.isAuthenticated && !canal.following"
+        type="button"
+        class="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 hover:bg-blue-100"
+        @click="onFollowCanal(canal.id)"
+      >+ {{ t('public.recent.follow') }}</button>
+      <button
         type="button"
         class="shrink-0 px-1 text-slate-300 hover:text-slate-700"
         :title="t('public.recent.clear')"
         :aria-label="`${t('public.recent.clear')}: ${canal.name}`"
-        @click="forget(canal.id)"
+        @click="onForgetCanal(canal.id)"
       >×</button>
     </span>
+    <template v-if="auth.isAuthenticated && shownEvents.length">
+      <span class="text-xs text-slate-400" :class="{ 'order-1 mt-1 w-full': variant === 'panel' }">{{ t('public.recent.events') }}</span>
+      <div
+        v-for="ev in shownEvents"
+        :key="`e-${ev.id}`"
+        class="flex min-w-0 flex-col gap-0.5"
+        :class="variant === 'panel' ? 'order-1 w-full' : 'max-w-[16rem]'"
+      >
+        <div class="flex min-w-0 items-center gap-1">
+          <RouterLink
+            :to="publicEventPath({ id: ev.id, slug: ev.slug })"
+            :title="ev.name"
+            class="grow truncate text-slate-700 no-underline hover:text-blue-700 hover:underline"
+          >{{ ev.name }}</RouterLink>
+          <button
+            type="button"
+            class="shrink-0 px-1 text-slate-300 hover:text-slate-700"
+            :title="t('public.recent.clear')"
+            :aria-label="`${t('public.recent.clear')}: ${ev.name}`"
+            @click="serverViews.forget('event', ev.id)"
+          >×</button>
+        </div>
+        <div v-if="ev.canal" class="flex min-w-0 items-center gap-1.5 text-xs">
+          <RouterLink
+            :to="publicCanalPath({ id: ev.canal.id, slug: ev.canal.slug })"
+            :title="ev.canal.name"
+            class="truncate text-slate-500 no-underline hover:text-blue-700 hover:underline"
+          >{{ ev.canal.name }}</RouterLink>
+          <button
+            v-if="!ev.canal.following"
+            type="button"
+            class="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+            @click="onFollowCanal(ev.canal.id)"
+          >+ {{ t('public.recent.follow') }}</button>
+          <span v-else class="shrink-0 text-[11px] text-slate-400">{{ t('public.recent.following') }}</span>
+        </div>
+      </div>
+    </template>
     <template v-if="followed.length">
       <span class="text-xs text-slate-400" :class="{ 'order-1 mt-1 w-full': variant === 'panel' }">{{ t('public.recent.followed') }}</span>
       <RouterLink
@@ -109,21 +153,50 @@ import { useRouter } from 'vue-router'
 import { searchCanalsPublic } from '@/api/canals'
 import { useFollowedCanals } from '@/composables/useFollowedCanals'
 import { useRecentViews } from '@/composables/useRecentViews'
-import { publicCanalPath } from '@/utils/publicUrl'
+import { useServerRecentViews } from '@/composables/useServerRecentViews'
+import { useAuthStore } from '@/stores/auth'
+import { publicCanalPath, publicEventPath } from '@/utils/publicUrl'
 import { plural, useI18n } from '@/i18n'
 
-defineProps<{
+const props = defineProps<{
   /** `panel` do bočného stĺpca, `strip` jeden riadok na úzkych obrazovkách. */
   variant: 'panel' | 'strip'
 }>()
 
 const { t } = useI18n()
-const { canals, forget } = useRecentViews()
-const { followed } = useFollowedCanals()
+const auth = useAuthStore()
+const { canals: localCanals, forget: forgetLocal } = useRecentViews()
+const serverViews = useServerRecentViews()
+const { followed, refresh: refreshFollowed } = useFollowedCanals()
 
 const shownFollowed = computed(() => followed.value.slice(0, 5))
 // Sledovaný kanál sa medzi naposledy pozretými neopakuje.
-const recent = computed(() => canals.value.filter(canal => !shownFollowed.value.some(f => f.id === canal.id)))
+const recent = computed(() => {
+  const source = auth.isAuthenticated
+    ? serverViews.canals.value
+    : localCanals.value.map(c => ({ ...c, following: false }))
+
+  return source
+    .filter(canal => !shownFollowed.value.some(f => f.id === canal.id))
+    .slice(0, 3)
+})
+
+const shownEvents = computed(() =>
+  serverViews.events.value.slice(0, props.variant === 'panel' ? 3 : 2),
+)
+
+function onForgetCanal(id: number) {
+  if (auth.isAuthenticated) {
+    void serverViews.forget('canal', id)
+  } else {
+    forgetLocal(id)
+  }
+}
+
+async function onFollowCanal(canalId: number) {
+  await serverViews.follow(canalId).catch(() => {})
+  await refreshFollowed()
+}
 
 const open = ref(false)
 const query = ref('')

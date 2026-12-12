@@ -128,6 +128,8 @@ $artisan('app:notice-sources-assess')->everyTenMinutes()->withoutOverlapping(15)
 // Riadky zobrazení slúžia len na dedup a časové štatistiky; trvalý počet je
 // v stĺpci views_count, takže mazanie starých riadkov oň nepripraví.
 $artisan('app:views-prune')->dailyAt('03:20');
+// História pozerania prihlásených používateľov: maže expirované podujatia a drží limit.
+$artisan('app:recent-views-prune')->dailyAt('03:22');
 // Plagáty nahraté bez účtu, ktoré si nikto neprivlastnil — aj so súbormi.
 $artisan('app:poster-drafts-prune')->dailyAt('03:40');
 // Denník udalostí (admin → Denník) je krátka pamäť: info po mesiaci, chyby

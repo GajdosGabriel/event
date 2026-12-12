@@ -1054,6 +1054,9 @@ const en: Messages = {
       followed: 'Following',
       allFollowed: 'All followed',
       fresh: { one: '{n} new', few: '{n} new', many: '{n} new' },
+      events: 'Recently viewed',
+      follow: 'Follow',
+      following: 'Following',
     },
     canal: {
       loadFailed: 'The channel could not be loaded',

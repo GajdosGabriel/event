@@ -1053,6 +1053,9 @@ const cs: Messages = {
       followed: 'Sledujete',
       allFollowed: 'Všichni sledovaní',
       fresh: { one: '{n} nový', few: '{n} nové', many: '{n} nových' },
+      events: 'Naposledy zobrazené',
+      follow: 'Sledovat',
+      following: 'Sledujete',
     },
     canal: {
       loadFailed: 'Kanál se nepodařilo načíst',

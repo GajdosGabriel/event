@@ -1111,6 +1111,9 @@ const sk = {
       followed: 'Sledujete',
       allFollowed: 'Všetky sledované',
       fresh: { one: '{n} nový', few: '{n} nové', many: '{n} nových' },
+      events: 'Naposledy pozreté',
+      follow: 'Sledovať',
+      following: 'Sledujete',
     },
     canal: {
       loadFailed: 'Kanál sa nepodarilo načítať',

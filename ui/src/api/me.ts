@@ -64,9 +64,79 @@ export async function cancelMySubscription(id: number): Promise<void> {
   await http.delete(`/me/subscriptions/${id}`)
 }
 
+export interface RecentViewedCanal {
+  id: number
+  name: string
+  slug: string | null
+  viewedAt: string
+  following: boolean
+}
+
+export interface RecentViewedEvent {
+  id: number
+  name: string
+  slug: string | null
+  startAt: string | null
+  viewedAt: string
+  canal: {
+    id: number
+    name: string
+    slug: string | null
+    following: boolean
+  } | null
+}
+
+export interface MyRecentViews {
+  events: RecentViewedEvent[]
+  canals: RecentViewedCanal[]
+}
+
+export async function myRecentViews(): Promise<MyRecentViews> {
+  const { data } = await http.get('/me/recent-views')
+  const events = (data.events ?? []) as Record<string, unknown>[]
+  const canals = (data.canals ?? []) as Record<string, unknown>[]
+
+  return {
+    events: events.map((ev) => {
+      const canal = ev['canal'] as Record<string, unknown> | null
+
+      return {
+        id: ev['id'] as number,
+        name: ev['name'] as string,
+        slug: (ev['slug'] as string | null) ?? null,
+        startAt: (ev['start_at'] as string | null) ?? null,
+        viewedAt: ev['viewed_at'] as string,
+        canal: canal
+          ? {
+              id: canal['id'] as number,
+              name: canal['name'] as string,
+              slug: (canal['slug'] as string | null) ?? null,
+              following: canal['following'] === true,
+            }
+          : null,
+      }
+    }),
+    canals: canals.map((c) => ({
+      id: c['id'] as number,
+      name: c['name'] as string,
+      slug: (c['slug'] as string | null) ?? null,
+      viewedAt: c['viewed_at'] as string,
+      following: c['following'] === true,
+    })),
+  }
+}
+
+export async function deleteRecentView(type: 'event' | 'canal', id: number): Promise<void> {
+  await http.delete(`/me/recent-views/${type}/${id}`)
+}
+
 export async function isFollowingCanal(canalId: number): Promise<boolean> {
   const { data } = await http.get(`/me/canals/${canalId}/follow`)
   return data.following === true
+}
+
+export async function followCanal(canalId: number): Promise<void> {
+  await http.post(`/me/canals/${canalId}/follow`)
 }
 
 export async function unfollowCanal(canalId: number): Promise<void> {

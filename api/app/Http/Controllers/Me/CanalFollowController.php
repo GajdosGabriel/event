@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Me;
 
 use App\Enums\CanalIdentityMode;
+use App\Enums\ModelStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\Subscription;
+use App\Services\Canals\CanalFollowing;
 use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +20,18 @@ class CanalFollowController extends Controller
     public function show(Request $request, Canal $canal): JsonResponse
     {
         return response()->json(['following' => $this->query($request)->where('subscribable_id', $canal->id)->exists()]);
+    }
+
+    /** Okamžitý odber kanála prihláseným účtom bez vypĺňania e-mailu. */
+    public function store(Request $request, Canal $canal, CanalFollowing $following): JsonResponse
+    {
+        $status = $canal->status instanceof ModelStatus ? $canal->status->value : $canal->status;
+        abort_unless(in_array($status, ModelStatus::publiclyReadableValues(), true), 404);
+
+        $user = $request->user();
+        $following->follow($canal, (string) $user->email, $user->locale ?? app()->getLocale());
+
+        return response()->json(['following' => true]);
     }
 
     public function destroy(Request $request, Canal $canal): JsonResponse

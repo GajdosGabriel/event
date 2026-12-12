@@ -11,6 +11,7 @@ use App\Repositories\Contracts\EventRepository;
 use App\Services\Calendar\IcsGenerator;
 use App\Services\Canals\CanalClaims;
 use App\Services\Persons\EventPersons;
+use App\Services\Views\RecentViewRecorder;
 use App\Support\EventDateRange;
 use App\Support\PublicEventFilters;
 use App\Support\PublicUrl;
@@ -64,13 +65,15 @@ class EventController extends Controller
         return PublicEventFilters::fromRequest($request);
     }
 
-    public function show($id, IcsGenerator $calendar)
+    public function show($id, IcsGenerator $calendar, Request $request, RecentViewRecorder $recentViews)
     {
         $event = $this->eventRepository->publicShow($id);
 
         if (! $event) {
             abort(404);
         }
+
+        $recentViews->recordEvent(auth('sanctum')->user(), $event, $request->userAgent());
 
         // Kanál a miesto načítané vopred a bez vlastných $appends: accessory
         // podujatia by si ich inak dopytovali pri každom použití a každý ich

@@ -13,6 +13,7 @@ use App\Services\Canals\CanalClaims;
 use App\Services\Canals\CanalContactVerifier;
 use App\Services\Canals\CanalLogoFinder;
 use App\Services\Notices\NoticeRsvp;
+use App\Services\Views\RecentViewRecorder;
 use App\Support\EventTimeframe;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\JsonResponse;
@@ -52,13 +53,15 @@ class CanalController extends Controller
         );
     }
 
-    public function show($id)
+    public function show($id, Request $request, RecentViewRecorder $recentViews)
     {
         $canal = $this->canalRepository->publicShow($id);
 
         if (! $canal) {
             abort(404);
         }
+
+        $recentViews->recordCanal(auth('sanctum')->user(), $canal, $request->userAgent());
 
         $data = $canal->toArray();
         // Kontaktovateľné len ak má kanál aktívneho majiteľa (self/admin

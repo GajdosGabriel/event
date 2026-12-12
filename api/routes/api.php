@@ -54,6 +54,7 @@ use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Me\CanalFollowController as MeCanalFollowController;
 use App\Http\Controllers\Me\NotificationController;
+use App\Http\Controllers\Me\RecentViewController as MeRecentViewController;
 use App\Http\Controllers\Me\SubscriptionController as MeSubscriptionController;
 use App\Http\Controllers\Me\TicketController as MeTicketController;
 use App\Http\Controllers\Public\AdmissionQrController as PublicAdmissionQrController;
@@ -445,7 +446,13 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
     Route::delete('subscriptions/{subscription}', [MeSubscriptionController::class, 'destroy'])
         ->name('subscriptions.destroy');
     Route::get('home', [MeCanalFollowController::class, 'home'])->name('home');
+    Route::get('recent-views', [MeRecentViewController::class, 'index'])->name('recent-views.index');
+    Route::delete('recent-views/{type}/{id}', [MeRecentViewController::class, 'destroy'])
+        ->whereIn('type', ['event', 'canal'])
+        ->whereNumber('id')
+        ->name('recent-views.destroy');
     Route::get('canals/{canal}/follow', [MeCanalFollowController::class, 'show'])->name('canals.follow.show');
+    Route::post('canals/{canal}/follow', [MeCanalFollowController::class, 'store'])->name('canals.follow.store');
     Route::delete('canals/{canal}/follow', [MeCanalFollowController::class, 'destroy'])->name('canals.follow.destroy');
     Route::post('canals/{canal}/seen', [MeCanalFollowController::class, 'seen'])->name('canals.seen');
 });
