@@ -1,0 +1,102 @@
+[
+    {
+        "type": "canal",
+        "id": 2008,
+        "name": "Horné Saliby",
+        "file": "canal-2008.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Fels%C5%91szeli_f%C5%91%C3%BAt_1.JPG",
+            "author": "Taz666",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2003,
+        "name": "Premonštrátska rehoľa",
+        "file": "canal-2003.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Premon%C5%A1tr%C3%A1tsky_kl%C3%A1%C5%A1tor,_Jasov.jpg",
+            "author": "Marekkacir",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1937,
+        "name": "Záhorské osvetové stredisko",
+        "file": "canal-1937.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://osveta-senica.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1897,
+        "name": "Diecézne sanktuárium v Obišovciach",
+        "file": "canal-1897.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Obi%C5%A1ovce_kostol_23_Slovakia.jpg",
+            "author": "Ing. Mgr. Jozef Kotulič",
+            "license": "CC BY 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1175,
+        "name": "Kostolná - Záriečie",
+        "file": "venue-1175.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:COA_Hungaria_Kostolna-Zariecie-pamatnik.jpg",
+            "author": "GiMa38",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1170,
+        "name": "Šarišská stodola",
+        "file": "venue-1170.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.sarisskastodola.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1136,
+        "name": "Dom odborov (Žilina)",
+        "file": "venue-1136.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.domodborov.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1115,
+        "name": "Kláštor sestier Božského Vykupiteľa (Spišská Nová Ves)",
+        "file": "venue-1115.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.sdr.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1109,
+        "name": "Kultúrny dom (Istebné)",
+        "file": "venue-1109.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Istebn%C3%A9_MF1.jpg",
+            "author": "Jerzy Opioła",
+            "license": "CC BY-SA 3.0"
+        }
+    }
+]
