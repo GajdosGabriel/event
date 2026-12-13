@@ -4,23 +4,20 @@ namespace App\Services\Notices;
 
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
-use App\Models\User;
-use App\Notifications\NoticeSourceDraftReady;
 use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\Posters\PosterExtractionException;
 use App\Services\SystemLog\Recorder;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
 /**
  * Lacná kontrola, či sa web zdroja oznamov zmenil. Text stránky sa porovná
- * hashom; AI sa volá len pri zmene a vznikne návrh na schválenie (nič sa
- * nezverejní samo). Každá kontrola sa zapíše do histórie, z ktorej sa odhadne,
- * ako často sa web mení.
+ * hashom; AI sa volá len pri zmene a nájdené budúce termíny sa hneď zverejnia.
+ * Každá kontrola sa zapíše do histórie, z ktorej sa odhadne, ako často sa
+ * web mení.
  */
 class NoticeSourceChecker
 {
@@ -39,6 +36,7 @@ class NoticeSourceChecker
     public function __construct(
         private readonly BulletinSource $source,
         private readonly BulletinAnalyzer $analyzer,
+        private readonly NoticePublisher $publisher,
         private readonly AiUsageRecorder $usage,
     ) {}
 
@@ -103,13 +101,19 @@ class NoticeSourceChecker
             }
         }
 
-        // Starý návrh čakajúci na schválenie sa neprepíše prázdnym.
         if ($items !== []) {
-            $previousKeys = $this->itemKeys($source->draft['items'] ?? []);
-            $source->update(['draft' => ['title' => $title, 'items' => $items], 'loaded_at' => now()]);
+            $this->publisher->publishFromSource($source, $items, $title);
+        } elseif (! empty($source->draft['items'])) {
+            $today = now()->toDateString();
+            $pending = array_values(array_filter(
+                $source->draft['items'],
+                fn (array $item) => (($item['end_date'] ?? null) ?: ($item['date'] ?? '')) >= $today,
+            ));
 
-            if ($this->itemKeys($items) !== $previousKeys) {
-                $this->notifyAdmins($source, count($items));
+            if ($pending !== []) {
+                $this->publisher->publishFromSource($source, $pending, $source->draft['title'] ?? null);
+            } else {
+                $source->update(['draft' => null]);
             }
         }
 
@@ -218,29 +222,6 @@ class NoticeSourceChecker
         return $item['date'].'|'.($item['time'] ?? '').'|'.mb_strtolower((string) $item['name']);
     }
 
-    /** @param  list<array<string, mixed>>  $items
-     * @return list<string>
-     */
-    private function itemKeys(array $items): array
-    {
-        $keys = array_map(fn (array $item) => $this->key($item), $items);
-        sort($keys);
-
-        return array_values(array_unique($keys));
-    }
-
-    private function notifyAdmins(NoticeSource $source, int $count): void
-    {
-        $admins = User::query()
-            ->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))
-            ->whereNotNull('email_verified_at')
-            ->get();
-
-        if ($admins->isNotEmpty()) {
-            Notification::send($admins, new NoticeSourceDraftReady($source, $count));
-        }
-    }
-
     private function recordFailure(NoticeSource $source, string $message): bool
     {
         $now = now();
@@ -273,7 +254,22 @@ class NoticeSourceChecker
             ->pluck('checked_at');
 
         if ($times->count() < self::MIN_CHANGES) {
-            return null;
+            // Ak sa web dlho nezmenil ani pri opakovaných úspešných kontrolách,
+            // interval sa postupne natiahne, aby sa nekontroloval zbytočne každý deň.
+            $firstCheck = $source->checks()->where('failed', false)->orderBy('checked_at')->value('checked_at');
+
+            if ($firstCheck === null) {
+                return null;
+            }
+
+            $since = $times->isNotEmpty() ? $times->last() : $firstCheck;
+            $quietDays = (int) $since->diffInDays(now());
+
+            if ($quietDays < 7 || $source->checks()->where('failed', false)->count() < 7) {
+                return null;
+            }
+
+            return collect(self::STEPS)->sortBy(fn (int $step) => abs($step - $quietDays))->first();
         }
 
         $gaps = [];
@@ -284,7 +280,9 @@ class NoticeSourceChecker
 
         sort($gaps);
         $median = $gaps[intdiv(count($gaps), 2)];
+        $quietDays = (int) $times->last()->diffInDays(now());
+        $target = $quietDays > $median * 2 ? $quietDays : $median;
 
-        return collect(self::STEPS)->sortBy(fn (int $step) => abs($step - $median))->first();
+        return collect(self::STEPS)->sortBy(fn (int $step) => abs($step - $target))->first();
     }
 }

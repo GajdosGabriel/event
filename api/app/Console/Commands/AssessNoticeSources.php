@@ -10,7 +10,6 @@ use App\Services\Profiles\ProfileEnricher;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * „Pečiatka“ webu nových kanálov: po dopísaní profilu (web, e-mail…) sa posúdi,
@@ -62,8 +61,6 @@ class AssessNoticeSources extends Command
     /** @return Collection<int, Canal> */
     private function candidates(int $limit)
     {
-        $since = config('notice_sources.assess_since');
-
         return Canal::query()
             ->whereNotNull('canals.website')->where('canals.website', '!=', '')
             ->whereIn('canals.status', [ModelStatus::Published->value, ModelStatus::Draft->value])
@@ -74,11 +71,6 @@ class AssessNoticeSources extends Command
                 $q->whereNull('a.id')
                     ->orWhereRaw('a.website_hash <> SHA1(LOWER(TRIM(canals.website)))')
                     ->orWhere('a.next_review_at', '<=', now());
-            })
-            ->when(! $this->option('backlog'), function ($q) use ($since) {
-                $q->where(fn ($q) => $q->whereNotNull('a.id')
-                    ->orWhere('canals.created_at', '>=', $since)
-                    ->orWhereExists(fn ($s) => $s->select(DB::raw(1))->from('notice_sources')->whereColumn('notice_sources.canal_id', 'canals.id')->where('notice_sources.auto', true)));
             })
             // Najnovšie kanály prvé, potom tie, čo čakajú najdlhšie.
             ->orderByRaw('a.id IS NULL DESC')->orderByDesc('canals.id')

@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\NoticeSource;
+use App\Models\NoticeSourceAssessment;
 use App\Models\User;
+use App\Services\Notices\BulletinAnalyzer;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
+use Mockery;
 use Tests\TestCase;
 
 class NoticeSourcesTest extends TestCase
@@ -91,5 +94,75 @@ class NoticeSourcesTest extends TestCase
         $this->assertNull($source->fresh()->draft);
         $this->assertNotNull($source->fresh()->published_at);
         $this->getJson('/api/admin/notice-sources')->assertJsonPath('data.0.upcomingNotices', 1);
+    }
+
+    public function test_manual_load_publishes_future_items_automatically(): void
+    {
+        $this->actingAsSuperAdmin();
+        $canal = Canal::factory()->active()->create();
+        $source = NoticeSource::query()->create([
+            'canal_id' => $canal->id,
+            'url' => 'https://farnost.example/oznamy',
+        ]);
+
+        $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
+            ->shouldReceive('analyzeUrl')->once()->andReturn([
+                'title' => 'Farské oznamy',
+                'items' => [
+                    array_merge($this->item(), ['warnings' => [], 'existing_id' => null]),
+                    array_merge($this->item(['name' => 'Minulá akcia']), ['warnings' => ['past'], 'existing_id' => null]),
+                ],
+            ])));
+
+        $this->postJson("/api/admin/notice-sources/{$source->id}/load")
+            ->assertOk()
+            ->assertJsonPath('found', 1);
+
+        $this->assertNull($source->fresh()->draft);
+        $this->assertNotNull($source->fresh()->published_at);
+        $this->assertSame(1, Event::query()->notices()->where('canal_id', $canal->id)->count());
+    }
+
+    public function test_manual_source_is_approved_immediately_and_auto_source_can_be_approved_or_rejected(): void
+    {
+        $this->actingAsSuperAdmin();
+        $canal = Canal::factory()->active()->create();
+
+        $manualId = $this->postJson('/api/admin/notice-sources', ['canal_id' => $canal->id, 'url' => 'https://farnost.example/oznamy'])
+            ->assertCreated()->json('data.id');
+        $this->assertNotNull(NoticeSource::query()->findOrFail($manualId)->approved_at);
+
+        $pendingCanal = Canal::factory()->active()->create();
+        $pending = NoticeSource::query()->create([
+            'canal_id' => $pendingCanal->id,
+            'url' => 'https://novy.example/oznamy',
+            'auto' => true,
+            'approved_at' => null,
+        ]);
+
+        $this->postJson("/api/admin/notice-sources/{$pending->id}/approve")->assertNoContent();
+        $this->assertNotNull($pending->fresh()->approved_at);
+
+        $rejectedCanal = Canal::factory()->active()->create(['website' => 'https://nechceny.example']);
+        $assessment = NoticeSourceAssessment::query()->create([
+            'canal_id' => $rejectedCanal->id,
+            'website' => 'https://nechceny.example',
+            'website_hash' => NoticeSourceAssessment::hashFor('https://nechceny.example'),
+            'verdict' => NoticeSourceAssessment::WORTHWHILE,
+            'source_url' => 'https://nechceny.example/oznamy',
+            'reason' => 'OK',
+            'assessed_at' => now(),
+            'next_review_at' => now()->addDays(180),
+        ]);
+        $rejected = NoticeSource::query()->create([
+            'canal_id' => $rejectedCanal->id,
+            'url' => 'https://nechceny.example/oznamy',
+            'auto' => true,
+            'approved_at' => null,
+        ]);
+
+        $this->deleteJson("/api/admin/notice-sources/{$rejected->id}")->assertNoContent();
+        $this->assertSame(NoticeSourceAssessment::NOT_WORTHWHILE, $assessment->fresh()->verdict);
+        $this->assertTrue($assessment->fresh()->next_review_at->gt(now()->addYear()));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Notices;
 use App\Enums\ModelStatus;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\NoticeSource;
 use App\Models\User;
 use App\Support\LocalDateTime;
 use Carbon\Carbon;
@@ -57,6 +58,47 @@ class NoticePublisher
 
             return $result;
         });
+    }
+
+    /**
+     * Automaticky zverejní nájdené termíny zo zdroja oznamov a vyčistí návrh.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{created: int, updated: int}
+     */
+    public function publishFromSource(NoticeSource $source, array $items, ?string $title = null, ?User $actor = null): array
+    {
+        if ($items === []) {
+            return ['created' => 0, 'updated' => 0];
+        }
+
+        $canal = $source->canal()->firstOrFail();
+        $author = $actor
+            ?? $canal->claimedBy()->first()
+            ?? User::query()->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))->orderBy('id')->first()
+            ?? User::query()->orderBy('id')->first();
+
+        if ($author === null) {
+            $source->update(['draft' => ['title' => $title, 'items' => $items], 'loaded_at' => now()]);
+
+            return ['created' => 0, 'updated' => 0];
+        }
+
+        $label = $title ?: (parse_url($source->url, PHP_URL_HOST) ?: null);
+
+        $result = $this->publish($canal, $author, $items, [
+            'label' => $label,
+            'url' => $source->url,
+        ]);
+
+        $source->update([
+            'draft' => null,
+            'loaded_at' => now(),
+            'published_at' => now(),
+            'last_error' => null,
+        ]);
+
+        return $result;
     }
 
     private function find(Canal $canal, array $item, Carbon $start): Event

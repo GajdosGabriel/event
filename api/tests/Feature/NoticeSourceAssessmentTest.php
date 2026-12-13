@@ -2,15 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ModelStatus;
 use App\Models\Canal;
+use App\Models\Event;
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
 use App\Models\ProfileEnrichment;
+use App\Models\User;
+use App\Notifications\NoticeSourcePendingApproval;
 use App\Services\Canals\CanalWebsitePages;
 use App\Services\Notices\NoticeSourceAssessor;
 use App\Services\OpenAI\ChatGPT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class NoticeSourceAssessmentTest extends TestCase
@@ -61,6 +66,10 @@ class NoticeSourceAssessmentTest extends TestCase
 
     public function test_active_website_gets_source_and_url_change_repoints_it(): void
     {
+        Role::findOrCreate('super-admin');
+        $admin = User::factory()->create(['email_verified_at' => now()]);
+        $admin->assignRole('super-admin');
+
         $canal = $this->canal();
         $date = now()->addDays(20)->format('j. n. Y');
         $this->home($this->page("Pozývame na farský ples dňa $date v kultúrnom dome, vstup voľný pre všetkých."));
@@ -72,7 +81,9 @@ class NoticeSourceAssessmentTest extends TestCase
         $this->assertSame('worthwhile', $assessment->verdict);
         $source = NoticeSource::query()->where('canal_id', $canal->id)->firstOrFail();
         $this->assertTrue($source->auto);
+        $this->assertNull($source->approved_at);
         $this->assertSame(14, $source->estimated_interval_days);
+        $this->assertSame(1, $admin->notifications()->where('type', NoticeSourcePendingApproval::class)->count());
 
         // Nový web: automatický zdroj sa presmeruje a sleduje od začiatku.
         $this->home($this->page("Pozývame na farský ples dňa $date v kultúrnom dome, vstup voľný pre všetkých."));
@@ -136,5 +147,35 @@ class NoticeSourceAssessmentTest extends TestCase
         // Existujúci ručný zdroj ostáva jediný, automatický duplikát nevznikol.
         $this->assertSame(1, NoticeSource::query()->where('canal_id', $canal->id)->count());
         $this->assertFalse((bool) NoticeSource::query()->where('canal_id', $canal->id)->value('auto'));
+    }
+
+    public function test_canal_with_published_notices_is_approved_automatically_without_notification(): void
+    {
+        Role::findOrCreate('super-admin');
+        $admin = User::factory()->create(['email_verified_at' => now()]);
+        $admin->assignRole('super-admin');
+
+        $canal = $this->canal();
+        Event::query()->create([
+            'canal_id' => $canal->id,
+            'user_id' => $admin->id,
+            'format' => Event::FORMAT_NOTICE,
+            'name' => 'Už zverejnený oznam',
+            'start_at' => now()->addDays(5),
+            'end_at' => now()->addDays(5)->addHour(),
+            'status' => ModelStatus::Published,
+            'published_at' => now(),
+        ]);
+
+        $date = now()->addDays(20)->format('j. n. Y');
+        $this->home($this->page("Pozývame na farský ples dňa $date v kultúrnom dome, vstup voľný pre všetkých."));
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class, fn ($m) => $m
+            ->shouldReceive('extractNoticeSourceVerdict')->once()->andReturn(['worthwhile' => true, 'url' => 'https://farnost.example/', 'interval_days' => 14, 'reason' => 'OK'])));
+
+        app(NoticeSourceAssessor::class)->assess($canal);
+
+        $source = NoticeSource::query()->where('canal_id', $canal->id)->firstOrFail();
+        $this->assertNotNull($source->approved_at);
+        $this->assertSame(0, $admin->notifications()->count());
     }
 }

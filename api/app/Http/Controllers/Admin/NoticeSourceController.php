@@ -6,7 +6,9 @@ use App\Enums\ModelStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\NoticeSource;
+use App\Models\NoticeSourceAssessment;
 use App\Services\Notices\BulletinAnalyzer;
+use App\Services\Notices\NoticePublisher;
 use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\Posters\PosterExtractionException;
 use Illuminate\Http\JsonResponse;
@@ -64,9 +66,19 @@ class NoticeSourceController extends Controller
             'Táto adresa už pri organizácii je.',
         );
 
-        $source = NoticeSource::query()->create($data);
+        $source = NoticeSource::query()->create($data + ['approved_at' => now()]);
 
         return response()->json(['data' => ['id' => $source->id]], 201);
+    }
+
+    /** Schváli navrhnutý zdroj oznamov — odteraz sa bude kontrolovať a zverejňovať automaticky. */
+    public function approve(NoticeSource $noticeSource): Response
+    {
+        if ($noticeSource->approved_at === null) {
+            $noticeSource->update(['approved_at' => now()]);
+        }
+
+        return response()->noContent();
     }
 
     public function update(Request $request, NoticeSource $noticeSource): Response
@@ -82,7 +94,20 @@ class NoticeSourceController extends Controller
     /** Odoberie len zdroj zo zoznamu — kanál ani zverejnené oznamy sa nemenia. */
     public function destroy(NoticeSource $noticeSource): Response
     {
+        $canalId = $noticeSource->canal_id;
+        $wasAutoOrPending = $noticeSource->auto || $noticeSource->approved_at === null;
         $noticeSource->delete();
+
+        // Ak správca odmietol navrhnutý zdroj, nezakladáme ho znova, kým sa nezmení web kanála.
+        if ($wasAutoOrPending) {
+            NoticeSourceAssessment::query()
+                ->where('canal_id', $canalId)
+                ->update([
+                    'verdict' => NoticeSourceAssessment::NOT_WORTHWHILE,
+                    'reason' => 'Odobraté správcom.',
+                    'next_review_at' => now()->addYears(10),
+                ]);
+        }
 
         return response()->noContent();
     }
@@ -101,8 +126,8 @@ class NoticeSourceController extends Controller
         ]);
     }
 
-    /** Jednorazové načítanie webu — volá OpenAI, nič nezverejní. */
-    public function load(BulletinAnalyzer $analyzer, AiUsageRecorder $usage, NoticeSource $noticeSource): JsonResponse
+    /** Jednorazové načítanie webu — volá OpenAI a nájdené budúce termíny hneď zverejní. */
+    public function load(Request $request, BulletinAnalyzer $analyzer, NoticePublisher $publisher, AiUsageRecorder $usage, NoticeSource $noticeSource): JsonResponse
     {
         $canal = $noticeSource->canal()->firstOrFail();
 
@@ -118,14 +143,18 @@ class NoticeSourceController extends Controller
             $this->fail($noticeSource, __('bulletin.failed'), 503);
         }
 
-        // Minulé termíny nemá zmysel schvaľovať.
+        // Minulé termíny nemá zmysel zverejňovať.
         $items = array_values(array_filter($result['items'], fn (array $item) => ! in_array('past', $item['warnings'], true)));
 
-        $noticeSource->update([
-            'draft' => $items === [] ? null : ['title' => $result['title'], 'items' => $items],
-            'loaded_at' => now(),
-            'last_error' => null,
-        ]);
+        if ($items !== []) {
+            $publisher->publishFromSource($noticeSource, $items, $result['title'], $request->user());
+        } else {
+            $noticeSource->update([
+                'draft' => null,
+                'loaded_at' => now(),
+                'last_error' => null,
+            ]);
+        }
 
         return response()->json(['found' => count($items)]);
     }
@@ -160,6 +189,8 @@ class NoticeSourceController extends Controller
             'canal' => ['id' => $source->canal->id, 'name' => $source->canal->name],
             'url' => $source->url,
             'note' => $source->note,
+            'auto' => (bool) $source->auto,
+            'approvedAt' => $source->approved_at?->toIso8601String(),
             'pending' => count($source->draft['items'] ?? []),
             'upcomingNotices' => $notices,
             'loadedAt' => $source->loaded_at?->toIso8601String(),

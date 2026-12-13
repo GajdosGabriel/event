@@ -8,6 +8,8 @@ export interface NoticeSource {
   canal: { id: number; name: string }
   url: string
   note: string | null
+  auto: boolean
+  approvedAt: string | null
   /** Počet položiek čakajúcich na schválenie. */
   pending: number
   upcomingNotices: number
@@ -42,6 +44,10 @@ export async function updateNoticeSource(id: number, url: string, note: string):
 
 export async function deleteNoticeSource(id: number): Promise<void> {
   await http.delete(`${BASE}/${id}`)
+}
+
+export async function approveNoticeSource(id: number): Promise<void> {
+  await http.post(`${BASE}/${id}/approve`)
 }
 
 /** Jednorazové načítanie webu (volá AI). Vracia počet nájdených termínov. */

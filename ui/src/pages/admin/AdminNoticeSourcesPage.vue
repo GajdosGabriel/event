@@ -74,6 +74,7 @@
               <p v-if="source.note" class="max-w-md text-xs text-slate-500">{{ source.note }}</p>
             </td>
             <td class="py-3 pr-4 text-slate-600">
+              <span v-if="!source.approvedAt" class="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{{ t('noticeSources.awaitingApproval') }}</span>
               <RouterLink :to="`/organizatori/${source.canal.id}`" class="block hover:underline">{{ t('noticeSources.published', { n: source.upcomingNotices }) }}</RouterLink>
               <span class="block text-xs">{{ source.loadedAt ? t('noticeSources.loadedAt', { date: formatDate(source.loadedAt) }) : t('noticeSources.never') }}</span>
               <span class="block text-xs">{{ source.estimatedIntervalDays ? t('noticeSources.changeEvery', { n: source.estimatedIntervalDays }) : t('noticeSources.changeUnknown') }}</span>
@@ -88,9 +89,14 @@
             </td>
             <td class="py-3">
               <div class="flex flex-wrap justify-end gap-2">
+                <button v-if="!source.approvedAt" type="button" class="btn btn-primary btn-sm"
+                  :disabled="approvingId === source.id" @click="approve(source)">
+                  {{ t('noticeSources.approve') }}
+                </button>
                 <RouterLink v-if="source.pending" :to="reviewLink(source)" class="btn btn-primary btn-sm">{{ t('noticeSources.review', { n: source.pending }) }}</RouterLink>
-                <button type="button" class="btn btn-secondary btn-sm" :disabled="loadingId !== null" @click="load(source)">
-                  {{ loadingId === source.id ? t('noticeSources.loadingOne') : t('noticeSources.load') }}
+                <button type="button" class="btn btn-secondary btn-sm"
+                  :disabled="loadingId === source.id || queue.includes(source.id)" @click="load(source)">
+                  {{ loadingId === source.id ? t('noticeSources.loadingOne') : queue.includes(source.id) ? t('noticeSources.queued') : t('noticeSources.load') }}
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" @click="openForm(source)">{{ t('noticeSources.edit') }}</button>
                 <button type="button" class="btn btn-secondary btn-sm" :disabled="loadingId === source.id" @click="remove(source)">{{ t('noticeSources.remove') }}</button>
@@ -108,9 +114,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { indexCanals } from '@/api/canals'
 import {
-  createNoticeSource, deleteNoticeSource, listNoticeSources, loadNoticeSource, updateNoticeSource,
+  approveNoticeSource, createNoticeSource, deleteNoticeSource, listNoticeSources, loadNoticeSource, updateNoticeSource,
   type NoticeSource,
 } from '@/api/noticeSources'
 import { useToast } from '@/composables/useToast'
@@ -119,14 +126,17 @@ import { localeTag, useI18n } from '@/i18n'
 type Form = { id: number | null; canal: { id: number; name: string } | null; url: string; note: string }
 
 const { t } = useI18n()
+const route = useRoute()
 const toast = useToast()
 
 const sources = ref<NoticeSource[]>([])
 const query = ref('')
-const onlyPending = ref(false)
+const onlyPending = ref(route.query.pending === '1')
 const form = ref<Form | null>(null)
 const saving = ref(false)
+const approvingId = ref<number | null>(null)
 const loadingId = ref<number | null>(null)
+const queue = ref<number[]>([])
 const canalQuery = ref('')
 const canalOptions = ref<{ id: number; name: string }[]>([])
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -134,12 +144,12 @@ let searchTimer: ReturnType<typeof setTimeout> | undefined
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 const visible = computed(() => sources.value.filter(source =>
-  (!onlyPending.value || source.pending > 0)
+  (!onlyPending.value || !source.approvedAt || source.pending > 0)
   && fold(`${source.canal.name} ${source.url}`).includes(fold(query.value.trim()))))
 
 const totals = computed(() => ({
   count: new Set(sources.value.map(s => s.canal.id)).size,
-  pending: sources.value.reduce((sum, s) => sum + s.pending, 0),
+  pending: sources.value.filter(s => !s.approvedAt).length,
   cost: usd(sources.value.reduce((sum, s) => sum + s.usage.costUsd, 0)),
 }))
 
@@ -208,6 +218,20 @@ async function save() {
   }
 }
 
+async function approve(source: NoticeSource) {
+  approvingId.value = source.id
+
+  try {
+    await approveNoticeSource(source.id)
+    toast.success(t('noticeSources.approvedToast', { name: source.canal.name }))
+    await refresh()
+  } catch (e) {
+    toast.error(message(e))
+  } finally {
+    approvingId.value = null
+  }
+}
+
 async function remove(source: NoticeSource) {
   if (!window.confirm(t('noticeSources.removeConfirm', { name: source.canal.name }))) return
 
@@ -220,16 +244,23 @@ async function remove(source: NoticeSource) {
 }
 
 async function load(source: NoticeSource) {
-  loadingId.value = source.id
+  if (loadingId.value === source.id || queue.value.includes(source.id)) return
+  queue.value.push(source.id)
+  if (loadingId.value !== null) return
 
-  try {
-    const found = await loadNoticeSource(source.id)
-    toast.success(found ? t('noticeSources.found', { n: found }) : t('noticeSources.nothing'))
-  } catch (e) {
-    toast.error(message(e))
-  } finally {
-    loadingId.value = null
-    await refresh()
+  while (queue.value.length) {
+    const id = queue.value.shift()!
+    loadingId.value = id
+
+    try {
+      const found = await loadNoticeSource(id)
+      toast.success(found ? t('noticeSources.found', { n: found }) : t('noticeSources.nothing'))
+    } catch (e) {
+      toast.error(message(e))
+    } finally {
+      loadingId.value = null
+      await refresh()
+    }
   }
 }
 

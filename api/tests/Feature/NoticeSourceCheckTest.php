@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Canal;
+use App\Models\Event;
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
 use App\Models\User;
-use App\Notifications\NoticeSourceDraftReady;
 use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\BulletinSource;
 use App\Services\Notices\NoticeSourceChecker;
@@ -27,6 +27,7 @@ class NoticeSourceCheckTest extends TestCase
         return NoticeSource::query()->create([
             'canal_id' => Canal::factory()->active()->create()->id,
             'url' => 'https://farnost.example/oznamy',
+            'approved_at' => now(),
         ]);
     }
 
@@ -135,8 +136,9 @@ class NoticeSourceCheckTest extends TestCase
         $this->assertSame(7, app(NoticeSourceChecker::class)->estimate($source));
     }
 
-    public function test_new_pdf_attachment_is_read_and_its_items_join_the_draft(): void
+    public function test_new_pdf_attachment_is_read_and_its_items_are_published(): void
     {
+        User::factory()->create();
         $source = $this->source();
         $item = ['name' => 'Púť', 'date' => now()->addDays(10)->toDateString(), 'time' => '10:00', 'warnings' => [], 'existing_id' => null];
 
@@ -157,7 +159,9 @@ class NoticeSourceCheckTest extends TestCase
 
         $source->refresh();
         $this->assertSame('https://farnost.example/novy.pdf', $source->new_document_url);
-        $this->assertSame('Púť', $source->draft['items'][0]['name']);
+        $this->assertNull($source->draft);
+        $this->assertNotNull($source->published_at);
+        $this->assertTrue(Event::query()->notices()->where('canal_id', $source->canal_id)->where('name', 'Púť')->exists());
         $this->assertDatabaseHas('system_logs', ['event' => 'notices.source_changed']);
     }
 
@@ -195,7 +199,7 @@ class NoticeSourceCheckTest extends TestCase
         $this->assertStringContainsString("Program\nPúť 12. 5. 2027 o 10:00", $extraction->text);
     }
 
-    public function test_new_draft_notifies_super_admin_bell_without_duplicating_same_items(): void
+    public function test_changed_page_auto_publishes_notices_without_duplicating(): void
     {
         Role::findOrCreate('super-admin');
         $admin = User::factory()->create(['email_verified_at' => now()]);
@@ -209,9 +213,9 @@ class NoticeSourceCheckTest extends TestCase
             ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 1', 'main' => 'Oznamy 1', 'documents' => []])));
         $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class));
         $this->artisan('app:notice-sources-check')->assertSuccessful();
-        $this->assertSame(0, $admin->notifications()->count());
+        $this->assertSame(0, Event::query()->notices()->count());
 
-        // Zmena s novým návrhom → zvonček zazvoní raz.
+        // Zmena → oznam sa automaticky zverejní bez čakania na schválenie.
         $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
             ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 2', 'main' => 'Oznamy 2', 'documents' => []])));
         $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
@@ -219,12 +223,13 @@ class NoticeSourceCheckTest extends TestCase
         NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
         $this->artisan('app:notice-sources-check')->assertSuccessful();
 
-        $this->assertSame(1, $admin->notifications()->where('type', NoticeSourceDraftReady::class)->count());
-        $data = $admin->notifications()->first()->data;
-        $this->assertStringContainsString('1 návrh na schválenie', $data['message']);
-        $this->assertSame('/admin/canals/'.$source->canal_id.'/bulletin?source='.$source->id, $data['link']);
+        $source->refresh();
+        $this->assertNull($source->draft);
+        $this->assertNotNull($source->published_at);
+        $this->assertSame(1, Event::query()->notices()->where('canal_id', $source->canal_id)->count());
+        $this->assertSame(0, $admin->notifications()->count());
 
-        // Ďalšia zmena na stránke s tou istou položkou návrhu → zvonček sa neduplikuje.
+        // Ďalšia zmena na stránke s tou istou položkou → oznam sa neduplikuje.
         $this->app->instance(BulletinSource::class, Mockery::mock(BulletinSource::class, fn ($m) => $m
             ->shouldReceive('snapshot')->andReturn(['text' => 'Oznamy 3', 'main' => 'Oznamy 3', 'documents' => []])));
         $this->app->instance(BulletinAnalyzer::class, Mockery::mock(BulletinAnalyzer::class, fn ($m) => $m
@@ -232,6 +237,35 @@ class NoticeSourceCheckTest extends TestCase
         NoticeSource::query()->update(['last_checked_at' => now()->subDay()]);
         $this->artisan('app:notice-sources-check')->assertSuccessful();
 
-        $this->assertSame(1, $admin->notifications()->where('type', NoticeSourceDraftReady::class)->count());
+        $this->assertSame(1, Event::query()->notices()->where('canal_id', $source->canal_id)->count());
+    }
+
+    public function test_quiet_website_backs_off_check_interval(): void
+    {
+        $source = $this->source();
+
+        foreach (range(14, 1) as $daysAgo) {
+            $source->checks()->create(['checked_at' => now()->subDays($daysAgo), 'changed' => false]);
+        }
+
+        $this->assertSame(14, app(NoticeSourceChecker::class)->estimate($source));
+    }
+
+    public function test_unapproved_source_is_skipped_until_approved(): void
+    {
+        $source = NoticeSource::query()->create([
+            'canal_id' => Canal::factory()->active()->create()->id,
+            'url' => 'https://farnost.example/oznamy',
+            'auto' => true,
+            'approved_at' => null,
+        ]);
+
+        $this->web('Oznamy', 0);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+        $this->assertNull($source->fresh()->last_checked_at);
+
+        $source->update(['approved_at' => now()]);
+        $this->artisan('app:notice-sources-check')->assertSuccessful();
+        $this->assertNotNull($source->fresh()->last_checked_at);
     }
 }

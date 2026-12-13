@@ -2,10 +2,14 @@
 
 namespace App\Services\Notices;
 
+use App\Enums\ModelStatus;
 use App\Models\AiUsage;
 use App\Models\Canal;
+use App\Models\Event;
 use App\Models\NoticeSource;
 use App\Models\NoticeSourceAssessment;
+use App\Models\User;
+use App\Notifications\NoticeSourcePendingApproval;
 use App\Services\Canals\CanalWebsitePages;
 use App\Services\OpenAI\AiUsageRecorder;
 use App\Services\OpenAI\ChatGPT;
@@ -15,6 +19,7 @@ use App\Support\AppSettings;
 use App\Support\Url;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -393,9 +398,35 @@ class NoticeSourceAssessor
             return 'updated';
         }
 
-        NoticeSource::query()->create($attributes + ['canal_id' => $canal->id, 'auto' => true]);
+        $alreadyPublished = Event::query()
+            ->notices()
+            ->where('canal_id', $canal->id)
+            ->where('status', ModelStatus::Published)
+            ->exists();
+
+        $created = NoticeSource::query()->create($attributes + [
+            'canal_id' => $canal->id,
+            'auto' => true,
+            'approved_at' => $alreadyPublished ? now() : null,
+        ]);
+
+        if (! $alreadyPublished) {
+            $this->notifyAdmins($created);
+        }
 
         return 'created';
+    }
+
+    private function notifyAdmins(NoticeSource $source): void
+    {
+        $admins = User::query()
+            ->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))
+            ->whereNotNull('email_verified_at')
+            ->get();
+
+        if ($admins->isNotEmpty()) {
+            Notification::send($admins, new NoticeSourcePendingApproval($source));
+        }
     }
 
     /** Web už nemá zmysel sledovať — automatické zdroje bez návrhu a bez histórie zanikajú. */

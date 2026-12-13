@@ -32,3 +32,13 @@
   Dôvod: produkcia sa nasadzuje `git pull`-om a `ui/dist` je verzovaný v gite —
   bez buildu sa nasadí starý frontend.
   Hook treba na každom počítači raz zapnúť: `git config core.hooksPath .githooks`.
+
+## Nasadenie na produkciu (Websupport SSH)
+
+- Websupport prideľuje dočasný SSH port na 60 minút. Aktuálny port sa drží
+  lokálne v `~/.ssh/config` (alias `tixio-prod`, mimo gitu) s časom platnosti.
+- Pri požiadavke na nasadenie najprv skontroluj `~/.ssh/config` a použi
+  `ssh -o BatchMode=yes tixio-prod "cd ~/tixio.eu/web && bash deploy/deploy.sh"`
+  (skript nemá `+x`, spúšťaj cez `bash`).
+- Keď používateľ pošle nový SSH port, vždy ho hneď zapíš/aktualizuj v
+  `~/.ssh/config`, aby sa dal použiť v ďalších sekciách bez opätovného pýtania.
