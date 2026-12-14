@@ -1,0 +1,209 @@
+{
+    "batch": "2027_01_23",
+    "created_at": "2026-12-14",
+    "criteria": "Next 20 organization canals (unclaimed, not merged) and 20 physical venues (non-archived, non-fallback) missing image, coordinates, email, website, or contacts",
+    "canals": [
+        {
+            "id": 1702,
+            "name": "Nadácia POMOC Nitrianskeho samosprávneho kraja",
+            "image": "canal-1702.jpg"
+        },
+        {
+            "id": 1700,
+            "name": "Rímskokatolícky farský úrad v Bratislave – Devíne",
+            "image": "canal-1700.jpg"
+        },
+        {
+            "id": 1699,
+            "name": "Pápežská akademia za život",
+            "image": "canal-1699.jpg"
+        },
+        {
+            "id": 1698,
+            "name": "Katedra náboženských štúdií",
+            "image": "canal-1698.jpg"
+        },
+        {
+            "id": 1691,
+            "name": "Farnosť Nevoľné",
+            "image": "canal-1691.jpg"
+        },
+        {
+            "id": 1688,
+            "name": "cirkevný zbor Koceľovce",
+            "image": "canal-1688.jpg"
+        },
+        {
+            "id": 1686,
+            "name": "Rehoľa kazateľov - dominikánov na Slovensku",
+            "image": "canal-1686.jpg"
+        },
+        {
+            "id": 1684,
+            "name": "Svetová rodina Rádio Mária",
+            "image": "canal-1684.jpg"
+        },
+        {
+            "id": 1679,
+            "name": "Prípravný tím KBS pre návštevu Svätého Otca Františka na Slovensku",
+            "image": "canal-1679.jpg"
+        },
+        {
+            "id": 1677,
+            "name": "Farnosť sv.Jakuba",
+            "image": "canal-1677.jpg"
+        },
+        {
+            "id": 1676,
+            "name": "Crescendo Slovensko",
+            "image": "canal-1676.jpg"
+        },
+        {
+            "id": 1672,
+            "name": "AETÓS združenie gréckokatolíckej mládeže Košickej eparchie",
+            "image": "canal-1672.jpg"
+        },
+        {
+            "id": 1670,
+            "name": "Verejno-súkromné partnerstvo Stredný Gemer",
+            "image": "canal-1670.jpg"
+        },
+        {
+            "id": 1668,
+            "name": "školské sestry de Notre Dame",
+            "image": "canal-1668.jpg"
+        },
+        {
+            "id": 1667,
+            "name": "Fakulta humanitných vied Žilinskej univerzity",
+            "image": "canal-1667.jpg"
+        },
+        {
+            "id": 1666,
+            "name": "Duchovné centrum Majak",
+            "image": "canal-1666.jpg"
+        },
+        {
+            "id": 1663,
+            "name": "Múzeum Spiša",
+            "image": "canal-1663.jpg"
+        },
+        {
+            "id": 1659,
+            "name": "Dunajsko-nitriansky seniorát",
+            "image": "canal-1659.jpg"
+        },
+        {
+            "id": 1658,
+            "name": "CZ ECAV Brezno",
+            "image": "canal-1658.jpg"
+        },
+        {
+            "id": 1655,
+            "name": "DKC Veritas",
+            "image": "canal-1655.jpg"
+        }
+    ],
+    "venues": [
+        {
+            "id": 702,
+            "name": "Biel",
+            "image": "venue-702.jpg"
+        },
+        {
+            "id": 617,
+            "name": "Tužina",
+            "image": "venue-617.jpg"
+        },
+        {
+            "id": 365,
+            "name": "Praha",
+            "image": "venue-365.jpg"
+        },
+        {
+            "id": 226,
+            "name": "Gorazdov",
+            "image": "venue-226.jpg"
+        },
+        {
+            "id": 194,
+            "name": "Vysoká nad Uhom",
+            "image": "venue-194.jpg"
+        },
+        {
+            "id": 102,
+            "name": "Univerzitný kostol Svätej Rodiny",
+            "image": "venue-102.jpg"
+        },
+        {
+            "id": 96,
+            "name": "Hotel Hviezda (Dudince)",
+            "image": "venue-96.jpg"
+        },
+        {
+            "id": 95,
+            "name": "Biskupský úrad Západného dištriktu ECAV (Zvolen)",
+            "image": "venue-95.jpg"
+        },
+        {
+            "id": 90,
+            "name": "HC MONACObet Banská Bystrica",
+            "image": "venue-90.jpg"
+        },
+        {
+            "id": 88,
+            "name": "Duchovné centrum Lukov dvor (Nitra)",
+            "image": "venue-88.jpg"
+        },
+        {
+            "id": 77,
+            "name": "Domček, Hlavná 94",
+            "image": "venue-77.jpg"
+        },
+        {
+            "id": 76,
+            "name": "Kostol Lasaletskej Panny Márie (Považská Bystrica)",
+            "image": "venue-76.jpg"
+        },
+        {
+            "id": 60,
+            "name": "Kláštor sv. Augustína (Košice)",
+            "image": "venue-60.jpg"
+        },
+        {
+            "id": 56,
+            "name": "Európsky dom (Spišská Kapitula)",
+            "image": "venue-56.jpg"
+        },
+        {
+            "id": 53,
+            "name": "Bývalý kláštor redemptoristov (Kostolná-Záriečie)",
+            "image": "venue-53.jpg"
+        },
+        {
+            "id": 18,
+            "name": "Dom Xaver",
+            "image": "venue-18.jpg"
+        },
+        {
+            "id": 15,
+            "name": "Športová hala (Rožňava)",
+            "image": "venue-15.jpg"
+        },
+        {
+            "id": 10,
+            "name": "Prešov, Konštantínova 2",
+            "image": "venue-10.jpg"
+        },
+        {
+            "id": 8,
+            "name": "Pútnické miesto Drieň (Vysoká)",
+            "image": "venue-8.jpg"
+        },
+        {
+            "id": 2,
+            "name": "Kaplnka Provinciálneho domu (Trnava-Tulipán)",
+            "image": "venue-2.jpg"
+        }
+    ]
+}
