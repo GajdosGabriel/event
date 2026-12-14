@@ -1,0 +1,356 @@
+[
+    {
+        "type": "canal",
+        "id": 1958,
+        "name": "SCENE OZ Bratislava",
+        "file": "canal-1958.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_K%C3%BApe%C4%BEn%C3%A1_02_01.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1954,
+        "name": "Iniciatíva na podporu cností vo verejnom živote",
+        "file": "canal-1954.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava,_Primaci%C3%A1lny_pal%C3%A1c,_Slovensko.jpg",
+            "author": "LMih",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1947,
+        "name": "Chválové spoločenstvo",
+        "file": "canal-1947.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:DM_-_Senec_-_03.jpg",
+            "author": "Dominik Matus",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1921,
+        "name": "Konferencia sekulárnych inštitútov Slovenska",
+        "file": "canal-1921.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://zasvatenyzivot.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1909,
+        "name": "Centrum pastorácie Rómov Lačho pastiris",
+        "file": "canal-1909.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://cpr.kapitula.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1895,
+        "name": "S klub",
+        "file": "canal-1895.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Svoradova_13_01.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1886,
+        "name": "Katolícke spoločenstvá Zlatomoraveckého dekanátu",
+        "file": "canal-1886.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Zlate_Moravce_(4).jpg",
+            "author": "János Korom Dr.",
+            "license": "CC BY-SA 2.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1879,
+        "name": "Farnosť Butkov a cementáreň Ladce",
+        "file": "canal-1879.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Butkov_and_Ladce_from_Horovce.jpg",
+            "author": "Jakub CA",
+            "license": "CC BY 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1854,
+        "name": "Ekumenické kresťanské spoločenstvo mesta Prešov",
+        "file": "canal-1854.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Konkatedr%C3%A1la_sv._Mikul%C3%A1%C5%A1a.jpg",
+            "author": "V0lkanic",
+            "license": "CC BY 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1850,
+        "name": "Linka Valentín",
+        "file": "canal-1850.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ko%C5%A1ick%C3%A1_gr%C3%A9ckokatol%C3%ADcka_eparchia.png",
+            "author": "KasciJ",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1843,
+        "name": "ECAV Turany",
+        "file": "canal-1843.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Turany01.JPG",
+            "author": "Szeder László",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1833,
+        "name": "Farnosť Dobrého pastiera Žilina - Solinky",
+        "file": "canal-1833.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Solinky-kostol.jpg",
+            "author": "Branislav Vasiľko",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1830,
+        "name": "CZ ECAV Stará Turá",
+        "file": "canal-1830.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Stara_tura_kostol.jpg",
+            "author": "Stanislav Doronenko",
+            "license": "CC BY 2.5"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1819,
+        "name": "Františkánsky kláštor",
+        "file": "canal-1819.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_-_Trnava_-_Frantiskansky_kostol_RB01.jpg",
+            "author": "Radovan Bahna",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1800,
+        "name": "Kancelária Biskupského úradu v Banskej Bystrici",
+        "file": "canal-1800.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Cathedral_of_St_Francis_Xavier.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1181,
+        "name": "Katedrála sv. Alžbety",
+        "file": "venue-1181.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_D%C3%B3m_sv%C3%A4tej_Al%C5%BEbety.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1172,
+        "name": "Heydukova ul. 10 (blok C)",
+        "file": "venue-1172.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Heydukova_ulica.jpg",
+            "author": "Jaroslav Rajchl (sculptor) - cc-by-3.0 Peter Zelizňák (photo)",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1090,
+        "name": "Leškov kultúrny dom",
+        "file": "venue-1090.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Vrbovce_05.jpg",
+            "author": "Stanislav Doronenko",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1087,
+        "name": "Rímskokatolícka fara (Poltár)",
+        "file": "venue-1087.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Polt%C3%A1r_(%C4%8Das%C5%A5_Zelen%C3%A9)_-_Tureck%C3%BD_most.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1074,
+        "name": "Športová hala Dukla (Banská Bystrica)",
+        "file": "venue-1074.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_13..4.2013_-_panoramio.jpg",
+            "author": "Zdvihak",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1063,
+        "name": "Chrám Kráľovnej pokoja (Prešov)",
+        "file": "venue-1063.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.kralovnapokoja.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1061,
+        "name": "Aula Pázmaneum Trnavskej univerzity",
+        "file": "venue-1061.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Congress_Center_of_the_University_of_Trnava.jpg",
+            "author": "Scholastikos",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1059,
+        "name": "Knižnica Juraja Fándlyho v Trnave",
+        "file": "venue-1059.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bibliobox_Trnava.jpg",
+            "author": "Jindřich Vobora",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1056,
+        "name": "Dom charity sv. Vincenta de Paul (Kokava nad Rimavicou)",
+        "file": "venue-1056.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kokava_nad_Rimavicou_-_N%C3%A1mestie_1._m%C3%A1ja.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1055,
+        "name": "Pútnický dom Zdenky Schelingovej",
+        "file": "venue-1055.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Podunajske_Biskupice_2.jpg",
+            "author": "Wizzard",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1053,
+        "name": "Univerzitné pastoračné centrum sv. Jozefa Freinademetza",
+        "file": "venue-1053.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Intern%C3%A1ty_Mlynsk%C3%A1_Dolina-2.jpg",
+            "author": "Izmaelt",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1047,
+        "name": "Kongresová sála Mestského divadla v Levoči",
+        "file": "venue-1047.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:MestskeDivadloLevo%C4%8DaAug2018a.jpg",
+            "author": "Matej Grochal",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1046,
+        "name": "Gréckokatolícka farnosť",
+        "file": "venue-1046.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Mari%C3%A1nsky_kostol-Prievidza_-_panoramio.jpg",
+            "author": "Branik P",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1039,
+        "name": "Knižnica slovenskej štátnosti Matice slovenskej",
+        "file": "venue-1039.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Building_at_Grosslingova_street,_Bratislava.jpg",
+            "author": "Lukáš Perný",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1038,
+        "name": "Kostol sv. Ondreja apoštola (Bolešov)",
+        "file": "venue-1038.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Boles%C3%B3_templom_1.jpg",
+            "author": "Taz",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
