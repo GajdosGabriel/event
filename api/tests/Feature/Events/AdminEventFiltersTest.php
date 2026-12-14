@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Events;
 
+use App\Enums\FileType;
 use App\Enums\ModelStatus;
 use App\Models\Canal;
 use App\Models\Event;
@@ -54,12 +55,37 @@ class AdminEventFiltersTest extends TestCase
         $attrs = ['status' => ModelStatus::Published, 'start_at' => now()->addDay(), 'end_at' => null];
         $missing = Event::factory()->create($attrs);
         $withImage = Event::factory()->create($attrs);
-        $withImage->files()->create(['name' => 'Primary', 'original_name' => 'test.jpg', 'size' => 1024, 'mime_type' => 'image/jpeg', 'path' => 'test.jpg', 'type' => \App\Enums\FileType::IMAGE, 'is_primary' => true]);
+        $withImage->files()->create(['name' => 'Primary', 'original_name' => 'test.jpg', 'size' => 1024, 'mime_type' => 'image/jpeg', 'path' => 'test.jpg', 'type' => FileType::IMAGE, 'is_primary' => true]);
         Event::factory()->create([...$attrs, 'start_at' => now()->subDay()]);
         Event::factory()->create([...$attrs, 'status' => ModelStatus::Draft]);
 
         $this->actingAs($admin, 'sanctum')->getJson('/api/admin/events?attention=missing_image')
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $missing->id);
+    }
+
+    public function test_admin_events_index_filters_by_format(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('super-admin');
+
+        $regular = Event::factory()->create(['format' => Event::FORMAT_EVENT]);
+        $notice = Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'meta' => ['notice' => ['place' => 'Farský dvor', 'source_url' => 'https://farnost.example/oznamy']],
+        ]);
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/events?format=event')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $regular->id);
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/events?format=notice')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $notice->id)
+            ->assertJsonPath('data.0.meta.notice.source_url', 'https://farnost.example/oznamy');
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/events?format=invalid')
+            ->assertUnprocessable();
     }
 
     public function test_admin_events_index_supports_published_query_filter(): void

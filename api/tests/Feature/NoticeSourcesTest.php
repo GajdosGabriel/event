@@ -206,18 +206,5 @@ class NoticeSourcesTest extends TestCase
             ->assertJsonPath('counts.not_worthwhile', 1)
             ->assertJsonPath('data.0.canal.id', $canal->id)
             ->assertJsonPath('data.0.hasSource', true);
-
-        Event::factory()->for($canal)->for($admin)->create([
-            'format' => Event::FORMAT_NOTICE,
-            'name' => 'Farská brigáda',
-            'published_at' => now(),
-            'meta' => ['notice' => ['source_url' => 'https://farnost-test.example/oznamy', 'source_label' => 'farnost-test.example']],
-        ]);
-
-        $this->getJson('/api/admin/notice-sources/notices?search=brigáda')
-            ->assertOk()
-            ->assertJsonPath('meta.total', 1)
-            ->assertJsonPath('data.0.name', 'Farská brigáda')
-            ->assertJsonPath('data.0.sourceUrl', 'https://farnost-test.example/oznamy');
     }
 }

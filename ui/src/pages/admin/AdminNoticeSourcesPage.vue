@@ -5,7 +5,10 @@
         <h1 class="text-2xl font-semibold text-slate-900">{{ t('noticeSources.title') }}</h1>
         <p class="max-w-3xl text-sm text-slate-600">{{ t('noticeSources.intro') }}</p>
       </div>
-      <button v-if="activeTab === 'sources'" type="button" class="btn btn-primary" @click="openForm()">{{ t('noticeSources.add') }}</button>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink to="/admin/events?format=notice" class="btn btn-secondary">{{ t('noticeSources.viewNoticesLink') }}</RouterLink>
+        <button v-if="activeTab === 'sources'" type="button" class="btn btn-primary" @click="openForm()">{{ t('noticeSources.add') }}</button>
+      </div>
     </div>
 
     <!-- Záložky -->
@@ -206,65 +209,6 @@
         </div>
       </div>
     </template>
-
-    <!-- POSLEDNÉ UDALOSTI -->
-    <template v-else>
-      <p class="text-sm text-slate-600">{{ t('noticeSources.noticesIntro') }}</p>
-
-      <div class="flex flex-wrap items-center gap-3">
-        <input v-model="noticeSearch" type="search" class="form-input sm:w-64" maxlength="100"
-          :placeholder="t('noticeSources.search')" @input="onNoticeSearch" />
-        <span class="text-sm text-slate-600">{{ t('noticeSources.noticesTotal', { total: noticeMeta.total }) }}</span>
-      </div>
-
-      <div class="panel-card overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b border-slate-200 text-left text-xs uppercase text-slate-500">
-              <th class="pb-2 pr-4">{{ t('noticeSources.colEvent') }}</th>
-              <th class="pb-2 pr-4">{{ t('noticeSources.colWhen') }}</th>
-              <th class="pb-2 pr-4">{{ t('noticeSources.colUploaded') }}</th>
-              <th class="pb-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in uploadedNotices" :key="item.id" class="border-b border-slate-100 align-top last:border-0">
-              <td class="py-3 pr-4">
-                <RouterLink :to="`/admin/events/${item.id}`" class="font-semibold text-slate-900 hover:underline">{{ item.name }}</RouterLink>
-                <div class="text-xs text-slate-600">
-                  <RouterLink :to="`/admin/canals/${item.canal.id}`" class="hover:underline">{{ item.canal.name }}</RouterLink>
-                  <span v-if="item.place"> · {{ item.place }}</span>
-                </div>
-                <a v-if="item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" class="block max-w-md truncate text-xs text-blue-700 hover:underline" :title="item.sourceUrl">{{ item.sourceLabel || item.sourceUrl }}</a>
-              </td>
-              <td class="whitespace-nowrap py-3 pr-4 text-xs text-slate-600">
-                {{ item.startAt ? formatDate(item.startAt) : '—' }}
-              </td>
-              <td class="whitespace-nowrap py-3 pr-4 text-xs text-slate-600">
-                {{ (item.publishedAt || item.createdAt) ? formatDate((item.publishedAt || item.createdAt)!) : '—' }}
-              </td>
-              <td class="py-3">
-                <div class="flex flex-wrap justify-end gap-2">
-                  <RouterLink :to="`/admin/events/${item.id}/edit`" class="btn btn-secondary btn-sm">{{ t('noticeSources.edit') }}</RouterLink>
-                  <button type="button" class="btn btn-secondary btn-sm" :disabled="deletingEventId === item.id" @click="removeNoticeEvent(item)">{{ t('noticeSources.deleteEvent') }}</button>
-                </div>
-              </td>
-            </tr>
-            <tr v-if="!uploadedNotices.length">
-              <td colspan="4" class="py-4 text-slate-500">{{ t('noticeSources.empty') }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div v-if="noticeMeta.last_page > 1" class="flex items-center justify-between text-sm text-slate-600">
-        <span>{{ t('noticeSources.pageInfo', { page: noticeMeta.current_page, last: noticeMeta.last_page }) }}</span>
-        <div class="flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" :disabled="noticeMeta.current_page <= 1" @click="loadNotices(noticeMeta.current_page - 1)">{{ t('noticeSources.prevPage') }}</button>
-          <button type="button" class="btn btn-secondary btn-sm" :disabled="noticeMeta.current_page >= noticeMeta.last_page" @click="loadNotices(noticeMeta.current_page + 1)">{{ t('noticeSources.nextPage') }}</button>
-        </div>
-      </div>
-    </template>
   </div>
 </template>
 
@@ -272,17 +216,16 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { indexCanals } from '@/api/canals'
-import { deleteEvent } from '@/api/events'
 import {
   approveNoticeSource, createNoticeSource, deleteNoticeSource, listNoticeSourceAssessments,
-  listNoticeSources, listUploadedNotices, loadNoticeSource, pauseNoticeSource, updateNoticeSource,
-  type AssessmentVerdict, type NoticeSource, type NoticeSourceAssessmentRow, type UploadedNoticeRow,
+  listNoticeSources, loadNoticeSource, pauseNoticeSource, updateNoticeSource,
+  type AssessmentVerdict, type NoticeSource, type NoticeSourceAssessmentRow,
 } from '@/api/noticeSources'
 import { useToast } from '@/composables/useToast'
 import { localeTag, useI18n } from '@/i18n'
 
 type Form = { id: number | null; canal: { id: number; name: string } | null; url: string; note: string }
-type TabKey = 'sources' | 'assessments' | 'notices'
+type TabKey = 'sources' | 'assessments'
 type SourceFilterKey = 'all' | 'pending' | 'paused' | 'approved'
 
 const { t } = useI18n()
@@ -311,17 +254,9 @@ const assessmentVerdict = ref<'' | AssessmentVerdict>('')
 const assessmentSearch = ref('')
 let assessmentTimer: ReturnType<typeof setTimeout> | undefined
 
-// Posledné udalosti
-const uploadedNotices = ref<UploadedNoticeRow[]>([])
-const noticeMeta = ref({ current_page: 1, last_page: 1, total: 0 })
-const noticeSearch = ref('')
-const deletingEventId = ref<number | null>(null)
-let noticeTimer: ReturnType<typeof setTimeout> | undefined
-
 const tabs = computed(() => [
   { key: 'sources' as TabKey, label: t('noticeSources.tabSources') },
   { key: 'assessments' as TabKey, label: t('noticeSources.tabAssessments') },
-  { key: 'notices' as TabKey, label: t('noticeSources.tabNotices') },
 ])
 
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -411,23 +346,9 @@ async function loadAssessments(page = 1) {
   }
 }
 
-async function loadNotices(page = 1) {
-  try {
-    const res = await listUploadedNotices({
-      search: noticeSearch.value.trim() || undefined,
-      page,
-    })
-    uploadedNotices.value = res.data
-    noticeMeta.value = res.meta
-  } catch (e) {
-    toast.error(message(e))
-  }
-}
-
 function switchTab(tab: TabKey) {
   activeTab.value = tab
   if (tab === 'assessments' && !assessments.value.length) void loadAssessments(1)
-  if (tab === 'notices' && !uploadedNotices.value.length) void loadNotices(1)
 }
 
 function setVerdictFilter(verdict: '' | AssessmentVerdict) {
@@ -438,11 +359,6 @@ function setVerdictFilter(verdict: '' | AssessmentVerdict) {
 function onAssessmentSearch() {
   clearTimeout(assessmentTimer)
   assessmentTimer = setTimeout(() => void loadAssessments(1), 300)
-}
-
-function onNoticeSearch() {
-  clearTimeout(noticeTimer)
-  noticeTimer = setTimeout(() => void loadNotices(1), 300)
 }
 
 function openForm(source?: NoticeSource) {
@@ -524,21 +440,6 @@ async function remove(source: NoticeSource) {
     await refresh()
   } catch (e) {
     toast.error(message(e))
-  }
-}
-
-async function removeNoticeEvent(item: UploadedNoticeRow) {
-  if (!window.confirm(t('noticeSources.deleteEventConfirm', { name: item.name }))) return
-  deletingEventId.value = item.id
-
-  try {
-    await deleteEvent(item.id, 'admin')
-    toast.success(t('noticeSources.eventDeletedToast', { name: item.name }))
-    await loadNotices(noticeMeta.value.current_page)
-  } catch (e) {
-    toast.error(message(e))
-  } finally {
-    deletingEventId.value = null
   }
 }
 

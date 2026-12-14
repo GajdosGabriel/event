@@ -931,8 +931,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
     // Weby organizácií, z ktorých sa na kliknutie načítajú oznamy.
     Route::get('notice-sources/assessments', [AdminNoticeSourceController::class, 'assessments'])
         ->name('notice-sources.assessments');
-    Route::get('notice-sources/notices', [AdminNoticeSourceController::class, 'notices'])
-        ->name('notice-sources.notices');
     Route::apiResource('notice-sources', AdminNoticeSourceController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('notice-sources/{notice_source}/approve', [AdminNoticeSourceController::class, 'approve'])

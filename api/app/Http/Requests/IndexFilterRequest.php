@@ -69,6 +69,7 @@ class IndexFilterRequest extends FormRequest
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'phase' => ['nullable', 'in:active,running,today,next7d,past'],
             'attention' => ['nullable', 'in:stale_drafts,past_drafts,missing_image,empty_upcoming'],
+            'format' => ['nullable', 'in:event,notice'],
         ];
     }
 
@@ -91,6 +92,7 @@ class IndexFilterRequest extends FormRequest
             'date_to' => $this->input('date_to'),
             'phase' => $this->input('phase'),
             'attention' => $this->input('attention'),
+            'format' => $this->input('format'),
         ];
     }
 

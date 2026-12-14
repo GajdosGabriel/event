@@ -92,34 +92,6 @@ export async function listNoticeSourceAssessments(params: {
   return data as NoticeSourceAssessmentsResponse
 }
 
-export interface UploadedNoticeRow {
-  id: number
-  name: string
-  canal: { id: number; name: string }
-  status: string
-  startAt: string | null
-  endAt: string | null
-  publishedAt: string | null
-  createdAt: string | null
-  sourceUrl: string | null
-  sourceLabel: string | null
-  place: string | null
-}
-
-export interface UploadedNoticesResponse {
-  data: UploadedNoticeRow[]
-  meta: { current_page: number; last_page: number; total: number }
-}
-
-export async function listUploadedNotices(params: {
-  search?: string
-  page?: number
-} = {}): Promise<UploadedNoticesResponse> {
-  const { data } = await http.get(`${BASE}/notices`, { params })
-
-  return data as UploadedNoticesResponse
-}
-
 /** Jednorazové načítanie webu (volá AI). Vracia počet nájdených termínov. */
 export async function loadNoticeSource(id: number): Promise<number> {
   const { data } = await http.post(`${BASE}/${id}/load`, {}, { timeout: 240000 })

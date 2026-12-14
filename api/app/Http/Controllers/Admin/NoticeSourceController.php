@@ -163,56 +163,6 @@ class NoticeSourceController extends Controller
         ]);
     }
 
-    /** Posledné nahraté oznamy (udalosti) na serveri. */
-    public function notices(Request $request): JsonResponse
-    {
-        $search = trim((string) $request->query('search', ''));
-        $perPage = min(100, max(10, (int) $request->query('per_page', 50)));
-
-        $query = Event::query()
-            ->notices()
-            ->whereHas('canal')
-            ->with('canal:id,name');
-
-        if ($search !== '') {
-            $like = '%'.addcslashes($search, '%_\\').'%';
-            $query->where(fn ($q) => $q
-                ->where('name', 'like', $like)
-                ->orWhereHas('canal', fn ($c) => $c->where('name', 'like', $like)));
-        }
-
-        $page = $query->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->orderByDesc('id')
-            ->paginate($perPage);
-
-        $rows = $page->getCollection()->map(function (Event $event) {
-            $noticeMeta = is_array($event->meta['notice'] ?? null) ? $event->meta['notice'] : [];
-
-            return [
-                'id' => $event->id,
-                'name' => $event->name,
-                'canal' => ['id' => $event->canal->id, 'name' => $event->canal->name],
-                'status' => $event->status instanceof ModelStatus ? $event->status->value : (string) $event->status,
-                'startAt' => $event->start_at?->toIso8601String(),
-                'endAt' => $event->end_at?->toIso8601String(),
-                'publishedAt' => $event->published_at?->toIso8601String(),
-                'createdAt' => $event->created_at?->toIso8601String(),
-                'sourceUrl' => $noticeMeta['source_url'] ?? null,
-                'sourceLabel' => $noticeMeta['source_label'] ?? null,
-                'place' => $noticeMeta['place'] ?? null,
-            ];
-        });
-
-        return response()->json([
-            'data' => $rows,
-            'meta' => [
-                'current_page' => $page->currentPage(),
-                'last_page' => $page->lastPage(),
-                'total' => $page->total(),
-            ],
-        ]);
-    }
-
     public function update(Request $request, NoticeSource $noticeSource): Response
     {
         $noticeSource->update($request->validate([

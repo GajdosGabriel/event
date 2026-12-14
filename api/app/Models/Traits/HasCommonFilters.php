@@ -3,6 +3,8 @@
 namespace App\Models\Traits;
 
 use App\Enums\ModelStatus;
+use App\Services\Stats\OverviewStats;
+use App\Support\NationwideCoordinates;
 use App\Support\SchemaCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -239,7 +241,7 @@ trait HasCommonFilters
      * Časové okno podujatia.
      *
      * Definície sú zámerne rovnaké ako dlaždice v prehľade
-     * ({@see \App\Services\Stats\OverviewStats}) — po kliknutí na číslo má
+     * ({@see OverviewStats}) — po kliknutí na číslo má
      * výpis ukázať presne tie záznamy, ktoré sa doň rátali. Filter je čisto
      * časový; stav („zverejnené“) si pridáva volajúci cez `status`, inak by sa
      * nedal nájsť napríklad koncept s dnešným termínom.
@@ -369,8 +371,8 @@ trait HasCommonFilters
                 // (AlwaysHasCoordinates) — inak by celoslovenské podujatia
                 // „boli blízko" každému v okolí Banskej Bystrice.
                 ->whereNot(fn (Builder $placeholder) => $placeholder
-                    ->where('latitude', \App\Support\NationwideCoordinates::LATITUDE)
-                    ->where('longitude', \App\Support\NationwideCoordinates::LONGITUDE))
+                    ->where('latitude', NationwideCoordinates::LATITUDE)
+                    ->where('longitude', NationwideCoordinates::LONGITUDE))
                 ->whereBetween('latitude', [$latitude - $latDelta, $latitude + $latDelta])
                 ->whereBetween('longitude', [$longitude - $lngDelta, $longitude + $lngDelta])
                 ->whereRaw(
@@ -380,12 +382,22 @@ trait HasCommonFilters
         });
     }
 
+    public function scopeByFormat(Builder $query, ?string $format): Builder
+    {
+        if ($format === null || $format === '' || ! $this->hasCommonFilterColumn('format')) {
+            return $query;
+        }
+
+        return $query->where($this->qualifyColumn('format'), $format);
+    }
+
     public function scopeApplyCommonFilters(Builder $query, array $filters): Builder
     {
         // bySort must run before bySearch: search relevance ordering keeps
         // pre-existing orders as secondary sort keys.
         return $query
             ->when(! empty($filters['attention']) && method_exists($this, 'scopeNeedsAttention'), fn ($q) => $q->needsAttention($filters['attention']))
+            ->byFormat($filters['format'] ?? null)
             ->byStatus($filters['status'] ?? null)
             ->byDateRange($filters['date_from'] ?? null, $filters['date_to'] ?? null)
             ->byPhase($filters['phase'] ?? null)

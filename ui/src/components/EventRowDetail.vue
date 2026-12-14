@@ -23,11 +23,22 @@
       >{{ canalName }}</button>
       <span v-else-if="canalName" class="row-chip row-chip-canal">{{ canalName }}</span>
 
+      <span v-if="format === 'notice'" class="row-chip">{{ t('events.row.notice') }}</span>
       <span v-if="deleted" class="row-chip row-chip-danger">{{ t('events.row.deleted') }}</span>
 
       <span v-if="facts.length" class="row-facts">
         <span v-for="fact in facts" :key="fact">{{ fact }}</span>
       </span>
+
+      <a
+        v-if="noticeSourceUrl"
+        :href="noticeSourceUrl"
+        target="_blank"
+        rel="noopener"
+        class="row-chip text-blue-700 hover:underline"
+        :title="noticeSourceUrl"
+        @click.stop
+      >{{ noticeSourceLabel || noticeSourceUrl }}</a>
     </div>
   </div>
 </template>
@@ -50,6 +61,10 @@ const props = defineProps<{
   /** Už naformátovaný dátum vzniku. */
   createdAt?: string | null
   deleted?: boolean
+  format?: string | null
+  noticePlace?: string | null
+  noticeSourceUrl?: string | null
+  noticeSourceLabel?: string | null
 }>()
 
 const emit = defineEmits<{ (e: 'filter-canal'): void }>()
@@ -69,7 +84,7 @@ const timeState = computed(() => {
 const facts = computed(() =>
   [
     props.organizationTitle,
-    props.venueName,
+    props.venueName || props.noticePlace,
     props.createdAt ? t('events.row.createdAt', { date: props.createdAt }) : null,
   ].filter((value): value is string => Boolean(value)),
 )

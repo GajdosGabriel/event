@@ -17,14 +17,19 @@
         :sort-options="sortOptions"
         :show-date-range="resource === 'event'"
         :canal-filter="canalFilter"
-        :extra-active="Number(withoutOwner) + Number(Boolean(attentionFilter))"
+        :extra-active="Number(withoutOwner) + Number(Boolean(attentionFilter)) + Number(Boolean(formatFilter))"
         :history-key="`${scope}-${resource}`"
         @change="load(1)"
         @clear-canal="canalFilter = null"
-        @reset="withoutOwner = false; attentionFilter = ''"
+        @reset="withoutOwner = false; attentionFilter = ''; formatFilter = ''"
       >
         <!-- Miesta bez správcu — zoznam na ručné priradenie (len admin). -->
         <template #filters>
+          <select v-if="resource === 'event'" v-model="formatFilter" class="form-input w-auto" :aria-label="t('filters.format.title')" @change="load(1)">
+            <option value="">{{ t('filters.format.all') }}</option>
+            <option value="event">{{ t('filters.format.event') }}</option>
+            <option value="notice">{{ t('filters.format.notice') }}</option>
+          </select>
           <select v-if="resource === 'event'" v-model="attentionFilter" class="form-input w-auto" :aria-label="t('filters.attention.title')" @change="load(1)">
             <option value="">{{ t('filters.attention.all') }}</option>
             <option v-for="key in attentionKeys" :key="key" :value="key">{{ t(`filters.attention.${key}`) }}</option>
@@ -62,6 +67,10 @@
               :venue-name="item.venueName"
               :created-at="item.createdAt"
               :deleted="Boolean(item.deletedAt)"
+              :format="item.format"
+              :notice-place="item.noticePlace"
+              :notice-source-url="item.noticeSourceUrl"
+              :notice-source-label="item.noticeSourceLabel"
               @filter-canal="setCanalFilter(item)"
             />
           </template>
@@ -198,6 +207,10 @@ interface ResourceItem {
   /** Firma nad kanálom — v odpovedi je len v admin výpise. */
   organizationTitle?: string | null
   venueName?: string | null
+  format?: string | null
+  noticePlace?: string | null
+  noticeSourceUrl?: string | null
+  noticeSourceLabel?: string | null
   /** ISO termín; formátuje až EventRowDetail, ktorý z neho počíta aj fázu. */
   startAt?: string | null
   endAt?: string | null
@@ -244,6 +257,8 @@ function mapItem(raw: Record<string, unknown>): ResourceItem {
 
   const canalRaw = raw['canal'] as { id?: number; name: string; organization?: { title: string } | null } | null
   const venueRaw = raw['venue'] as { name: string } | null
+  const metaRaw = raw['meta'] as { notice?: { place?: string | null; source_url?: string | null; source_label?: string | null } } | null
+  const noticeMeta = metaRaw?.notice ?? null
   const canalId = (canalRaw?.id ?? (raw['canal_id'] as number)) ?? null
   const canalName = canalRaw?.name ?? (raw['canal_name'] as string) ?? null
   const venueName = venueRaw?.name ?? null
@@ -277,6 +292,10 @@ function mapItem(raw: Record<string, unknown>): ResourceItem {
     canalName,
     organizationTitle: canalRaw?.organization?.title ?? null,
     venueName,
+    format: (raw['format'] as string) ?? null,
+    noticePlace: noticeMeta?.place ?? null,
+    noticeSourceUrl: noticeMeta?.source_url ?? null,
+    noticeSourceLabel: noticeMeta?.source_label ?? null,
     // Backend ho do odpovede dáva len organizátorovi a adminovi — pre ostatných
     // kľúč vôbec neexistuje a počítadlo sa nevykreslí.
     viewsCount: typeof raw['views_count'] === 'number' ? (raw['views_count'] as number) : null,
@@ -299,12 +318,12 @@ const items = ref<ResourceItem[]>([])
 const canCreate = ref(false)
 const requestedPage = ref(1)
 let requestVersion = 0
-const hasFilters = computed(() => Boolean(search.value || statusFilter.value || phaseFilter.value || attentionFilter.value || withoutOwner.value || dateFrom.value || dateTo.value || canalFilter.value || route.query.municipality))
+const hasFilters = computed(() => Boolean(search.value || statusFilter.value || phaseFilter.value || attentionFilter.value || formatFilter.value || withoutOwner.value || dateFrom.value || dateTo.value || canalFilter.value || route.query.municipality))
 async function clearFilters() {
   search.value = ''; statusFilter.value = ''; phaseFilter.value = ''
   dateFrom.value = ''; dateTo.value = ''; canalFilter.value = null
   sortFilter.value = 'newest'
-  attentionFilter.value = ''; withoutOwner.value = false
+  attentionFilter.value = ''; formatFilter.value = ''; withoutOwner.value = false
   await router.replace({ query: {} })
   load(1)
 }
@@ -317,6 +336,8 @@ const statusFilter = ref('')
 const phaseFilter = ref('')
 const attentionKeys = ['stale_drafts', 'past_drafts', 'missing_image', 'empty_upcoming'] as const
 const attentionFilter = ref('')
+const formatKeys = ['event', 'notice'] as const
+const formatFilter = ref('')
 const sortFilter = ref('newest')
 const dateFrom = ref('')
 const dateTo = ref('')
@@ -372,6 +393,7 @@ function filtersToQuery(): Record<string, string> {
   if (statusFilter.value) q['status'] = statusFilter.value
   if (phaseFilter.value) q['phase'] = phaseFilter.value
   if (attentionFilter.value && props.resource === 'event') q['attention'] = attentionFilter.value
+  if (formatFilter.value && props.resource === 'event') q['format'] = formatFilter.value
   if (sortFilter.value && sortFilter.value !== 'newest') q['sort'] = sortFilter.value
   if (dateFrom.value) q['from'] = dateFrom.value
   if (dateTo.value) q['to'] = dateTo.value
@@ -388,6 +410,7 @@ function filtersFromQuery(q: LocationQuery = route.query) {
   statusFilter.value = typeof q.status === 'string' ? q.status : ''
   phaseFilter.value = typeof q.phase === 'string' ? q.phase : ''
   attentionFilter.value = props.resource === 'event' && typeof q.attention === 'string' && attentionKeys.some(key => key === q.attention) ? q.attention : ''
+  formatFilter.value = props.resource === 'event' && typeof q.format === 'string' && formatKeys.some(key => key === q.format) ? q.format : ''
   sortFilter.value = typeof q.sort === 'string' ? q.sort : 'newest'
   dateFrom.value = typeof q.from === 'string' ? q.from : ''
   dateTo.value = typeof q.to === 'string' ? q.to : ''
@@ -454,7 +477,7 @@ function savedFilters(): LocationQuery | null {
 // Sidebar links and browser history can change filters while Vue reuses this page.
 // Register before the pagination watcher so a simultaneous page change uses the new filters.
 watch(() => route.query, query => {
-  const keys = ['q', 'status', 'phase', 'sort', 'from', 'to', 'without_owner', 'canal_id', 'canal_name', 'attention']
+  const keys = ['q', 'status', 'phase', 'sort', 'from', 'to', 'without_owner', 'canal_id', 'canal_name', 'attention', 'format']
   const current = filtersToQuery()
   if (keys.every(key => (query[key] ?? '') === (current[key] ?? ''))) return
   filtersFromQuery()
@@ -486,6 +509,7 @@ async function fetchPage(p: number) {
     }
     if (phaseFilter.value) params['phase'] = phaseFilter.value
     if (attentionFilter.value && props.resource === 'event') params['attention'] = attentionFilter.value
+    if (formatFilter.value && props.resource === 'event') params['format'] = formatFilter.value
     if (sortFilter.value && sortFilter.value !== 'newest') params['sort'] = sortFilter.value
     if (dateFrom.value) params['date_from'] = dateFrom.value
     if (dateTo.value) params['date_to'] = dateTo.value
@@ -529,6 +553,7 @@ watch(() => [props.resource, scope.value], () => {
   statusFilter.value = ''
   phaseFilter.value = ''
   attentionFilter.value = ''
+  formatFilter.value = ''
   withoutOwner.value = false
   sortFilter.value = 'newest'
   dateFrom.value = ''
