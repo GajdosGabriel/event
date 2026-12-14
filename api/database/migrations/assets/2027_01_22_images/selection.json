@@ -1,0 +1,209 @@
+{
+    "batch": "2027_01_22",
+    "created_at": "2026-12-14",
+    "criteria": "Next 20 organization canals (unclaimed, not merged) and 20 physical venues (non-archived, non-fallback) missing image, coordinates, email, website, or contacts",
+    "canals": [
+        {
+            "id": 1746,
+            "name": "Milosrdenstvo",
+            "image": "canal-1746.jpg"
+        },
+        {
+            "id": 1745,
+            "name": "Organizačný tím Púte zaľúbených",
+            "image": "canal-1745.jpg"
+        },
+        {
+            "id": 1744,
+            "name": "Univerzitné pastoračné centrum v Trnave (UPeCe TeTe)",
+            "image": "canal-1744.jpg"
+        },
+        {
+            "id": 1741,
+            "name": "Univerzita Komenského",
+            "image": "canal-1741.jpg"
+        },
+        {
+            "id": 1739,
+            "name": "Iniciatíva Oplatí.sa",
+            "image": "canal-1739.jpg"
+        },
+        {
+            "id": 1738,
+            "name": "ZED",
+            "image": "canal-1738.jpg"
+        },
+        {
+            "id": 1737,
+            "name": "Združenie apoštolov Božieho milosrdenstva Faustínum",
+            "image": "canal-1737.jpg"
+        },
+        {
+            "id": 1730,
+            "name": "Východný dištrikt Evanjelickej cirkvi augsburského vyznania na Slovensku",
+            "image": "canal-1730.jpg"
+        },
+        {
+            "id": 1729,
+            "name": "Inštitút dcér Márie Pomocnice kresťanov",
+            "image": "canal-1729.jpg"
+        },
+        {
+            "id": 1724,
+            "name": "Foxx Media Group, s. r. o",
+            "image": "canal-1724.jpg"
+        },
+        {
+            "id": 1722,
+            "name": "cirkevný zbor Liptovský Mikuláš-Palúdzka",
+            "image": "canal-1722.jpg"
+        },
+        {
+            "id": 1720,
+            "name": "Maltézsky rád",
+            "image": "canal-1720.jpg"
+        },
+        {
+            "id": 1719,
+            "name": "Nitriansky komorný orchester ZOE",
+            "image": "canal-1719.jpg"
+        },
+        {
+            "id": 1718,
+            "name": "Saleziánky z projektu GPS",
+            "image": "canal-1718.jpg"
+        },
+        {
+            "id": 1715,
+            "name": "CZ ECAV Košice-Terasa",
+            "image": "canal-1715.jpg"
+        },
+        {
+            "id": 1712,
+            "name": "Farnosť Báč",
+            "image": "canal-1712.jpg"
+        },
+        {
+            "id": 1709,
+            "name": "Združenie Amazi",
+            "image": "canal-1709.jpg"
+        },
+        {
+            "id": 1708,
+            "name": "OZ Cortona",
+            "image": "canal-1708.jpg"
+        },
+        {
+            "id": 1706,
+            "name": "OZ Chápať srdcom",
+            "image": "canal-1706.jpg"
+        },
+        {
+            "id": 1705,
+            "name": "štátny archív v Trnave pracoviska Archív Skalica",
+            "image": "canal-1705.jpg"
+        }
+    ],
+    "venues": [
+        {
+            "id": 719,
+            "name": "Aula sv. Jána Pavla II.",
+            "image": "venue-719.jpg"
+        },
+        {
+            "id": 713,
+            "name": "Kostol sv. Štefana Uhorského (Piešťany)",
+            "image": "venue-713.jpg"
+        },
+        {
+            "id": 709,
+            "name": "Základná škola Sečovská Polianka",
+            "image": "venue-709.jpg"
+        },
+        {
+            "id": 156,
+            "name": "cintorín v Dubovciach",
+            "image": "venue-156.jpg"
+        },
+        {
+            "id": 155,
+            "name": "Kostol sv. Pier Giorgia Frassatiho (Turín)",
+            "image": "venue-155.jpg"
+        },
+        {
+            "id": 153,
+            "name": "Park za kaštieľom (Ivanka pri Dunaji)",
+            "image": "venue-153.jpg"
+        },
+        {
+            "id": 145,
+            "name": "Sála kardinála Berana (Praha)",
+            "image": "venue-145.jpg"
+        },
+        {
+            "id": 143,
+            "name": "Centrum Salvator (Bratislava)",
+            "image": "venue-143.jpg"
+        },
+        {
+            "id": 142,
+            "name": "Kultúrno-spoločenské centrum TUKE (Košice)",
+            "image": "venue-142.jpg"
+        },
+        {
+            "id": 139,
+            "name": "Kostol sv. Jána Bosca (Bratislava-Trnávka)",
+            "image": "venue-139.jpg"
+        },
+        {
+            "id": 138,
+            "name": "Turistická útulňa sv. Františka (Zobor)",
+            "image": "venue-138.jpg"
+        },
+        {
+            "id": 134,
+            "name": "Kostol milosrdných bratov (Skalica)",
+            "image": "venue-134.jpg"
+        },
+        {
+            "id": 128,
+            "name": "Centrum pomoci pre rodinu (Trnava)",
+            "image": "venue-128.jpg"
+        },
+        {
+            "id": 126,
+            "name": "Galéria IKONY (Žilina)",
+            "image": "venue-126.jpg"
+        },
+        {
+            "id": 124,
+            "name": "budova HOUR",
+            "image": "venue-124.jpg"
+        },
+        {
+            "id": 114,
+            "name": "Evanjelický cirkevný dom (Liptovský Mikuláš)",
+            "image": "venue-114.jpg"
+        },
+        {
+            "id": 111,
+            "name": "Kostol sv. Arnolda Janssena (Petržalka)",
+            "image": "venue-111.jpg"
+        },
+        {
+            "id": 110,
+            "name": "Spišské diecézne múzeum",
+            "image": "venue-110.jpg"
+        },
+        {
+            "id": 107,
+            "name": "Seminárny kostol na Hlavnej 89",
+            "image": "venue-107.jpg"
+        },
+        {
+            "id": 105,
+            "name": "amfiteáter Národného výstaviska Agrokomplex",
+            "image": "venue-105.jpg"
+        }
+    ]
+}
