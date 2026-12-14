@@ -70,9 +70,10 @@
   .index-row-link { @apply text-slate-900 no-underline; }
   .index-row-link::after { @apply absolute inset-0; content: ''; }
   .index-row-link:hover { @apply underline; }
-  .index-row-thumb { @apply -mx-3 -mt-3 block h-24 overflow-hidden rounded-t-[7px] bg-slate-50 md:m-0 md:-my-3 md:-ml-3 md:h-auto md:min-h-[4.5rem] md:self-stretch md:rounded-l-[7px] md:rounded-tr-none; }
+  .index-row-thumb { @apply relative -mx-3 -mt-3 block h-24 overflow-hidden rounded-t-[7px] bg-slate-50 md:m-0 md:-my-3 md:-ml-3 md:h-auto md:min-h-[4.5rem] md:self-stretch md:rounded-l-[7px] md:rounded-tr-none; }
   .index-row-thumb img { @apply block size-full object-cover; }
   .index-row-thumb-empty { @apply grid size-full place-items-center bg-slate-50 text-slate-300; }
+  .index-row-thumb-badge { @apply pointer-events-none absolute bottom-1.5 right-1.5 rounded bg-slate-900/55 px-1.5 py-0.5 text-[10px] font-medium leading-none tracking-wide text-white/90 backdrop-blur-[2px]; }
   /* Na telefóne je náhľad pás cez celú šírku — prázdny zástupca by z každej
      karty bez obrázka zjedol tretinu. Na `md` drží stĺpec, tam ostáva. */
   .index-row-thumb:has(> .index-row-thumb-empty) { @apply hidden md:block; }

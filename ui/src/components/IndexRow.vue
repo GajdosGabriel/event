@@ -8,6 +8,7 @@
           <path d="M16 2v4M8 2v4M3 10h18" />
         </svg>
       </div>
+      <span v-if="thumbBadge" class="index-row-thumb-badge">{{ thumbBadge }}</span>
     </div>
 
     <div class="min-w-0">
@@ -66,9 +67,12 @@ const props = withDefaults(defineProps<{
   muted?: boolean
   /** Počet zobrazení; null = používateľ naň nemá právo, číslo sa nevykreslí. */
   viewsCount?: number | null
+  /** Nenápadný štítok v rohu náhľadu (napr. „Oznam“). */
+  thumbBadge?: string | null
 }>(), {
   muted: false,
   viewsCount: null,
+  thumbBadge: null,
 })
 
 /**

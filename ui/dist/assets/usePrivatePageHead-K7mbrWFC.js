@@ -1,1 +1,0 @@
-import{t as e}from"./vue.CXwiCT15-S8ROesTq.js";function t(t){e({title:()=>`${t()} | Tixio`,meta:[{name:`robots`,content:`noindex, nofollow`}]})}export{t};

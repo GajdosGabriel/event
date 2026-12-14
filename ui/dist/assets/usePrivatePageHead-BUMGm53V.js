@@ -1,0 +1,1 @@
+import{t as e}from"./vue.CXwiCT15-BrU1KIKK.js";function t(t){e({title:()=>`${t()} | Tixio`,meta:[{name:`robots`,content:`noindex, nofollow`}]})}export{t};

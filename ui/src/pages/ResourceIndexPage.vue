@@ -56,6 +56,7 @@
           :show-link="`${prefix}/${item.id}`"
           :views-count="item.viewsCount"
           :muted="Boolean(item.deletedAt)"
+          :thumb-badge="resource === 'event' && item.format === 'notice' ? t('events.row.notice') : null"
         >
           <template v-if="resource === 'event'" #detail>
             <EventRowDetail
