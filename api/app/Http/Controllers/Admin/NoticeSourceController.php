@@ -74,11 +74,143 @@ class NoticeSourceController extends Controller
     /** Schváli navrhnutý zdroj oznamov — odteraz sa bude kontrolovať a zverejňovať automaticky. */
     public function approve(NoticeSource $noticeSource): Response
     {
-        if ($noticeSource->approved_at === null) {
-            $noticeSource->update(['approved_at' => now()]);
-        }
+        $noticeSource->update([
+            'approved_at' => $noticeSource->approved_at ?? now(),
+            'paused_at' => null,
+        ]);
 
         return response()->noContent();
+    }
+
+    /** Dočasne pozastaví zdroj — prestane sa kontrolovať a v zozname je odlíšený od neschválených. */
+    public function pause(NoticeSource $noticeSource): Response
+    {
+        $noticeSource->update([
+            'approved_at' => null,
+            'paused_at' => now(),
+        ]);
+
+        return response()->noContent();
+    }
+
+    /** Prehľad všetkých posúdených webov kanálov (aj zamietnutých, nečinných či nedostupných). */
+    public function assessments(Request $request): JsonResponse
+    {
+        $verdict = (string) $request->query('verdict', '');
+        $search = trim((string) $request->query('search', ''));
+        $perPage = min(100, max(10, (int) $request->query('per_page', 50)));
+
+        $counts = NoticeSourceAssessment::query()
+            ->whereHas('canal')
+            ->groupBy('verdict')
+            ->selectRaw('verdict, COUNT(*) as total')
+            ->pluck('total', 'verdict');
+
+        $query = NoticeSourceAssessment::query()
+            ->whereHas('canal')
+            ->with('canal:id,name');
+
+        if (in_array($verdict, [
+            NoticeSourceAssessment::WORTHWHILE,
+            NoticeSourceAssessment::NOT_WORTHWHILE,
+            NoticeSourceAssessment::INACTIVE,
+            NoticeSourceAssessment::UNREACHABLE,
+        ], true)) {
+            $query->where('verdict', $verdict);
+        }
+
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(fn ($q) => $q
+                ->where('website', 'like', $like)
+                ->orWhere('reason', 'like', $like)
+                ->orWhereHas('canal', fn ($c) => $c->where('name', 'like', $like)));
+        }
+
+        $page = $query->orderByDesc('assessed_at')->orderByDesc('id')->paginate($perPage);
+        $sourceCanalIds = NoticeSource::query()
+            ->whereIn('canal_id', $page->getCollection()->pluck('canal_id')->unique()->values())
+            ->pluck('canal_id')
+            ->flip();
+
+        $rows = $page->getCollection()->map(fn (NoticeSourceAssessment $assessment) => [
+            'id' => $assessment->id,
+            'canal' => ['id' => $assessment->canal->id, 'name' => $assessment->canal->name],
+            'website' => $assessment->website,
+            'verdict' => $assessment->verdict,
+            'sourceUrl' => $assessment->source_url,
+            'reason' => $assessment->reason,
+            'attempts' => (int) $assessment->attempts,
+            'assessedAt' => $assessment->assessed_at?->toIso8601String(),
+            'nextReviewAt' => $assessment->next_review_at?->toIso8601String(),
+            'hasSource' => $sourceCanalIds->has($assessment->canal_id),
+        ]);
+
+        return response()->json([
+            'data' => $rows,
+            'counts' => [
+                'total' => (int) $counts->sum(),
+                'worthwhile' => (int) ($counts[NoticeSourceAssessment::WORTHWHILE] ?? 0),
+                'not_worthwhile' => (int) ($counts[NoticeSourceAssessment::NOT_WORTHWHILE] ?? 0),
+                'inactive' => (int) ($counts[NoticeSourceAssessment::INACTIVE] ?? 0),
+                'unreachable' => (int) ($counts[NoticeSourceAssessment::UNREACHABLE] ?? 0),
+            ],
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+            ],
+        ]);
+    }
+
+    /** Posledné nahraté oznamy (udalosti) na serveri. */
+    public function notices(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $perPage = min(100, max(10, (int) $request->query('per_page', 50)));
+
+        $query = Event::query()
+            ->notices()
+            ->whereHas('canal')
+            ->with('canal:id,name');
+
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(fn ($q) => $q
+                ->where('name', 'like', $like)
+                ->orWhereHas('canal', fn ($c) => $c->where('name', 'like', $like)));
+        }
+
+        $page = $query->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+
+        $rows = $page->getCollection()->map(function (Event $event) {
+            $noticeMeta = is_array($event->meta['notice'] ?? null) ? $event->meta['notice'] : [];
+
+            return [
+                'id' => $event->id,
+                'name' => $event->name,
+                'canal' => ['id' => $event->canal->id, 'name' => $event->canal->name],
+                'status' => $event->status instanceof ModelStatus ? $event->status->value : (string) $event->status,
+                'startAt' => $event->start_at?->toIso8601String(),
+                'endAt' => $event->end_at?->toIso8601String(),
+                'publishedAt' => $event->published_at?->toIso8601String(),
+                'createdAt' => $event->created_at?->toIso8601String(),
+                'sourceUrl' => $noticeMeta['source_url'] ?? null,
+                'sourceLabel' => $noticeMeta['source_label'] ?? null,
+                'place' => $noticeMeta['place'] ?? null,
+            ];
+        });
+
+        return response()->json([
+            'data' => $rows,
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+            ],
+        ]);
     }
 
     public function update(Request $request, NoticeSource $noticeSource): Response
@@ -191,6 +323,7 @@ class NoticeSourceController extends Controller
             'note' => $source->note,
             'auto' => (bool) $source->auto,
             'approvedAt' => $source->approved_at?->toIso8601String(),
+            'pausedAt' => $source->paused_at?->toIso8601String(),
             'pending' => count($source->draft['items'] ?? []),
             'upcomingNotices' => $notices,
             'loadedAt' => $source->loaded_at?->toIso8601String(),

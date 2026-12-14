@@ -165,4 +165,59 @@ class NoticeSourcesTest extends TestCase
         $this->assertSame(NoticeSourceAssessment::NOT_WORTHWHILE, $assessment->fresh()->verdict);
         $this->assertTrue($assessment->fresh()->next_review_at->gt(now()->addYear()));
     }
+
+    public function test_source_can_be_paused_and_assessments_and_notices_can_be_listed(): void
+    {
+        $admin = $this->actingAsSuperAdmin();
+        $canal = Canal::factory()->active()->create(['name' => 'Farnosť Test', 'website' => 'https://farnost-test.example']);
+
+        $source = NoticeSource::query()->create([
+            'canal_id' => $canal->id,
+            'url' => 'https://farnost-test.example/oznamy',
+            'auto' => true,
+            'approved_at' => null,
+        ]);
+
+        $this->postJson("/api/admin/notice-sources/{$source->id}/pause")->assertNoContent();
+        $this->assertNotNull($source->fresh()->paused_at);
+        $this->assertNull($source->fresh()->approved_at);
+
+        $this->getJson('/api/admin/notice-sources')->assertOk()
+            ->assertJsonPath('data.0.id', $source->id)
+            ->assertJsonPath('data.0.approvedAt', null);
+        $this->assertNotNull($this->getJson('/api/admin/notice-sources')->json('data.0.pausedAt'));
+
+        $this->postJson("/api/admin/notice-sources/{$source->id}/approve")->assertNoContent();
+        $this->assertNotNull($source->fresh()->approved_at);
+        $this->assertNull($source->fresh()->paused_at);
+
+        NoticeSourceAssessment::query()->create([
+            'canal_id' => $canal->id,
+            'website' => 'https://farnost-test.example',
+            'website_hash' => NoticeSourceAssessment::hashFor('https://farnost-test.example'),
+            'verdict' => NoticeSourceAssessment::NOT_WORTHWHILE,
+            'reason' => 'Iba kontakty.',
+            'assessed_at' => now(),
+            'next_review_at' => now()->addDays(90),
+        ]);
+
+        $this->getJson('/api/admin/notice-sources/assessments?verdict=not_worthwhile')
+            ->assertOk()
+            ->assertJsonPath('counts.not_worthwhile', 1)
+            ->assertJsonPath('data.0.canal.id', $canal->id)
+            ->assertJsonPath('data.0.hasSource', true);
+
+        Event::factory()->for($canal)->for($admin)->create([
+            'format' => Event::FORMAT_NOTICE,
+            'name' => 'Farská brigáda',
+            'published_at' => now(),
+            'meta' => ['notice' => ['source_url' => 'https://farnost-test.example/oznamy', 'source_label' => 'farnost-test.example']],
+        ]);
+
+        $this->getJson('/api/admin/notice-sources/notices?search=brigáda')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.name', 'Farská brigáda')
+            ->assertJsonPath('data.0.sourceUrl', 'https://farnost-test.example/oznamy');
+    }
 }

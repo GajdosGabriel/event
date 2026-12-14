@@ -7,7 +7,7 @@ use App\Notifications\Channels\BellChannel;
 use Illuminate\Notifications\Notification;
 
 /**
- * Zvonček pre super-adminov: automatické posúdenie našlo nový kanál na sledovanie oznamov.
+ * Zvonček pre super-adminov: automatické posúdenie našlo nový zdroj na sledovanie oznamov.
  */
 class NoticeSourcePendingApproval extends Notification
 {
@@ -26,7 +26,7 @@ class NoticeSourcePendingApproval extends Notification
         $name = $canal?->name ?? 'Zdroj #'.$this->source->id;
 
         return [
-            'message' => "Nový kanál na schválenie: {$name}",
+            'message' => "Zdroj oznamov na schválenie: {$name}",
             'link' => '/admin/zdroje-oznamov?pending=1',
         ];
     }

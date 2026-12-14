@@ -22,6 +22,7 @@ class CheckNoticeSources extends Command
         $sources = NoticeSource::query()
             ->whereHas('canal')
             ->whereNotNull('approved_at')
+            ->whereNull('paused_at')
             // Web sa kontroluje dvakrát za svoj odhadnutý interval zmien (denne,
             // kým odhad nie je): zmena sa tak zistí najneskôr do polovice intervalu.
             ->where(fn ($q) => $q->whereNull('last_checked_at')->orWhereRaw(

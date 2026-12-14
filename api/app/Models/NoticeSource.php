@@ -14,6 +14,7 @@ class NoticeSource extends Model
     protected $casts = [
         'auto' => 'boolean',
         'approved_at' => 'datetime',
+        'paused_at' => 'datetime',
         'draft' => 'array',
         'documents' => 'array',
         'new_document_at' => 'datetime',

@@ -10,6 +10,7 @@ export interface NoticeSource {
   note: string | null
   auto: boolean
   approvedAt: string | null
+  pausedAt: string | null
   /** Počet položiek čakajúcich na schválenie. */
   pending: number
   upcomingNotices: number
@@ -48,6 +49,75 @@ export async function deleteNoticeSource(id: number): Promise<void> {
 
 export async function approveNoticeSource(id: number): Promise<void> {
   await http.post(`${BASE}/${id}/approve`)
+}
+
+export async function pauseNoticeSource(id: number): Promise<void> {
+  await http.post(`${BASE}/${id}/pause`)
+}
+
+export type AssessmentVerdict = 'worthwhile' | 'not_worthwhile' | 'inactive' | 'unreachable'
+
+export interface NoticeSourceAssessmentRow {
+  id: number
+  canal: { id: number; name: string }
+  website: string
+  verdict: AssessmentVerdict
+  sourceUrl: string | null
+  reason: string | null
+  attempts: number
+  assessedAt: string | null
+  nextReviewAt: string | null
+  hasSource: boolean
+}
+
+export interface NoticeSourceAssessmentsResponse {
+  data: NoticeSourceAssessmentRow[]
+  counts: {
+    total: number
+    worthwhile: number
+    not_worthwhile: number
+    inactive: number
+    unreachable: number
+  }
+  meta: { current_page: number; last_page: number; total: number }
+}
+
+export async function listNoticeSourceAssessments(params: {
+  verdict?: string
+  search?: string
+  page?: number
+} = {}): Promise<NoticeSourceAssessmentsResponse> {
+  const { data } = await http.get(`${BASE}/assessments`, { params })
+
+  return data as NoticeSourceAssessmentsResponse
+}
+
+export interface UploadedNoticeRow {
+  id: number
+  name: string
+  canal: { id: number; name: string }
+  status: string
+  startAt: string | null
+  endAt: string | null
+  publishedAt: string | null
+  createdAt: string | null
+  sourceUrl: string | null
+  sourceLabel: string | null
+  place: string | null
+}
+
+export interface UploadedNoticesResponse {
+  data: UploadedNoticeRow[]
+  meta: { current_page: number; last_page: number; total: number }
+}
+
+export async function listUploadedNotices(params: {
+  search?: string
+  page?: number
+} = {}): Promise<UploadedNoticesResponse> {
+  const { data } = await http.get(`${BASE}/notices`, { params })
+
+  return data as UploadedNoticesResponse
 }
 
 /** Jednorazové načítanie webu (volá AI). Vracia počet nájdených termínov. */

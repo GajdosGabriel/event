@@ -929,10 +929,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:super-
     Route::get('ai-usage/limits', [AdminAiLimitsController::class, 'show'])->name('ai-usage.limits.show');
     Route::put('ai-usage/limits', [AdminAiLimitsController::class, 'update'])->name('ai-usage.limits.update');
     // Weby organizácií, z ktorých sa na kliknutie načítajú oznamy.
+    Route::get('notice-sources/assessments', [AdminNoticeSourceController::class, 'assessments'])
+        ->name('notice-sources.assessments');
+    Route::get('notice-sources/notices', [AdminNoticeSourceController::class, 'notices'])
+        ->name('notice-sources.notices');
     Route::apiResource('notice-sources', AdminNoticeSourceController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('notice-sources/{notice_source}/approve', [AdminNoticeSourceController::class, 'approve'])
         ->name('notice-sources.approve');
+    Route::post('notice-sources/{notice_source}/pause', [AdminNoticeSourceController::class, 'pause'])
+        ->name('notice-sources.pause');
     Route::post('notice-sources/{notice_source}/load', [AdminNoticeSourceController::class, 'load'])
         ->name('notice-sources.load')
         ->middleware('throttle:ai');
