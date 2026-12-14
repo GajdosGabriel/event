@@ -1,0 +1,482 @@
+[
+    {
+        "type": "canal",
+        "id": 1999,
+        "name": "Jana Zibalová",
+        "file": "canal-1999.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Castle_and_Cathedral_01.jpg",
+            "author": "Uoaei1",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1837,
+        "name": "Sestra farárka Anna Činčuráková",
+        "file": "canal-1837.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Star%C3%A1_Tur%C3%A1_-_evanjelick%C3%BD_kostol.jpg",
+            "author": "Akul59",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1820,
+        "name": "Gréckokatolícky kňaz Peter Paľovčík",
+        "file": "canal-1820.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice,_Dominik%C3%A1nsk%C3%A9_n%C3%A1mestie_III.jpg",
+            "author": "I would appreciate being notified if you use my work outside Wikimedia. More of my work can be found in my personal g...",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1809,
+        "name": "Jaroslav Slašťan",
+        "file": "canal-1809.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kremnica_-_The_Plague_Column.jpg",
+            "author": "Pudelek (Marcin Szala)",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1776,
+        "name": "Karmelitánska rodina",
+        "file": "canal-1776.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Urp%C3%ADn_-_star%C3%BD_kame%C5%88olom.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1769,
+        "name": "Kongregácia bratov tešiteľov a sestier tešiteliek",
+        "file": "canal-1769.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Marianka_bazilika_06.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1760,
+        "name": "LUX communication",
+        "file": "canal-1760.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Stare_Mesto_from_Bratislava_Castle.jpg",
+            "author": "Krzysztof Golik",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1757,
+        "name": "Rada KBS Iustitia et Pax",
+        "file": "canal-1757.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Katedr%C3%A1la_Sv%C3%A4t%C3%A9ho_Martina_Bratislava_Dom_Bratislava_Slovakia_-_panoramio.jpg",
+            "author": "Hiroki Ogawa",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1754,
+        "name": "Pápežská rada na podporu jednoty kresťanov",
+        "file": "canal-1754.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Piazza_San_Pietro,_Obelisque,_piazza_Pio_XII,_Via_della_Conciliazione,_Vatican,_Rome,_Italy.jpg",
+            "author": "Jebulon",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1749,
+        "name": "Generalát Spoločnosti sociálnych sestier",
+        "file": "canal-1749.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:D%C3%B3m_sv%C3%A4tej_Al%C5%BEbety_a_Kaplnka_sv._Michala,_Ko%C5%A1ice,_Slovensko.jpg",
+            "author": "Maros M r a z (Maros)",
+            "license": "CC BY 2.5"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 964,
+        "name": "Kláštor sestier Služobníčok (Svit)",
+        "file": "venue-964.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Svit,_pohled_na_Tatry.jpg",
+            "author": "Tadeáš Bednarz",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 860,
+        "name": "Gymnázium Svätej Rodiny (Petržalka)",
+        "file": "venue-860.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Petrzalka_R01.jpg",
+            "author": "Marc Ryckaert (MJJR)",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 806,
+        "name": "Misijný dom Matky Božej na Kalvárii (Nitra)",
+        "file": "venue-806.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kalvaria-nitra-12.jpg",
+            "author": "Bojars",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 790,
+        "name": "Exercičný dom jezuitov (Piešťany)",
+        "file": "venue-790.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Pie%C5%A1%C5%A5any_1937.jpg",
+            "author": "Unknown authorUnknown author",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 751,
+        "name": "Exercičný dom Matky Božej",
+        "file": "venue-751.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Nitrianska_kalv%C3%A1ria,_Kostol_Nanebovzatia_Panny_M%C3%A1rie_03.jpg",
+            "author": "Michal Hruška",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 723,
+        "name": "Zrkadlová sieň Primaciálneho paláca",
+        "file": "venue-723.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Palacio_primacial,_Bratislava,_Eslovaquia,_2020-02-01,_DD_30.jpg",
+            "author": "Diego Delso",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 720,
+        "name": "Farský úrad Rad",
+        "file": "venue-720.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kosciol_w_Radzie_na_Slowacji.JPG",
+            "author": "Jan Maria Szewek",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1774,
+        "name": "Úrad pre kultúru a univerzity rímskeho vikariátu",
+        "file": "canal-1774.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:San_Giovanni_Latrano_May_2022-22.jpg",
+            "author": "Alvesgaspar",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1755,
+        "name": "CZ ECAV Bratislava Legionárska",
+        "file": "canal-1755.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Bernol%C3%A1k.jpg",
+            "author": "Wizzard",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1753,
+        "name": "Spoločenstvo Efata",
+        "file": "canal-1753.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Man%C3%ADnska_Gorge_in_Slovakia.jpg",
+            "author": "Jakub CA",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1750,
+        "name": "Neformálne združenie cirkví pôsobiacich v Žiline Ekuza",
+        "file": "canal-1750.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:%C5%BDilina_Montage.jpg",
+            "author": "File:Zilina-Marianske namestie.jpg by Juloml File:Kostol sv. Štefana Kráľa v Žiline.jpg by TomMa File:Zilina-Mariansk...",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1748,
+        "name": "Evanjelická spojená škola",
+        "file": "canal-1748.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Rieka_Turiec_-_panoramio.jpg",
+            "author": "Michal Jakubský",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 954,
+        "name": "Športovo-zábavný areál Alejová (Košice)",
+        "file": "venue-954.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kosice_%C4%8Dp._140.JPG",
+            "author": "Petr1888",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 953,
+        "name": "Kostol Sedembolestnej Panny Márie",
+        "file": "venue-953.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_kosice_michalovce.png",
+            "author": "Martin Proehl",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 952,
+        "name": "Kostol povýšenia Svätého kríža",
+        "file": "venue-952.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Barbak%C3%A1n_-_Mestsk%C3%BD_hrad_v_Banskej_Bystrici_006.jpg",
+            "author": "Milan Bališin",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 949,
+        "name": "Univerzitné pastoračné centrum (Košice)",
+        "file": "venue-949.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kosice_-_Hlavna_ulica_16.jpg",
+            "author": "Ingo Mehling",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 808,
+        "name": "Evanjelický kostol (Stará Turá)",
+        "file": "venue-808.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:(MHNT)_Colias_myrmidone_myrmidone_-_Star%C3%A1_Tur%C3%A1_Slovaquie_-_male_ventral.jpg",
+            "author": "Didier Descouens",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 807,
+        "name": "Centrum pre rodinu (Trenčín)",
+        "file": "venue-807.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Trencin_Castle_030.jpg",
+            "author": "Ingo Mehling",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 777,
+        "name": "Organová sieň (Ružomberok)",
+        "file": "venue-777.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:%C5%A0tadi%C3%B3n_MFK_Ru%C5%BEomberok.jpg",
+            "author": "Pudelek (Marcin Szala)",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 734,
+        "name": "Chrám sv. Bazila Veľkého (Medzilaborce)",
+        "file": "venue-734.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Medzilaborce_-_Orthodox_Church_05.jpg",
+            "author": "Scotch Mist",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 731,
+        "name": "Bazilika Panny Márie Guadalupskej (Mexiko)",
+        "file": "venue-731.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Nun_talking_to_women_on_steps_of_new_Basilica_of_Our_Lady_of_Guadulupe.jpg",
+            "author": "Daniel Case",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 948,
+        "name": "Katolícke gymnázium Štefana Moysesa (Banská Bystrica)",
+        "file": "venue-948.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bansk%C3%A1_Bystrica_-_Barbak%C3%A1n_-_Mestsk%C3%BD_hrad_v_Banskej_Bystrici_005.jpg",
+            "author": "Milan Bališin",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1770,
+        "name": "Farnosť Ružomberok",
+        "file": "canal-1770.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ru%C5%BEomberok.Bahnhof.JPG",
+            "author": "Anna Regelsberger",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1763,
+        "name": "Miništranti z Považskej Bystrice",
+        "file": "canal-1763.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:PBkostol.jpg",
+            "author": "Reed072",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1762,
+        "name": "Organizátori 52. medzinárodného eucharistického kongresu",
+        "file": "canal-1762.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Budapest_%C5%A0t%C4%9Bp%C3%A1n_interier_2.jpg",
+            "author": "Karelj",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1752,
+        "name": "GPS tím",
+        "file": "canal-1752.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Presov_-_historic_houses_and_St._Nicolaus_Church.jpg",
+            "author": "Wuhazet - Henryk Żychowski",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1747,
+        "name": "Evanjelická diakonia ECAV na Slovensku",
+        "file": "canal-1747.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Palis%C3%A1dy_38_01.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 957,
+        "name": "Kultúrny dom Vrbové",
+        "file": "venue-957.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Synagogue_of_Vrbov%C3%A9.JPG",
+            "author": "Dami",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 850,
+        "name": "Diecézna svätyňa Božieho milosrdenstva",
+        "file": "venue-850.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Smi%C5%BEany,_ulice_kolem_kolej%C3%AD.JPG",
+            "author": "Michal Klajban",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 864,
+        "name": "Nový evanjelický kostol (Bratislava)",
+        "file": "venue-864.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Legion%C3%A1rska_7_02.jpg",
+            "author": "Wizzard",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
