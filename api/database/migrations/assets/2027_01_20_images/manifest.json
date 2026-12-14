@@ -1,0 +1,482 @@
+[
+    {
+        "type": "canal",
+        "id": 1929,
+        "name": "M & M",
+        "file": "canal-1929.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Square_of_the_Holy_Trinity_(Trojičné_námestie),_Trnava,_Slovakia.JPG",
+            "author": "Kiwiev",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1872,
+        "name": "CENTRUM ABRAHAM",
+        "file": "canal-1872.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava-Dom-sv-Martina.jpg",
+            "author": "Helix84",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1838,
+        "name": "spoločenstvo mladých vysokoškolákov zo saleziánskeho strediska Bratislava - Trnávka",
+        "file": "canal-1838.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kostol_sv._Dona_Bosca.jpg",
+            "author": "Pilifo",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1835,
+        "name": "Cirkev Pána Ježiša",
+        "file": "canal-1835.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Panenská_15_441.jpg",
+            "author": "GFreihalter",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1828,
+        "name": "Pápežská rada pre medzináboženský dialóg",
+        "file": "canal-1828.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Obelisk_via_della_Concilliazione_Piazza_San_Pietro_Vatican_City.jpg",
+            "author": "Jebulon",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1826,
+        "name": "Českí pallotíni",
+        "file": "canal-1826.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Jámy_-_dům_čp._50,_obr01.jpg",
+            "author": "RomanM82",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1825,
+        "name": "OF Záchráňme kultúru",
+        "file": "canal-1825.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Nitriansky_hrad.jpg",
+            "author": "Xmetov",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1821,
+        "name": "Kláštor sestier redemptoristiek",
+        "file": "canal-1821.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Basilica_Vranov_nad_Topľou_front_side.JPG",
+            "author": "3pa3ck3 (talk)",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1815,
+        "name": "Medzinárodná únia generálnych predstavených",
+        "file": "canal-1815.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:RomaCastelSantAngelo.jpg",
+            "author": "Andreas Tille",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1814,
+        "name": "Združenie zázračnej medaily",
+        "file": "canal-1814.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Rajecká_Lesná_kostol_01.jpg",
+            "author": "Ľuboš Repta",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1799,
+        "name": "Obec Oravská Polhora",
+        "file": "canal-1799.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Oravská_Polhora.jpg",
+            "author": "Pudelek",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1797,
+        "name": "Informačné stredisko Prešovskej archieparchie",
+        "file": "canal-1797.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Biskupský_palác._Prešov_WMP_20_Slovakia_1.jpg",
+            "author": "Ing. Mgr. Jozef Kotulič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1796,
+        "name": "združenie Gotická cesta",
+        "file": "canal-1796.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Katedrala_roznava.jpg",
+            "author": "Lukáč Peter",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1794,
+        "name": "Rada pre mládež Košickej eparchie",
+        "file": "canal-1794.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Košice_-_Gréckokatolícka_katedrála.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1788,
+        "name": "SP (Silné posolstvo)",
+        "file": "canal-1788.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Sliač_-_Kostol_svätého_Mikuláša.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1787,
+        "name": "Rimavský seniorát ECAV na Slovensku",
+        "file": "canal-1787.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Rimavská_Sobota_-_Evanjelický_kostol.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1784,
+        "name": "Oravské kultúrne stredisko",
+        "file": "canal-1784.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Dolný_Kubín,_Hviezdoslavovo_námestie_(1).jpg",
+            "author": "Palickap",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1782,
+        "name": "OC Kresťanskodemokratického hnutia",
+        "file": "canal-1782.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:2017-06-15_SK_Bratislava_I,_Šafárikovo_námestie,_Dostojevského_rad_(50195547968).jpg",
+            "author": "Paul Korecky",
+            "license": "CC BY-SA 2.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1778,
+        "name": "Evanjelická materská škola",
+        "file": "canal-1778.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:2024_Švábovce_Catholic_church.jpg",
+            "author": "Qasinka",
+            "license": "CC0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1036,
+        "name": "Pastoračné centrum pri fare",
+        "file": "venue-1036.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Spišské_Bystré.JPG",
+            "author": "Gregor Rom",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1031,
+        "name": "Kultúrne centrum kresťanov FUGA",
+        "file": "venue-1031.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Košice_-_Moyzesova_11.jpg",
+            "author": "Ladislav Luppa",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1022,
+        "name": "Konvent bl. Imeldy (Dunajská Lužná)",
+        "file": "venue-1022.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Dunajská_Lužná_Jánošíková_02.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1015,
+        "name": "Dom kultúry Námestovo",
+        "file": "venue-1015.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Námestovo,_okres_Námestovo_01.jpg",
+            "author": "Fry72",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1011,
+        "name": "Kostol sv. Michala, archanjela",
+        "file": "venue-1011.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Spišské_Bystré_NT5.jpg",
+            "author": "Jerzy Opioła",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1010,
+        "name": "S-klub; Teologická kaviareň Quo Vadis",
+        "file": "venue-1010.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Petrzalka_R01.jpg",
+            "author": "Marc Ryckaert (MJJR)",
+            "license": "CC BY 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1009,
+        "name": "Dom pútnika pallotínov (Spišská Nová Ves)",
+        "file": "venue-1009.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:20190805_07_Spišská_Nová_Ves_-_Múzeum.jpg",
+            "author": "Sjaak Kempe",
+            "license": "CC BY 2.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1001,
+        "name": "Onkologický ústav sv. Alžbety",
+        "file": "venue-1001.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Heydukova_06_01.jpg",
+            "author": "Lure",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 999,
+        "name": "Kolégium Antona Neuwirtha",
+        "file": "venue-999.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_Gymnasium_Grösslingová_18_534.jpg",
+            "author": "GFreihalter",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 997,
+        "name": "Symbolický cintorín na Kláštorisku",
+        "file": "venue-997.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kláštorisko,_2018_(14).jpg",
+            "author": "Draceane",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 993,
+        "name": "Evanjelický boží chrám Košice-Terasa",
+        "file": "venue-993.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Košice,_křižovatka_u_magistrátu.jpg",
+            "author": "Honza Groh (Jagro)",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 992,
+        "name": "Saleziánske mládežnícke stredisko Mamateyova",
+        "file": "venue-992.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:MAMATEYOVA.JPG",
+            "author": "Kelovy",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 991,
+        "name": "Gréckokatolícky eparchiálny úrad (Bratislava)",
+        "file": "venue-991.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:29._augusta_26_01.jpg",
+            "author": "Wizzard",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 987,
+        "name": "Kláštor sestier redemptoristiek (Kežmarok)",
+        "file": "venue-987.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kežmarok_-_bazilika.jpg",
+            "author": "Kezmarcan",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 984,
+        "name": "ZŠ s MŠ sv. Kríža (Kežmarok)",
+        "file": "venue-984.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kežmarok_-_Lýceum_a_drevený_kostol.jpg",
+            "author": "Kezmarcan",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 979,
+        "name": "Diecézne sanktuárium Ružencovej Panny Márie (Obišovce)",
+        "file": "venue-979.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Obisovce15Slovakia23.JPG",
+            "author": "Ing.Mgr.Jozef Kotulič",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 977,
+        "name": "Dom kultúry Cífer",
+        "file": "venue-977.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Cífer,_Slovakia_-_panoramio.jpg",
+            "author": "Peter Bútora",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 970,
+        "name": "Cintorín na Kamennej ceste (Trnava)",
+        "file": "venue-970.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:2018-06-27_Saint_Helena's_Church,_Trnava.jpg",
+            "author": "Maksym Kozlenko",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1822,
+        "name": "Charita ČR",
+        "file": "canal-1822.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Vladislavova_15_17.jpg",
+            "author": "JiriMatejicek",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1023,
+        "name": "Kostol Božského Srdca Ježišovho (Zlaté Moravce)",
+        "file": "venue-1023.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Zlate_Moravce_(6).jpg",
+            "author": "János Korom Dr.",
+            "license": "CC BY-SA 2.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1004,
+        "name": "Výstavisko Brno, pavilón G1",
+        "file": "venue-1004.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Brno,_Pisárky,_výstaviště,_pavilon_G_(2021-07-16;_03).jpg",
+            "author": "Harold",
+            "license": "CC BY-SA 4.0"
+        }
+    }
+]
