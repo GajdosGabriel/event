@@ -6,6 +6,13 @@ import App from './App.vue'
 import { initI18n } from './i18n'
 import './styles.css'
 import { installLocalImageFallback } from './localImageFallback'
+import { reloadOnStaleChunk } from './utils/chunkReload'
+
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnStaleChunk()) {
+    event.preventDefault()
+  }
+})
 
 installLocalImageFallback()
 initI18n()

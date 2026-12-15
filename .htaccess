@@ -80,6 +80,11 @@
     RewriteCond %{DOCUMENT_ROOT}/ui/dist/$1 -f
     RewriteRule ^(.+)$ ui/dist/$1 [L]
 
+    # Chýbajúce assety (napr. staré hashe po nasadení) nesmú spadnúť na
+    # index.html — prehliadač by dostal text/html pre JS modul a service
+    # worker by si HTML uložil pod adresou skriptu.
+    RewriteRule ^assets/ - [R=404,L]
+
     # Čokoľvek iné je cesta Vue Routera — obslúži ju index.html.
     RewriteRule ^ ui/dist/index.html [L]
 </IfModule>

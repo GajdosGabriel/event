@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 import { idFromRouteParam, PUBLIC_EVENTS } from '@/utils/publicUrl'
 import { internalRedirect } from '@/utils/authRedirect'
 import { endNavigation, startNavigation } from '@/composables/useNavigationProgress'
+import { isChunkLoadError, reloadOnStaleChunk } from '@/utils/chunkReload'
 
 const ResourceIndex = () => import('@/pages/ResourceIndexPage.vue')
 const EventListPage = () => import('@/pages/events/EventListPage.vue')
@@ -313,6 +314,11 @@ router.beforeEach(async (to) => {
 
 router.beforeEach(() => { startNavigation() })
 router.afterEach(endNavigation)
-router.onError(endNavigation)
+router.onError((error, to) => {
+  endNavigation()
+  if (isChunkLoadError(error)) {
+    reloadOnStaleChunk(to?.fullPath)
+  }
+})
 
 export default router

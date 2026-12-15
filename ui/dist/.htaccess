@@ -58,6 +58,9 @@
     RewriteRule ^ - [L]
 
     # --- 4. SPA fallback -------------------------------------------------
+    # Chýbajúce assety (napr. staré hashe po nasadení) nesmú spadnúť na index.html.
+    RewriteRule ^assets/ - [R=404,L]
+
     # Backend prefixy nechaj tak, ako sú (nikdy ich neprepisuj na index.html).
     RewriteCond %{REQUEST_URI} !^/(api|sanctum|storage|images)/
     # Všetko ostatné smeruj na SPA vstupný bod.

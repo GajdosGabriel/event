@@ -21,7 +21,7 @@
  * zmaže pri aktivácii.
  */
 
-const CACHE = 'event-shell-v2'
+const CACHE = 'event-shell-v3'
 const SHELL = ['/', '/index.html', '/favicon.svg', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
@@ -72,7 +72,10 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
-        if (response.ok) {
+        // Nikdy necachuj HTML fallback (napr. počas nasadenia alebo pri 404),
+        // inak prehliadač zostane zaseknutý na chybe MIME typu pre JS modul.
+        const contentType = response.headers.get('content-type') || ''
+        if (response.ok && !contentType.includes('text/html')) {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {})
         }
