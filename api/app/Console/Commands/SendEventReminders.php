@@ -41,7 +41,7 @@ class SendEventReminders extends Command
      * Deň vopred je kompromis: ešte sa dá preplánovať večer a už je jasné,
      * či sa naozaj chystám.
      */
-    private const SUBSCRIBER_DEFAULT_HOURS = 24;
+    public const SUBSCRIBER_DEFAULT_HOURS = 24;
 
     protected $signature = 'app:events-send-reminders';
 

@@ -116,9 +116,11 @@ class EventFactory extends Factory
             'published_at' => $published,
             'start_at' => $startAt,
             'end_at' => function (array $attributes) {
+                $start = Carbon::parse($attributes['start_at']);
+
                 return $this->faker->dateTimeBetween(
-                    $attributes['start_at'],
-                    '+1 year'
+                    $start,
+                    $start->copy()->addYear()
                 );
             },
             'registration_deadline_at' => $this->registrationDeadlineFor($startAt),
