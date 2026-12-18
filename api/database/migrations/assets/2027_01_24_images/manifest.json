@@ -1,0 +1,46 @@
+[
+    {
+        "type": "canal",
+        "id": 2022,
+        "name": "Štátna vedecká knižnica v Prešove",
+        "file": "canal-2022.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.svkpo.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2023,
+        "name": "Pierre Paul",
+        "file": "canal-2023.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Roma_-_Chiesa_di_San_Gregorio_VII.jpg",
+            "author": "CRISCRI7",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2027,
+        "name": "Rytiersky rád sv. Juraja",
+        "file": "canal-2027.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:St._Georgs-Orden_(Emblem).png",
+            "author": "Wissenschaftler-Uni",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2028,
+        "name": "ZVS ECAV",
+        "file": "canal-2028.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ecav.sk"
+        }
+    }
+]
