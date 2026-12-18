@@ -39,7 +39,7 @@
                   class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white no-underline hover:bg-blue-700">
                   {{ t('contact.login') }}
                 </RouterLink>
-                <RouterLink :to="{ name: 'register' }"
+                <RouterLink :to="{ name: 'register', query: { redirect: route.fullPath } }"
                   class="flex-1 rounded-lg border border-blue-600 px-4 py-2 text-center text-sm font-semibold text-blue-600 no-underline hover:bg-blue-50">
                   {{ t('contact.register') }}
                 </RouterLink>

@@ -102,53 +102,59 @@ class PosterEmailIntake
         $text = $this->messageText($message);
         $attachments = $this->attachments($message);
 
-        if (! $this->looksLikeInvitation($text, $attachments !== [])) {
-            return;
+        try {
+            if (! $this->looksLikeInvitation($text, $attachments !== [])) {
+                return;
+            }
+
+            if (! $this->withinLimits($from)) {
+                $this->log('limited', $from, $message);
+
+                return;
+            }
+
+            [$extraction, $attachment] = $this->extract($text, $attachments);
+
+            if ($extraction === null) {
+                return;
+            }
+
+            $detection = $this->detector->detectFromPoster($extraction->text, $extraction->imageDataUrls);
+
+            if (! $this->isInvitation($detection)) {
+                $this->log('not_an_event', $from, $message);
+
+                return;
+            }
+
+            $token = Str::random(64);
+            $draft = new PosterDraft([
+                'email' => $from,
+                'source_kind' => $extraction->kind,
+                'original_filename' => $attachment?->getClientOriginalName(),
+                'file_disk' => $attachment !== null ? self::DISK : null,
+                'file_path' => $attachment !== null ? ($attachment->store('poster-drafts', self::DISK) ?: null) : null,
+                'extracted_text' => $extraction->text,
+                'detection' => $detection,
+                'analysis' => $this->report->build($detection, $extraction, $from),
+                'expires_at' => now()->addDays(self::DRAFT_TTL_DAYS),
+            ]);
+            $draft->token = PosterDraft::hashToken($token);
+            $draft->forceFill([
+                'channel' => PosterDraft::CHANNEL_EMAIL,
+                'account_conversation_id' => $conversationId,
+                'last_message_id' => $this->messageId($message),
+                'email_rounds' => 1,
+                'email_token' => $token,
+            ])->save();
+
+            $this->reply($draft, (string) ($message['subject'] ?? ''));
+            $this->log('draft_created', $from, $message, $draft);
+        } finally {
+            foreach ($attachments as $file) {
+                @unlink($file->getPathname());
+            }
         }
-
-        if (! $this->withinLimits($from)) {
-            $this->log('limited', $from, $message);
-
-            return;
-        }
-
-        [$extraction, $attachment] = $this->extract($text, $attachments);
-
-        if ($extraction === null) {
-            return;
-        }
-
-        $detection = $this->detector->detectFromPoster($extraction->text, $extraction->imageDataUrls);
-
-        if (! $this->isInvitation($detection)) {
-            $this->log('not_an_event', $from, $message);
-
-            return;
-        }
-
-        $token = Str::random(64);
-        $draft = new PosterDraft([
-            'email' => $from,
-            'source_kind' => $extraction->kind,
-            'original_filename' => $attachment?->getClientOriginalName(),
-            'file_disk' => $attachment !== null ? self::DISK : null,
-            'file_path' => $attachment !== null ? ($attachment->store('poster-drafts', self::DISK) ?: null) : null,
-            'extracted_text' => $extraction->text,
-            'detection' => $detection,
-            'analysis' => $this->report->build($detection, $extraction, $from),
-            'expires_at' => now()->addDays(self::DRAFT_TTL_DAYS),
-        ]);
-        $draft->token = PosterDraft::hashToken($token);
-        $draft->forceFill([
-            'channel' => PosterDraft::CHANNEL_EMAIL,
-            'account_conversation_id' => $conversationId,
-            'last_message_id' => $this->messageId($message),
-            'email_rounds' => 1,
-            'email_token' => $token,
-        ])->save();
-
-        $this->reply($draft, (string) ($message['subject'] ?? ''));
-        $this->log('draft_created', $from, $message, $draft);
     }
 
     /**

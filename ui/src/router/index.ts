@@ -27,6 +27,7 @@ const router = createRouter({
         // `/obnova-hesla/{token}` chodí v e-maile, adresa je v query.
         { path: 'zabudnute-heslo', name: 'password-forgot', component: () => import('@/pages/auth/ForgotPasswordPage.vue') },
         { path: 'obnova-hesla/:token', name: 'password-reset', component: () => import('@/pages/auth/ResetPasswordPage.vue') },
+        { path: 'prihlasenie-odkazom/:token', name: 'magic-link', component: () => import('@/pages/auth/MagicLinkPage.vue') },
         { path: 'verify-email', name: 'verify-email', component: () => import('@/pages/auth/VerifyEmailPage.vue') },
         { path: 'verify-email/:token', name: 'verify-email-link', component: () => import('@/pages/auth/VerifyEmailLinkPage.vue') },
         // „Prihlásiť sa" na akciu z hlascirkvi.sk — rezervácia jedným klikom.
@@ -37,6 +38,8 @@ const router = createRouter({
         // vyhľadávač ako indexovať.
         { path: 'akcie', name: 'events-public-index', component: EventListPage },
         { path: 'akcie/tento-vikend', name: 'events-public-weekend', component: EventListPage, props: { variant: 'weekend' } },
+        { path: 'akcie/online', name: 'events-public-online', component: EventListPage, props: { variant: 'tag', slug: 'online' } },
+        { path: 'ulozene', name: 'saved-events', component: () => import('@/pages/events/SavedEventsPage.vue') },
         // Archív. Skončené podujatia zmiznú z výpisu, ale ich detaily žijú
         // ďalej — bez tejto stránky by na ne z portálu neviedol žiadny odkaz
         // a vyhľadávač by ich časom vyhodil z indexu ako nedostupné.
@@ -62,7 +65,9 @@ const router = createRouter({
           name: 'event-public-show',
           component: () => import('@/pages/events/EventPublicShowPage.vue'),
         },
+        { path: 'miesta', name: 'venues-public-index', component: () => import('@/pages/venues/VenuePublicIndexPage.vue') },
         { path: 'miesta/:slugId', name: 'venue-public-show', component: () => import('@/pages/venues/VenuePublicShowPage.vue') },
+        { path: 'organizatori', name: 'canals-public-index', component: () => import('@/pages/canals/CanalPublicIndexPage.vue') },
         { path: 'organizatori/:slugId', name: 'canal-public-show', component: () => import('@/pages/canals/CanalPublicShowPage.vue') },
         // Ľudia, ktorí na podujatiach pôsobia — zrkadlo `PublicUrl::PERSONS`.
         { path: 'osoby', name: 'persons-public-index', component: () => import('@/pages/persons/PersonPublicIndexPage.vue') },

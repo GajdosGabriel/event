@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\File;
 use App\Models\QuestionBoard;
 use App\Support\BoardToken;
+use App\Support\EventDateRange;
 use App\Support\PublicUrl;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -61,9 +62,8 @@ class SlideComposer
         $event->loadMissing(['canal', 'venue.municipality']);
         $canal = $event->getRelation('canal');
 
-        // Akcia bez miesta z katalógu má aspoň voľný názov miesta konania.
-        $place = $event->getRelation('venue')?->name ?: $event->location_name;
-        $town = $event->municipality?->name;
+        $place = $event->getRelation('venue')?->name;
+        $town = $event->municipality?->shortname;
         $where = implode(', ', array_unique(array_filter([$place, $town])));
         $reservable = $event->isReservable();
 
@@ -96,15 +96,31 @@ class SlideComposer
 
         Carbon::setLocale(app()->getLocale());
 
-        $label = ucfirst($start->translatedFormat('l j. n. Y, H:i'));
+        $localStart = EventDateRange::toLocal($start);
+        $localEnd = EventDateRange::toLocal($end);
 
-        if ($end === null) {
+        if ($localStart === null) {
+            return null;
+        }
+
+        if ($localEnd !== null && EventDateRange::isAllDay($localStart, $localEnd)) {
+            $lastDay = $localEnd->format('H:i') === '00:00' ? $localEnd->copy()->subMinute() : $localEnd;
+            $label = ucfirst($localStart->translatedFormat('l j. n. Y'));
+
+            return $localStart->isSameDay($lastDay)
+                ? $label
+                : $label.' – '.$lastDay->translatedFormat('j. n. Y');
+        }
+
+        $label = ucfirst($localStart->translatedFormat('l j. n. Y, H:i'));
+
+        if ($localEnd === null) {
             return $label;
         }
 
-        return $start->isSameDay($end)
-            ? $label.' – '.$end->format('H:i')
-            : $label.' – '.$end->translatedFormat('j. n. Y, H:i');
+        return $localStart->isSameDay($localEnd)
+            ? $label.' – '.$localEnd->format('H:i')
+            : $label.' – '.$localEnd->translatedFormat('j. n. Y, H:i');
     }
 
     private function whereLabel(?Model $event): ?string
@@ -115,7 +131,7 @@ class SlideComposer
 
         $parts = array_filter([
             $event->venue?->name,
-            $event->municipality?->name,
+            $event->municipality?->shortname,
         ]);
 
         return $parts === [] ? null : implode(', ', $parts);

@@ -82,6 +82,37 @@ export async function showVenue(scope: Scope, id: number): Promise<VenueItem> {
   return mapVenue((data.data ?? data) as Record<string, unknown>)
 }
 
+export interface VenueDirectoryItem {
+  id: number
+  name: string
+  slug: string
+  street: string | null
+  municipalityName: string | null
+  imageUrl: string | null
+  upcomingEventsCount: number
+}
+
+export async function listPublicVenuesDirectory(params?: {
+  q?: string
+  page?: number
+  per_page?: number
+}): Promise<PaginatedResponse<VenueDirectoryItem>> {
+  const { data } = await http.get('/venues/directory', { params })
+  const items = (data.data ?? []) as Record<string, unknown>[]
+  return {
+    data: items.map((raw) => ({
+      id: raw['id'] as number,
+      name: raw['name'] as string,
+      slug: (raw['slug'] as string) ?? '',
+      street: (raw['street'] as string) ?? null,
+      municipalityName: (raw['municipality_name'] as string) ?? null,
+      imageUrl: (raw['image_url'] as string) ?? null,
+      upcomingEventsCount: Number(raw['upcoming_events_count'] ?? 0),
+    })),
+    meta: data.meta ?? { current_page: 1, last_page: 1, per_page: 24, total: items.length },
+  }
+}
+
 export async function showVenuePublic(id: number): Promise<VenueItem> {
   const { data } = await http.get(`/venues/${id}`)
   return mapVenue((data.data ?? data) as Record<string, unknown>)

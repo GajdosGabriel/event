@@ -167,6 +167,8 @@ const ticket = ref('')
 
 // Prihlásený má adresu v účte — pýtať sa naň znova je zbytočné trenie.
 // Kým sa identita načíta, adresa je prázdna a formulár sa správa ako pre hosťa.
+const emit = defineEmits<{ subscribed: [] }>()
+
 const hasAccountEmail = computed(() => auth.isAuthenticated && auth.email !== '')
 const useAccount = computed(() => hasAccountEmail.value && !useOther.value)
 
@@ -240,12 +242,14 @@ async function submit() {
     }
 
     done.value = true
+    emit('subscribed')
   } catch (e: unknown) {
     const err = e as { response?: { data?: { message?: string } } }
     error.value = err.response?.data?.message ?? t(`${prefix.value}.failed`)
-    // Známka je jednorazová v tom zmysle, že po odmietnutí (typicky „príliš
-    // rýchlo") má ďalší pokus začať s čerstvou.
+    // Známka sa hneď obnoví na pozadí — pri opakovanom kliknutí o chvíľu tak
+    // už má dostatočný vek a nespadne znova do `too_fast`.
     ticket.value = ''
+    void fetchTicket().then((fresh) => { ticket.value = fresh }).catch(() => {})
   } finally {
     loading.value = false
   }

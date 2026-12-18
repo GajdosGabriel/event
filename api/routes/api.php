@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\AiAssistController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Dashboard\DashboardAttendeeController;
 use App\Http\Controllers\Dashboard\DashboardBulletinController;
@@ -76,6 +77,8 @@ use App\Http\Controllers\Public\EventQuestionController as PublicEventQuestionCo
 use App\Http\Controllers\Public\EventSignupController as PublicEventSignupController;
 use App\Http\Controllers\Public\MessageController as PublicMessageController;
 use App\Http\Controllers\Public\MunicipalityController as PublicMunicipalityController;
+use App\Http\Controllers\Public\MunicipalitySubscriptionController;
+use App\Http\Controllers\Public\PaymentQrController;
 use App\Http\Controllers\Public\PersonController as PublicPersonController;
 use App\Http\Controllers\Public\PersonSubscriptionController as PublicPersonSubscriptionController;
 use App\Http\Controllers\Public\PosterController as PublicPosterController;
@@ -91,6 +94,7 @@ use App\Http\Controllers\Public\TicketAnswerController as PublicTicketAnswerCont
 use App\Http\Controllers\Public\TicketController as PublicTicketController;
 use App\Http\Controllers\Public\TicketQrController as PublicTicketQrController;
 use App\Http\Controllers\Public\TicketTypeController as PublicTicketTypeController;
+use App\Http\Controllers\Public\TipController;
 use App\Http\Controllers\Public\VenueController as PublicVenueController;
 use App\Http\Controllers\Public\ViewController as PublicViewController;
 use App\Http\Controllers\Public\WorkshopRegistrationController as PublicWorkshopRegistrationController;
@@ -410,6 +414,23 @@ Route::post('{resource}/{id}/view', PublicViewController::class)
 // Osoby, ktoré na podujatiach pôsobia (nie používatelia).
 Route::get('persons', [PublicPersonController::class, 'index'])->name('public.persons.index');
 Route::get('persons/{slug}', [PublicPersonController::class, 'show'])->name('public.persons.show');
+Route::post('auth/magic-link', [MagicLinkController::class, 'send'])
+    ->middleware('throttle:public-write')
+    ->name('auth.magic-link.send');
+Route::post('auth/magic-link/consume', [MagicLinkController::class, 'consume'])
+    ->middleware('throttle:public-write')
+    ->name('auth.magic-link.consume');
+
+Route::post('municipalities/{slug}/subscription', [MunicipalitySubscriptionController::class, 'store'])
+    ->middleware('throttle:public-write')
+    ->name('public.municipalities.subscription.store');
+
+Route::post('public/tips', [TipController::class, 'store'])
+    ->middleware('throttle:public-write')
+    ->name('public.tips.store');
+
+Route::get('canals/directory', [PublicCanalController::class, 'directory'])->name('public.canals.directory');
+Route::get('venues/directory', [PublicVenueController::class, 'directory'])->name('public.venues.directory');
 Route::get('canals/{id}/persons', [PublicPersonController::class, 'forCanal'])
     ->whereNumber('id')->name('public.canals.persons');
 Route::get('venues/{id}', [PublicVenueController::class, 'show'])->name('public.venues.show');
@@ -418,6 +439,9 @@ Route::get('venues/{id}/files', [PublicVenueController::class, 'files'])->name('
 
 Route::get('canals/{id}/events', [PublicCanalController::class, 'events'])->name('public.canals.events');
 Route::get('canals/{id}/notices', [PublicCanalController::class, 'notices'])->name('public.canals.notices');
+Route::get('canals/{id}/calendar.ics', [PublicCanalController::class, 'calendar'])->whereNumber('id')->name('public.canals.calendar');
+Route::get('canals/{id}/qr.svg', [PublicCanalController::class, 'qrSvg'])->whereNumber('id')->name('public.canals.qr.svg');
+Route::get('payment/qr.svg', [PaymentQrController::class, 'svg'])->name('public.payment.qr.svg');
 Route::post('events/{event}/attendance', [PublicEventAttendanceController::class, 'store'])
     ->name('public.events.attendance.store')
     ->middleware('throttle:public-write');

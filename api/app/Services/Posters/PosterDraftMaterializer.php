@@ -9,6 +9,7 @@ use App\Enums\ModelStatus;
 use App\Enums\RegistrationSource;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\Municipality;
 use App\Models\PosterDraft;
 use App\Models\User;
 use App\Models\Venue;
@@ -20,6 +21,7 @@ use App\Services\Imports\HtmlBodyCleaner;
 use App\Services\Imports\ImportedVenueManager;
 use App\Services\Imports\PdfConverterService;
 use App\Services\Publishing\EventDependencyPublisher;
+use App\Services\Tags\EventAttributeDeriver;
 use App\Support\ContactList;
 use App\Support\LocalDateTime;
 use Carbon\Carbon;
@@ -117,6 +119,7 @@ class PosterDraftMaterializer
         });
 
         $this->attachPoster($draft, $event);
+        app(EventAttributeDeriver::class)->sync($event);
         $this->notifyChosenOrganizer($draft, $event, $user);
 
         return $event->load('files');
@@ -436,17 +439,19 @@ class PosterDraftMaterializer
 
     private function resolveMunicipalityId(?string $city): int
     {
+        $fallback = Municipality::nationwideId();
+
         if ($city === null) {
-            return 4209;
+            return $fallback;
         }
 
         try {
             $resolved = $this->municipalityResolver->resolve($city);
             $id = $resolved['village_id'] ?? null;
 
-            return is_numeric($id) ? (int) $id : 4209;
+            return is_numeric($id) ? (int) $id : $fallback;
         } catch (\Throwable) {
-            return 4209;
+            return $fallback;
         }
     }
 

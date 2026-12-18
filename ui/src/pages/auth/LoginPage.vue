@@ -18,6 +18,19 @@
         <div class="social-divider"><span>{{ t('auth.social.or') }}</span></div>
         <GoogleSignInButton context="signin" @credential="onGoogleCredential" />
 
+        <div v-if="magicSent" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          Odkaz na prihlásenie sme poslali na <strong>{{ form.email }}</strong> (platí 15 minút).
+        </div>
+        <button
+          v-else
+          type="button"
+          class="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          :disabled="magicLoading"
+          @click="sendMagic"
+        >
+          {{ magicLoading ? 'Posielam odkaz…' : '✉️ Prihlásiť sa odkazom do e-mailu (bez hesla)' }}
+        </button>
+
         <div v-if="needsTerms" class="grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
           <p class="text-sm text-amber-800">{{ t('auth.social.termsForNew') }}</p>
           <TermsConsentField v-model="socialTerms" :error="socialTermsError" />
@@ -39,6 +52,7 @@
 import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { requestMagicLink } from '@/api/auth'
 import { t } from '@/i18n'
 import { homePath } from '@/api/me'
 import { internalRedirect } from '@/utils/authRedirect'
@@ -58,6 +72,27 @@ const validation = provideFormValidation()
 const form = ref({ email: typeof route.query.email === 'string' ? route.query.email : '', password: '' })
 const error = ref<string | null>(null)
 const loading = ref(false)
+const magicLoading = ref(false)
+const magicSent = ref(false)
+
+async function sendMagic() {
+  error.value = null
+  const email = form.value.email.trim()
+  if (!email) {
+    error.value = 'Najprv zadajte svoju e-mailovú adresu.'
+    return
+  }
+  magicLoading.value = true
+  try {
+    await requestMagicLink(email)
+    magicSent.value = true
+  } catch (e: unknown) {
+    const data = (e as { response?: { data?: { message?: string } } })?.response?.data
+    error.value = data?.message ?? 'Nepodarilo sa odoslať prihlasovací odkaz.'
+  } finally {
+    magicLoading.value = false
+  }
+}
 
 // Adresu z rozpísaného prihlásenia nesieme ďalej, nech ju človek po zlyhaní
 // hesla nepíše druhýkrát.

@@ -17,6 +17,7 @@ use App\Services\SystemLog\Recorder;
 use App\Support\AppSettings;
 use App\Support\LookupInputs;
 use App\Support\Url;
+use Carbon\CarbonInterface;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Database\Eloquent\Builder;
@@ -238,7 +239,7 @@ class CanalEmailFinder
         ])->save();
     }
 
-    private function retryAt(): \Carbon\CarbonInterface
+    private function retryAt(): CarbonInterface
     {
         return now()->addDays(max(1, (int) config('canals.emails.discovery.retry_days', 30)));
     }
@@ -268,7 +269,7 @@ class CanalEmailFinder
     }
 
     /** Hranica čakania: akcia zverejnená skôr už na profil nečaká. */
-    private function waitLimit(): \Carbon\CarbonInterface
+    private function waitLimit(): CarbonInterface
     {
         return now()->subHours(max(0, (int) config('canals.emails.discovery.profile_wait_hours', 48)));
     }
@@ -514,6 +515,21 @@ class CanalEmailFinder
             || preg_match('/\.(png|jpe?g|gif|svg|webp|css|js)$/', $host) === 1;
     }
 
+    /**
+     * Hostingové a platformové domény, na ktorých subdoména patrí organizácii,
+     * ale samotná koreňová doména patrí poskytovateľovi (`support@webnode.sk`
+     * na `farnost.webnode.sk` nesmie dostať bonus za zhodu domény).
+     *
+     * @var array<int, string>
+     */
+    private const SHARED_HOSTING_DOMAINS = [
+        'webnode.sk', 'webnode.cz', 'webnode.com', 'webnode.page',
+        'wordpress.com', 'wixsite.com', 'weebly.com', 'blogspot.com',
+        'estranky.sk', 'estranky.cz', 'fara.sk', 'webzdarma.cz',
+        'sweb.cz', 'wz.cz', 'google.com', 'sites.google.com', 'notion.site',
+        'github.io', 'netlify.app', 'vercel.app', 'carrd.co',
+    ];
+
     /** Doména bez `www.` a subdomén — `farnost.sk` aj pre `mail.farnost.sk`. */
     private function registrable(?string $host): ?string
     {
@@ -521,9 +537,15 @@ class CanalEmailFinder
             return null;
         }
 
-        $parts = explode('.', strtolower(preg_replace('/^www\./i', '', $host)));
+        $clean = strtolower(preg_replace('/^www\./i', '', $host));
+        $parts = explode('.', $clean);
+        $base = implode('.', array_slice($parts, -2));
 
-        return implode('.', array_slice($parts, -2));
+        if (in_array($base, self::SHARED_HOSTING_DOMAINS, true) || in_array($clean, self::SHARED_HOSTING_DOMAINS, true)) {
+            return $clean;
+        }
+
+        return $base;
     }
 
     /* ---------------------------------------------------------------

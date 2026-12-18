@@ -375,26 +375,24 @@ class ImportedVenueManager
         // behu zakladal nový duplikát namiesto nájdenia existujúceho.
         $notFallback = fn ($q) => $q->whereNull('category')->orWhere('category', '!=', 'fallback');
 
-        $venue = Venue::query()
+        $base = Venue::query()
             ->where($notFallback)
-            ->where(function ($q) use ($name, $slug) {
-                $q->where('slug', $slug)
-                    ->orWhere('name', $name)
-                    ->orWhere('name', 'like', '%'.addslashes(Str::limit($name, 100, '')).'%');
-            })
-            // Keď je obec známa, zhoda mimo nej sa neberie. Názvy miest sa
-            // opakujú po celom Slovensku a hľadanie bez tejto podmienky
-            // zaraďovalo podujatia do cudzích miest: „Kostol Nanebovzatia
-            // Panny Márie" z trnavského článku sadol na rovnomenný kostol
-            // v Košiciach — a spolu s ním tam skončil aj kanál organizátora,
-            // ktorému sa obec odvodzuje z miest jeho podujatí.
-            //
-            // Miesto bez obce sa vylúčiť nedá (nie je s čím porovnávať) a je
-            // to práve ten záznam, ktorému obec chýba a treba ho doplniť.
             ->when($villageId !== null, fn ($q) => $q->where(
                 fn ($inner) => $inner->whereNull('village_id')->orWhere('village_id', $villageId)
-            ))
+            ));
+
+        $venue = (clone $base)
+            ->where(fn ($q) => $q->where('slug', $slug)->orWhere('name', $name))
+            ->orderBy('id')
             ->first();
+
+        if (! $venue instanceof Venue && mb_strlen(trim($name)) >= 6) {
+            $escaped = addcslashes(Str::limit($name, 100, ''), '%_\\');
+            $venue = (clone $base)
+                ->where('name', 'like', "%{$escaped}%")
+                ->orderBy('id')
+                ->first();
+        }
 
         if ($venue instanceof Venue) {
             return $venue;

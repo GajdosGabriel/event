@@ -2,9 +2,12 @@
 
 namespace App\Services\Calendar;
 
+use App\Models\Canal;
 use App\Models\Event;
+use App\Support\NationwideCoordinates;
 use App\Support\PublicUrl;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +53,59 @@ final class IcsGenerator
      * App\Services\Tags\EventAttributeDeriver.
      */
     private const DISPLAY_TIMEZONE = 'Europe/Bratislava';
+
+    /**
+     * Živý odoberateľný kalendár (`webcal://`) všetkých nadchádzajúcich
+     * podujatí a oznamov daného kanála.
+     *
+     * @param  Collection<int, Event>  $events
+     */
+    public function forCanal(Canal $canal, Collection $events): string
+    {
+        $lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//'.$this->productName().'//Podujatia//SK',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'X-WR-CALNAME:'.$this->escape((string) $canal->name),
+            'X-PUBLISHED-TTL:PT6H',
+            'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+        ];
+
+        $stamp = $this->stamp(now()->utc());
+
+        foreach ($events as $event) {
+            $window = $this->window($event);
+            if ($window === null) {
+                continue;
+            }
+
+            $url = $event->isNotice() ? PublicUrl::canal($canal) : PublicUrl::event($event);
+            $lines[] = 'BEGIN:VEVENT';
+            $lines[] = 'UID:'.$this->uid($event);
+            $lines[] = 'DTSTAMP:'.$stamp;
+            foreach ($this->dateLines($window) as $dl) {
+                $lines[] = $dl;
+            }
+            $lines[] = 'SEQUENCE:'.$this->sequence($event);
+            $lines[] = 'STATUS:CONFIRMED';
+            $lines[] = 'TRANSP:'.($window['all_day'] ? 'TRANSPARENT' : 'OPAQUE');
+            $lines[] = 'SUMMARY:'.$this->escape((string) $event->name);
+            $lines[] = 'DESCRIPTION:'.$this->escape($this->description($event, $url));
+            $lines[] = 'URL:'.$this->escape($url);
+
+            if ($location = $this->location($event)) {
+                $lines[] = 'LOCATION:'.$this->escape($location);
+            }
+
+            $lines[] = 'END:VEVENT';
+        }
+
+        $lines[] = 'END:VCALENDAR';
+
+        return implode("\r\n", array_map([$this, 'fold'], $lines))."\r\n";
+    }
 
     /**
      * Vracia null, keď podujatie nemá začiatok — bez termínu nie je čo
@@ -403,7 +459,7 @@ final class IcsGenerator
 
         // Zástupný stred Slovenska (AlwaysHasCoordinates) nie je poloha podujatia —
         // kalendár by podľa neho navigoval do stredu krajiny.
-        if ($venue === null || \App\Support\NationwideCoordinates::needsLookup($venue->latitude, $venue->longitude)) {
+        if ($venue === null || NationwideCoordinates::needsLookup($venue->latitude, $venue->longitude)) {
             return null;
         }
 

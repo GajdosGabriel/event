@@ -194,7 +194,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   showEventQuestions,
@@ -315,6 +315,9 @@ const leadText = computed(() => {
 })
 
 onMounted(load)
+watch(() => props.eventId, (next, prev) => {
+  if (next && next !== prev) void load()
+})
 
 async function load() {
   try {

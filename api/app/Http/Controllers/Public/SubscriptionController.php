@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Console\Commands\SendEventReminders;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubscriptionStoreRequest;
 use App\Models\Event;
@@ -67,10 +68,16 @@ class SubscriptionController extends Controller
         // hlási znova, dostane nový riadok s novým tokenom. To je zámer: ten
         // starý už poslal do sveta v pätičke a nemá sa oživovať.
         if (! $subscription->exists) {
+            $leadHours = is_numeric($model->reminder_hours_before) && (int) $model->reminder_hours_before > 0
+                ? (int) $model->reminder_hours_before
+                : SendEventReminders::SUBSCRIBER_DEFAULT_HOURS;
+            $insideWindow = $model->start_at !== null && $model->start_at->lte(now()->addHours($leadHours));
+
             $subscription->forceFill([
                 'token' => Subscription::freshToken(),
                 'locale' => $request->subscriptionLocale(),
                 'confirmed_at' => now(),
+                'notified_at' => $insideWindow ? now() : null,
             ])->save();
 
             Notification::route('mail', $email)

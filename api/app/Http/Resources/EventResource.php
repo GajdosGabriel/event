@@ -221,16 +221,26 @@ class EventResource extends JsonResource
             return null;
         }
 
+        $start = EventDateRange::toLocal($this->start_at);
+        $end = $this->end_at instanceof CarbonInterface ? EventDateRange::toLocal($this->end_at) : null;
+
+        if ($start === null) {
+            return null;
+        }
+
         $days = [
-            'start' => $this->localizedDayName($this->start_at),
+            'start' => $this->localizedDayName($start),
             'end' => null,
         ];
 
-        if (
-            $this->end_at instanceof CarbonInterface
-            && ! $this->start_at->isSameDay($this->end_at)
-        ) {
-            $days['end'] = $this->localizedDayName($this->end_at);
+        if ($end !== null) {
+            $effectiveEnd = EventDateRange::isAllDay($start, $end) && $end->format('H:i') === '00:00'
+                ? $end->copy()->subMinute()
+                : $end;
+
+            if (! $start->isSameDay($effectiveEnd)) {
+                $days['end'] = $this->localizedDayName($effectiveEnd);
+            }
         }
 
         return $days;

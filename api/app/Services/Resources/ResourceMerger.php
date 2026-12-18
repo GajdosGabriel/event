@@ -50,7 +50,7 @@ class ResourceMerger
             // two different channels, so their links are united instead of compared (below).
             $supported = ['events', 'canal_venue'];
             if ($class === Canal::class) {
-                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach', 'persons', 'canal_contacts'];
+                $supported = [...$supported, 'canal_user', 'users', 'canal_emails', 'canal_email_searches', 'canal_outreach', 'persons', 'canal_contacts', 'notice_sources', 'notice_source_assessments'];
                 // Neprijatá pozvánka na prevzatie ide s kanálom (nižšie); prijatá znamená,
                 // že kanál niekto spravuje, a zlúčenie nech posúdi človek.
                 if (! DB::table('canal_invitations')->where('canal_id', $sourceId)->whereNotNull('accepted_at')->exists()) {
@@ -70,8 +70,10 @@ class ResourceMerger
                         continue;
                     }
                     $idColumn = substr($column, 0, -5).'_id';
-                    // Files are moved to the target below (moveFiles).
-                    if ($name === 'files' || in_array($name, self::HISTORY, true) || ! in_array($idColumn, $columns, true)) {
+                    // Files (a pri kanáli aj odbery a história zobrazení) sa presúvajú nižšie.
+                    $handledMorph = $name === 'files'
+                        || ($class === Canal::class && in_array($name, ['subscriptions', 'user_recent_views'], true));
+                    if ($handledMorph || in_array($name, self::HISTORY, true) || ! in_array($idColumn, $columns, true)) {
                         continue;
                     }
                     if (DB::table($name)->whereIn($column, [$class, $source->getMorphClass()])
@@ -127,6 +129,48 @@ class ResourceMerger
                 DB::table('canal_contacts')->insertOrIgnore(DB::table('canal_contacts')->where('canal_id', $sourceId)->get()
                     ->map(fn ($row) => ['canal_id' => $targetId, 'email_hash' => $row->email_hash, 'name' => $row->name, 'created_at' => $row->created_at])->all());
                 DB::table('canal_contacts')->where('canal_id', $sourceId)->delete();
+                // Zdroje oznamov a ich posúdenia prechádzajú na cieľ (cieľ si ponechá svoje vlastné posúdenie).
+                if (Schema::hasTable('notice_sources')) {
+                    $targetSourceUrls = DB::table('notice_sources')->where('canal_id', $targetId)->pluck('url')->all();
+                    DB::table('notice_sources')->where('canal_id', $sourceId)->whereNotIn('url', $targetSourceUrls)->update(['canal_id' => $targetId]);
+                    DB::table('notice_sources')->where('canal_id', $sourceId)->delete();
+                }
+                if (Schema::hasTable('notice_source_assessments')) {
+                    DB::table('notice_source_assessments')->where('canal_id', $sourceId)->delete();
+                }
+                // Sledovatelia kanála prechádzajú na cieľ bez duplicitných e-mailov.
+                if (Schema::hasTable('subscriptions')) {
+                    $morphTypes = array_values(array_unique([$class, $source->getMorphClass()]));
+                    $targetEmails = DB::table('subscriptions')
+                        ->whereIn('subscribable_type', $morphTypes)
+                        ->where('subscribable_id', $targetId)
+                        ->whereNotNull('email')
+                        ->pluck('email')
+                        ->map(fn ($email) => mb_strtolower((string) $email))
+                        ->all();
+                    $sourceSubs = DB::table('subscriptions')
+                        ->whereIn('subscribable_type', $morphTypes)
+                        ->where('subscribable_id', $sourceId)
+                        ->lockForUpdate()
+                        ->get();
+                    foreach ($sourceSubs as $sub) {
+                        $emailKey = $sub->email !== null ? mb_strtolower((string) $sub->email) : null;
+                        if ($emailKey !== null && in_array($emailKey, $targetEmails, true)) {
+                            DB::table('subscriptions')->where('id', $sub->id)->delete();
+                        } else {
+                            DB::table('subscriptions')->where('id', $sub->id)->update(['subscribable_id' => $targetId]);
+                            if ($emailKey !== null) {
+                                $targetEmails[] = $emailKey;
+                            }
+                        }
+                    }
+                }
+                if (Schema::hasTable('user_recent_views')) {
+                    DB::table('user_recent_views')
+                        ->whereIn('viewable_type', ['canal', $class, $source->getMorphClass()])
+                        ->where('viewable_id', $sourceId)
+                        ->delete();
+                }
                 app(CanalEmails::class)->refresh($target);
                 $moved['canal_user'] = DB::table('canal_user')->where('canal_id', $sourceId)->get()->map(fn ($row) => (array) $row)->all();
                 DB::table('canal_user')->where('canal_id', $sourceId)->delete();

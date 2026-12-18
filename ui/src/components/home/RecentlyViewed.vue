@@ -2,6 +2,7 @@
   <!-- Zámerne nenápadné: skratka pre toho, kto sa vracia, kanály, ktoré
        sleduje, a hľadanie organizátora pod lupou. -->
   <nav
+    v-if="variant === 'panel' || recent.length || (auth.isAuthenticated && shownEvents.length) || shownFollowed.length || open"
     :aria-label="t('public.recent.title')"
     class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
     :class="{ 'rounded-xl border border-slate-200 bg-white px-4 py-3': variant === 'panel' }"

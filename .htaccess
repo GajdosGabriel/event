@@ -49,7 +49,7 @@
     # Podmienky: nikdy neprepisuj backend prefixy (inak vznikne slučka pri
     # internom podrequeste) a nikdy statické súbory (og:image musí ostať
     # obrázkom, nie HTML stránkou).
-    RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Applebot|Googlebot|Google-InspectionTool|Storebot-Google|AdsBot-Google|bingbot|YandexBot|DuckDuckBot|SeznamBot|redditbot|Pinterest|vkShare|Embedly|Quora\ Link\ Preview|W3C_Validator) [NC]
+    RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|meta-externalagent|Twitterbot|LinkedInBot|WhatsApp|Viber|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Applebot|Googlebot|Google-InspectionTool|Storebot-Google|AdsBot-Google|bingbot|YandexBot|DuckDuckBot|SeznamBot|redditbot|Pinterest|vkShare|Embedly|Quora\ Link\ Preview|W3C_Validator|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot) [NC]
     RewriteCond %{REQUEST_URI} !^/(api|sanctum|storage|images)/
     RewriteCond %{REQUEST_URI} !\.(js|mjs|css|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|map|txt|xml|pdf|webmanifest)$
     #
@@ -97,6 +97,16 @@
     <FilesMatch "^index\.html$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+
+    # Ochrana proti clickjackingu — vkladanie do cudzieho iframe je povolené
+    # výlučne pre widget `/embed/...` (označený pravidlom 2b vyššie).
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+
+    Header always unset X-Frame-Options env=EVENT_EMBED
+    Header always unset X-Frame-Options env=REDIRECT_EVENT_EMBED
+    Header always set Content-Security-Policy "frame-ancestors *" env=EVENT_EMBED
+    Header always set Content-Security-Policy "frame-ancestors *" env=REDIRECT_EVENT_EMBED
 </IfModule>
 
 # Výpis priečinkov v koreni repozitára by ukázal zdrojáky.

@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto grid w-full max-w-[1100px] gap-10 pb-6">
+  <div class="mx-auto grid w-full max-w-[1100px] gap-10 px-4 pt-4 pb-6 sm:pt-6">
     <!-- Úvod. Rovnaká tmavá scéna ako na úvodnej stránke, aby organizátor
          prechádzajúci z homepage necítil, že odišiel inam. -->
     <section class="relative isolate overflow-clip rounded-3xl bg-slate-950 px-5 py-10 text-white shadow-xl shadow-slate-900/10 sm:rounded-[2rem] sm:px-10 sm:py-14">

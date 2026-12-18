@@ -87,9 +87,16 @@ async function load() {
 
     canalName.value = canal?.name ?? ''
     if (canal) viewBeacon.start(canal.id)
-    // Verejný endpoint vracia len publikované podujatia; tu ich len skrátime
-    // na počet, ktorý si organizátor vyžiadal v adrese.
-    events.value = list.slice(0, limit.value)
+    // Na cudzom webe ukazujeme len nadchádzajúce podujatia od najbližšieho —
+    // verejný endpoint vracia aj históriu zoradenú zostupne.
+    const now = Date.now()
+    const upcoming = list
+      .filter((ev) => {
+        const refDate = ev.endAt ?? ev.startAt
+        return refDate ? new Date(refDate).getTime() >= now : true
+      })
+      .sort((a, b) => new Date(a.startAt ?? 0).getTime() - new Date(b.startAt ?? 0).getTime())
+    events.value = upcoming.slice(0, limit.value)
   } catch {
     error.value = true
   } finally {

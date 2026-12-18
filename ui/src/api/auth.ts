@@ -60,6 +60,19 @@ export async function fetchMe(): Promise<AuthIdentity | null> {
   return unwrapIdentity(data)
 }
 
+export async function requestMagicLink(email: string): Promise<void> {
+  await csrf()
+  await http.post('/auth/magic-link', { email })
+}
+
+export async function consumeMagicLink(token: string): Promise<AuthIdentity> {
+  await csrf()
+  const { data } = await http.post('/auth/magic-link/consume', { token })
+  const identity = unwrapIdentity(data)
+  if (!identity) throw new Error('No identity in magic link response')
+  return identity
+}
+
 export async function resendVerification(email: string, guard?: BotGuardPayload): Promise<void> {
   await csrf()
   await http.post('/register/resend', { email, ...guard })

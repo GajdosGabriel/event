@@ -2,7 +2,25 @@
   <!-- Zborový program: riadok = čas, názov a jedna veta. Bez obrázkov, mapy
        a miesta — prichádzajú domáci, ktorí vedia, kam idú. -->
   <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-    <h2 class="text-base font-semibold text-slate-800">{{ t('public.program.title') }}</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-semibold text-slate-800">{{ t('public.program.title') }}</h2>
+      <div v-if="canalId && canalName" class="flex flex-wrap items-center gap-1.5">
+        <a
+          :href="webcalUrl"
+          class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 no-underline transition hover:border-slate-300 hover:bg-slate-100"
+          title="Odoberať živý kalendár v Google / Apple kalendári"
+        >
+          📅 Kalendár
+        </a>
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+          @click="printBoard"
+        >
+          🖨️ Vytlačiť A4
+        </button>
+      </div>
+    </div>
 
     <div v-if="categories.length > 1" class="mt-3 flex flex-wrap gap-1.5">
       <button
@@ -108,7 +126,18 @@ import { useAuthStore } from '@/stores/auth'
 import { useI18n, type MessageKey } from '@/i18n'
 import { dayName, fmtDayMonth, fmtTime, isAllDay, toLocalInput } from '@/utils/dateFormat'
 
-const props = defineProps<{ notices: NoticeItem[] }>()
+const props = defineProps<{
+  notices: NoticeItem[]
+  canalId?: number
+  canalName?: string
+  canalUrl?: string
+}>()
+
+const webcalUrl = computed(() => {
+  if (!props.canalId) return '#'
+  const host = window.location.host
+  return `webcal://${host}/api/canals/${props.canalId}/calendar.ics`
+})
 
 const PAGE = 20
 const STORAGE_KEY = 'tixio.attending'
@@ -238,5 +267,83 @@ function forget(id: number) {
 function fail(e: unknown) {
   const err = e as { response?: { data?: { message?: string } } }
   error.value = err.response?.data?.message ?? t('public.program.failed')
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+/** Otvorí čistú tlačovú A4 vývesku s programom na najbližšie 2 týždne a QR kódom kanála. */
+function printBoard() {
+  const win = window.open('', '_blank', 'width=840,height=1000')
+  if (!win) return
+
+  const cutoff = Date.now() + 14 * 24 * 60 * 60 * 1000
+  const upcomingDays = days.value
+    .map((day) => ({
+      ...day,
+      items: day.items.filter((item) => new Date(item.startAt).getTime() <= cutoff),
+    }))
+    .filter((day) => day.items.length > 0)
+
+  const sections = (upcomingDays.length ? upcomingDays : days.value.slice(0, 7))
+    .map((day) => {
+      const rows = day.items.map((item) => {
+        const time = isAllDay(item.startAt, item.endAt) ? '–' : fmtTime(item.startAt)
+        const place = item.place ? `<div class="place">${escapeHtml(item.place)}</div>` : ''
+        const note = item.note ? `<div class="note">${escapeHtml(item.note)}</div>` : ''
+        return `<tr><td class="time">${escapeHtml(time)}</td><td><strong>${escapeHtml(item.name)}</strong>${place}${note}</td></tr>`
+      }).join('')
+      return `<h2>${escapeHtml(day.label)}</h2><table>${rows}</table>`
+    })
+    .join('')
+
+  const qrSrc = props.canalId ? `${window.location.origin}/api/canals/${props.canalId}/qr.svg` : ''
+  const displayUrl = (props.canalUrl ?? window.location.href).replace(/^https?:\/\//, '')
+
+  win.document.write(`<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(props.canalName ?? 'Program')} — Výveska A4</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm 16mm; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0f172a; margin: 0; font-size: 13px; line-height: 1.4; }
+  header { border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { margin: 2px 0 0; color: #475569; font-size: 13px; }
+  h2 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #be123c; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px 0; vertical-align: top; }
+  td.time { width: 52px; font-weight: 700; color: #334155; white-space: nowrap; }
+  .place { font-size: 11px; color: #b45309; }
+  .note { font-size: 11.5px; color: #475569; margin-top: 1px; }
+  footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; align-items: center; gap: 14px; page-break-inside: avoid; }
+  footer img { width: 76px; height: 76px; }
+  .foot-text { font-size: 11.5px; color: #334155; }
+  .foot-url { font-weight: 700; color: #0f172a; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>${escapeHtml(props.canalName ?? '')}</h1>
+    <p class="sub">${escapeHtml(t('public.program.title'))}</p>
+  </header>
+  ${sections}
+  <footer>
+    ${qrSrc ? `<img src="${qrSrc}" alt="QR">` : ''}
+    <div class="foot-text">
+      <div>Aktuálny program, zmeny a podrobnosti nájdete v mobile po naskenovaní QR kódu:</div>
+      <div class="foot-url">${escapeHtml(displayUrl)}</div>
+    </div>
+  </footer>
+  <script>window.onload = function () { window.print(); };${'</'}script>
+</body>
+</html>`)
+  win.document.close()
 }
 </script>

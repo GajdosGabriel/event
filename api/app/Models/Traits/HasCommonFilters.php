@@ -3,6 +3,8 @@
 namespace App\Models\Traits;
 
 use App\Enums\ModelStatus;
+use App\Models\Event;
+use App\Models\Municipality;
 use App\Services\Stats\OverviewStats;
 use App\Support\NationwideCoordinates;
 use App\Support\SchemaCache;
@@ -128,7 +130,7 @@ trait HasCommonFilters
         $tokens = $this->fulltextTokens($search);
 
         if ($tokens !== [] && $this->supportsFulltextSearch()) {
-            return $this->applyFulltextSearch($query, $primaryColumns, $allColumns, $tokens);
+            return $this->applyFulltextSearch($query, $primaryColumns, $allColumns, $tokens, $search);
         }
 
         $escapedSearch = $this->escapeLike($search);
@@ -139,6 +141,8 @@ trait HasCommonFilters
                 $method = $index === 0 ? 'where' : 'orWhere';
                 $searchQuery->{$method}($this->qualifyColumn($column), 'like', $likeTerm);
             }
+
+            $this->appendRelatedSearchConditions($searchQuery, $likeTerm);
         });
 
         return $this->applySearchRelevanceOrdering($query, $primaryColumns, $secondaryColumns, $likeTerm);
@@ -150,8 +154,10 @@ trait HasCommonFilters
             return $query;
         }
 
+        $ids = Municipality::cityWithDistrictIds($municipality);
+
         if ($this->hasCommonFilterColumn('village_id')) {
-            return $query->where($this->qualifyColumn('village_id'), $municipality);
+            return $query->whereIn($this->qualifyColumn('village_id'), $ids);
         }
 
         // Kanál nesie obec priamo na sebe (`municipality_id`) — a práve podľa
@@ -159,11 +165,11 @@ trait HasCommonFilters
         // vetvu s miestami a filter by ukazoval iné záznamy, než na koľko sa
         // kliklo.
         if ($this->hasCommonFilterColumn('municipality_id')) {
-            return $query->where($this->qualifyColumn('municipality_id'), $municipality);
+            return $query->whereIn($this->qualifyColumn('municipality_id'), $ids);
         }
 
         if (method_exists($this, 'venue')) {
-            return $query->whereHas('venue', fn (Builder $q) => $q->where('village_id', $municipality));
+            return $query->whereHas('venue', fn (Builder $q) => $q->whereIn('village_id', $ids));
         }
 
         return $query;
@@ -453,26 +459,34 @@ trait HasCommonFilters
             return $query;
         }
 
+        $existingOrderBindings = $query->getQuery()->getRawBindings()['order'] ?? [];
+
         $query->reorder()->orderByRaw(
             'CASE '.implode(' ', $caseSegments).' ELSE 2 END',
             $bindings
         );
 
-        return $this->restoreExistingOrders($query, $existingOrders);
+        return $this->restoreExistingOrders($query, $existingOrders, $existingOrderBindings);
     }
 
     /**
      * Zoradenie podľa relevancie prepisuje poradie z `bySort()`, ktoré beží skôr —
-     * pôvodné kľúče sa preto vracajú späť ako sekundárne.
+     * pôvodné kľúče sa preto vracajú späť ako sekundárne vrátane ich SQL bindingov.
+     *
+     * @param  array<int, mixed>  $existingOrderBindings
      */
-    protected function restoreExistingOrders(Builder $query, array $existingOrders): Builder
+    protected function restoreExistingOrders(Builder $query, array $existingOrders, array $existingOrderBindings = []): Builder
     {
         foreach ($existingOrders as $order) {
             if (isset($order['column'], $order['direction'])) {
                 $query->orderBy($order['column'], $order['direction']);
             } elseif (($order['type'] ?? null) === 'Raw' && isset($order['sql'])) {
-                $query->orderByRaw($order['sql']);
+                $query->getQuery()->orders[] = $order;
             }
+        }
+
+        if ($existingOrderBindings !== []) {
+            $query->getQuery()->addBinding($existingOrderBindings, 'order');
         }
 
         return $query;
@@ -526,22 +540,46 @@ trait HasCommonFilters
      * @param  array<int, string>  $allColumns
      * @param  array<int, string>  $tokens
      */
-    protected function applyFulltextSearch(Builder $query, array $primaryColumns, array $allColumns, array $tokens): Builder
+    protected function applyFulltextSearch(Builder $query, array $primaryColumns, array $allColumns, array $tokens, string $rawSearch = ''): Builder
     {
         // Každý token je povinný (`+`) a hľadá sa aj ako predpona (`*`), takže
         // „konc" nájde „koncert" a viacslovný dopyt funguje ako AND.
         $expression = implode(' ', array_map(fn (string $token) => '+'.$token.'*', $tokens));
+        $likeTerm = '%'.$this->escapeLike($rawSearch !== '' ? $rawSearch : implode(' ', $tokens)).'%';
 
-        $query->whereRaw($this->matchSql($allColumns).' AGAINST (? IN BOOLEAN MODE)', [$expression]);
+        $query->where(function (Builder $searchQuery) use ($allColumns, $expression, $likeTerm) {
+            $searchQuery->whereRaw($this->matchSql($allColumns).' AGAINST (? IN BOOLEAN MODE)', [$expression]);
+            $this->appendRelatedSearchConditions($searchQuery, $likeTerm);
+        });
 
         $existingOrders = $query->getQuery()->orders ?? [];
+        $existingOrderBindings = $query->getQuery()->getRawBindings()['order'] ?? [];
 
         $query->reorder()->orderByRaw(
             'CASE WHEN '.$this->matchSql($primaryColumns).' AGAINST (? IN BOOLEAN MODE) THEN 0 ELSE 1 END',
             [$expression]
         );
 
-        return $this->restoreExistingOrders($query, $existingOrders);
+        return $this->restoreExistingOrders($query, $existingOrders, $existingOrderBindings);
+    }
+
+    /**
+     * Pri podujatiach umožní nájsť akciu aj podľa mesta, miesta konania alebo organizátora.
+     */
+    protected function appendRelatedSearchConditions(Builder $searchQuery, string $likeTerm): void
+    {
+        if (! ($this instanceof Event)) {
+            return;
+        }
+
+        $searchQuery
+            ->orWhereHas('venue', function (Builder $venueQuery) use ($likeTerm) {
+                $venueQuery->where('name', 'like', $likeTerm)
+                    ->orWhereHas('municipality', fn (Builder $m) => $m
+                        ->where('shortname', 'like', $likeTerm)
+                        ->orWhere('fullname', 'like', $likeTerm));
+            })
+            ->orWhereHas('canal', fn (Builder $canalQuery) => $canalQuery->where('name', 'like', $likeTerm));
     }
 
     /**

@@ -6,9 +6,19 @@
       <p class="mb-1">{{ t('tickets.request.count') }} <strong>{{ success.admissionsTotal }}</strong></p>
       <p v-if="sentEmail" class="mb-3">{{ t('tickets.request.sentTo') }} <strong>{{ sentEmail }}</strong>.</p>
       <p v-else class="mb-3">{{ t('tickets.request.sentToAccount') }}</p>
-      <RouterLink :to="`/tickets/${success.uuid}`" class="inline-block rounded-lg bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800">
-        {{ t('tickets.request.show') }}
-      </RouterLink>
+      <div class="flex flex-wrap items-center gap-2">
+        <RouterLink :to="`/tickets/${success.uuid}`" class="inline-block rounded-lg bg-green-700 px-4 py-2 font-medium text-white no-underline hover:bg-green-800">
+          {{ t('tickets.request.show') }}
+        </RouterLink>
+        <a
+          :href="`https://wa.me/?text=${encodeURIComponent(shareInviteText)}`"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-green-300 bg-white px-3 py-2 text-xs font-semibold text-green-800 no-underline hover:bg-green-100"
+        >
+          💬 Pozvať cez WhatsApp
+        </a>
+      </div>
     </div>
 
     <!-- Návštevník už má registráciu → možnosť ju zrušiť -->
@@ -236,6 +246,7 @@ const error = ref<string | null>(null)
 const success = ref<TicketItem | null>(null)
 const sentEmail = ref('')
 const useOwnDetails = ref(false)
+const shareInviteText = computed(() => `${document.title.replace(/\s*\|\s*Tixio$/, '')} — ${window.location.href}`)
 
 // Zrušenie vlastnej registrácie (keď už návštevník lístok má).
 const confirmingCancel = ref(false)

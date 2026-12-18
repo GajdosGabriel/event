@@ -295,6 +295,10 @@
           >{{ t('poster.wizard.modeLogin') }}</button>
         </div>
 
+        <div class="mb-3">
+          <GoogleSignInButton :text="account.mode === 'register' ? 'signup_with' : 'signin_with'" @credential="onGoogleCredential" />
+        </div>
+
         <FormField
           v-if="account.mode === 'register'"
           v-model="account.displayName"
@@ -312,6 +316,10 @@
           :error="passwordLengthError"
           autocomplete="new-password"
         />
+
+        <div class="mb-3">
+          <GoogleSignInButton :text="account.mode === 'register' ? 'signup_with' : 'signin_with'" @credential="onGoogleCredential" />
+        </div>
 
         <FormField
           v-if="account.mode === 'register'"
@@ -380,6 +388,7 @@ import { useRoute, useRouter } from 'vue-router'
 import FormField from '@/components/FormField.vue'
 import TermsConsentField from '@/components/TermsConsentField.vue'
 import BotGuard from '@/components/auth/BotGuard.vue'
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
 import HtmlEditor from '@/components/HtmlEditor.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import { listPublicMunicipalities } from '@/api/municipalities'
@@ -902,6 +911,23 @@ async function finish() {
     } else {
       error.value = extractMessage(e, t('poster.wizard.saveFailed'))
     }
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onGoogleCredential(credential: string) {
+  if (!draft.value || busy.value) return
+  error.value = null
+  busy.value = true
+  try {
+    await auth.socialLogin(account.mode === 'register' ? 'register' : 'login', 'google', {
+      id_token: credential,
+      terms_accepted: true,
+    })
+    await claim()
+  } catch (e: unknown) {
+    error.value = extractMessage(e, t('poster.wizard.saveFailed'))
   } finally {
     busy.value = false
   }

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\ModelStatus;
+use App\Models\EmailSuppression;
 use App\Models\Event;
 use App\Notifications\EventReminder;
 use App\Services\Events\AttendeeDirectory;
@@ -110,12 +111,24 @@ class SendEventReminders extends Command
 
         foreach ($events as $event) {
             foreach ($subscribers->pendingReminderForEvent($event) as $subscription) {
+                if (EmailSuppression::bounced((string) $subscription->email)) {
+                    $subscription->forceFill(['notified_at' => now()])->save();
+
+                    continue;
+                }
+
+                $reminder = new EventReminder(
+                    $event,
+                    '',
+                    PublicUrl::unsubscribe((string) $subscription->token),
+                );
+
+                if (is_string($subscription->locale) && $subscription->locale !== '') {
+                    $reminder->locale($subscription->locale);
+                }
+
                 Notification::route('mail', $subscription->email)
-                    ->notify(new EventReminder(
-                        $event,
-                        '',
-                        PublicUrl::unsubscribe((string) $subscription->token),
-                    ));
+                    ->notify($reminder);
 
                 $subscription->forceFill(['notified_at' => now()])->save();
                 $sent++;

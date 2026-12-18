@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Contracts\Messageable;
 use App\Enums\CanalNotificationTopic;
+use App\Enums\ModelStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MessageStoreRequest;
 use App\Models\Message;
@@ -99,6 +100,8 @@ class MessageController extends Controller
             abort(422, __('messages.errors.unknown_target'));
         }
 
-        return $class::query()->findOrFail($id);
+        return $class::query()
+            ->whereIn('status', ModelStatus::publiclyReadableValues())
+            ->findOrFail($id);
     }
 }

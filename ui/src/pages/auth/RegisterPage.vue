@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { register } from '@/api/auth'
 import { showPublicEvent } from '@/api/events'
@@ -184,17 +184,21 @@ async function submit() {
   }
 }
 
-// Registrácia cez Google. Zaškrtnutie súhlasu pred otvorením Google okna
-// vynútiť nevieme, tak ho skontrolujeme po návrate s tokenom.
+const pendingGoogleCredential = ref<string | null>(null)
+
+// Registrácia cez Google. Ak používateľ ešte nezaškrtol súhlas, token
+// nezahodíme — stačí zaškrtnúť súhlas a registrácia dobehne sama.
 async function onGoogleCredential(credential: string) {
   error.value = null
   termsError.value = null
 
   if (!form.value.terms_accepted) {
+    pendingGoogleCredential.value = credential
     termsError.value = t('auth.register.termsRequired')
     return
   }
 
+  pendingGoogleCredential.value = null
   loading.value = true
   try {
     await auth.socialLogin('register', 'google', { id_token: credential, terms_accepted: true })
@@ -206,4 +210,11 @@ async function onGoogleCredential(credential: string) {
     loading.value = false
   }
 }
+
+watch(() => form.value.terms_accepted, (accepted) => {
+  if (accepted && pendingGoogleCredential.value) {
+    const credential = pendingGoogleCredential.value
+    void onGoogleCredential(credential)
+  }
+})
 </script>

@@ -288,7 +288,7 @@ const props = withDefaults(defineProps<{
   range: null,
   list: null,
   headingLevel: 'h1',
-  showTicketCta: false,
+  showTicketCta: true,
 })
 
 const route = useRoute()
@@ -423,6 +423,13 @@ const shortcuts = computed<Shortcut[]>(() => [
     active: props.range === 'weekend',
   },
   { key: 'week', label: t('public.list.mapWhen.week'), emoji: '🗓️', window: 'week' },
+  {
+    key: 'online',
+    label: 'Online',
+    emoji: '🔴',
+    to: `${PUBLIC_EVENTS}/online`,
+    active: props.tags === 'online',
+  },
   // Archív. Odkaz je vo výpise zámerne: je to jediná cesta na detaily
   // skončených podujatí — pre človeka, ktorý hľadá „čo tu bolo vlani",
   // aj pre crawlera, ktorému by inak tie stránky ostali nedostupné.

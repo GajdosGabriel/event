@@ -14,6 +14,7 @@ use App\Models\Venue;
 use App\Services\Imports\HtmlBodyCleaner;
 use App\Services\Persons\EventPersons;
 use App\Services\Seo\JsonLd;
+use App\Support\EventDateRange;
 use App\Support\EventTimeframe;
 use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
@@ -74,11 +75,24 @@ class PrerenderController extends Controller
 
         $path = $this->normalizePath((string) $request->query('path', '/'));
 
-        $render = fn () => $this->render($path, $jsonLd);
+        if (app()->hasDebugModeEnabled()) {
+            [$html, $status] = $this->render($path, $jsonLd);
+        } else {
+            $cacheKey = "prerender:{$path}";
+            $cached = Cache::get($cacheKey);
 
-        [$html, $status] = app()->hasDebugModeEnabled()
-            ? $render()
-            : Cache::remember("prerender:{$path}", self::CACHE_SECONDS, $render);
+            if (is_array($cached) && count($cached) === 2) {
+                [$html, $status] = $cached;
+            } else {
+                [$html, $status] = $this->render($path, $jsonLd);
+
+                // 404 odpovede necachujeme — náhodné skeny botov by zbytočne
+                // zapĺňali DB cache tisíckami neexistujúcich ciest.
+                if ($status === 200) {
+                    Cache::put($cacheKey, [$html, $status], self::CACHE_SECONDS);
+                }
+            }
+        }
 
         return response($html, $status)
             ->header('Content-Type', 'text/html; charset=utf-8')
@@ -134,6 +148,7 @@ class PrerenderController extends Controller
         return match (true) {
             $second === null => $this->eventList($jsonLd),
             $second === PublicUrl::THIS_WEEKEND => $this->weekendList($jsonLd),
+            $second === 'online' => $this->tagList('online', $jsonLd),
             $second === PublicUrl::ARCHIVE => $this->archiveList($jsonLd),
             $second === PublicUrl::BY_MUNICIPALITY => $this->municipalityList($segments[2] ?? '', $jsonLd),
             $second === PublicUrl::BY_TAG => $this->tagList($segments[2] ?? '', $jsonLd),
@@ -151,6 +166,7 @@ class PrerenderController extends Controller
 
         /** @var Event|null $event */
         $event = Event::query()
+            ->regular()
             ->with([
                 'canal:id,name,slug,website',
                 'venue' => fn ($query) => $query->with('municipality'),
@@ -174,7 +190,7 @@ class PrerenderController extends Controller
         $description = $this->description(
             $event->body,
             trim(implode(' · ', array_filter([
-                $event->start_at?->translatedFormat('j. F Y, H:i'),
+                EventDateRange::toLocal($event->start_at)?->translatedFormat('j. F Y, H:i'),
                 $event->venue?->name,
                 $event->municipality?->shortname,
             ]))),
@@ -483,8 +499,10 @@ class PrerenderController extends Controller
             return null;
         }
 
+        $municipalityIds = Municipality::cityWithDistrictIds((int) $municipality->id);
+
         $events = $this->upcomingEvents(
-            fn (Builder $query) => $query->whereHas('venue', fn (Builder $venue) => $venue->where('village_id', $municipality->id)),
+            fn (Builder $query) => $query->whereHas('venue', fn (Builder $venue) => $venue->whereIn('village_id', $municipalityIds)),
         );
 
         return $this->list(

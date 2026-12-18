@@ -5,6 +5,7 @@ namespace Tests\Feature\Seo;
 use App\Enums\ModelStatus;
 use App\Models\Event;
 use App\Models\User;
+use App\Support\EventDateRange;
 use App\Support\PublicUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -73,7 +74,7 @@ class PrerenderTest extends TestCase
 
         $this->assertSame('Event', $schema['@type']);
         $this->assertSame('Koncert v katedrále', $schema['name']);
-        $this->assertSame($this->event->start_at->format('Y-m-d\TH:i:s'), $schema['startDate']);
+        $this->assertSame(EventDateRange::toLocal($this->event->start_at)->toAtomString(), $schema['startDate']);
         $this->assertSame(PublicUrl::event($this->event), $schema['url']);
     }
 

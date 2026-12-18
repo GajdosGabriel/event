@@ -8,8 +8,9 @@
             <li>
                 <a href="{{ \App\Support\PublicUrl::event($event) }}">{{ $event->name }}</a>
                 @if ($event->start_at)
-                    <time datetime="{{ $event->start_at->format('Y-m-d\TH:i:s') }}">
-                        {{ $event->start_at->translatedFormat('j. F Y, H:i') }}
+                    @php $localStart = \App\Support\EventDateRange::toLocal($event->start_at); @endphp
+                    <time datetime="{{ $localStart->toAtomString() }}">
+                        {{ $localStart->translatedFormat('j. F Y, H:i') }}
                     </time>
                 @endif
                 @if ($event->venue)

@@ -108,7 +108,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { showRsvp, confirmRsvp, declineRsvp } from '@/api/rsvp'
-import { currentLocale, t } from '@/i18n'
+import { localeTag, t } from '@/i18n'
 import type { RsvpInfo } from '@/types'
 
 const route = useRoute()
@@ -134,7 +134,7 @@ const headerClass = computed(() => {
 
 function formatDateTime(d: string | null) {
   if (!d) return ''
-  return new Date(d).toLocaleString(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(d).toLocaleString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 async function doConfirm() {

@@ -96,6 +96,44 @@ export interface CanalEventItem {
   permissions?: NestedEventPermissions
 }
 
+export interface CanalDirectoryItem {
+  id: number
+  name: string
+  slug: string
+  municipalityName: string | null
+  imageUrl: string | null
+  upcomingEventsCount: number
+  noticesCount: number
+}
+
+export async function listPublicCanalsDirectory(params?: {
+  q?: string
+  municipality_slug?: string
+  has_notices?: boolean
+  page?: number
+  per_page?: number
+}): Promise<PaginatedResponse<CanalDirectoryItem>> {
+  const { data } = await http.get('/canals/directory', {
+    params: {
+      ...params,
+      has_notices: params?.has_notices ? 1 : undefined,
+    },
+  })
+  const items = (data.data ?? []) as Record<string, unknown>[]
+  return {
+    data: items.map((raw) => ({
+      id: raw['id'] as number,
+      name: raw['name'] as string,
+      slug: (raw['slug'] as string) ?? '',
+      municipalityName: (raw['municipality_name'] as string) ?? null,
+      imageUrl: (raw['image_url'] as string) ?? null,
+      upcomingEventsCount: Number(raw['upcoming_events_count'] ?? 0),
+      noticesCount: Number(raw['notices_count'] ?? 0),
+    })),
+    meta: data.meta ?? { current_page: 1, last_page: 1, per_page: 24, total: items.length },
+  }
+}
+
 export async function listCanalEvents(scope: Scope | 'public', canalId: number): Promise<CanalEventItem[]> {
   const url = scope === 'public' ? `/canals/${canalId}/events` : `${baseUrl(scope)}/${canalId}/events`
   const { data } = await http.get(url)

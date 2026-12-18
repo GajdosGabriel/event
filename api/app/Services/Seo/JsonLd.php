@@ -5,12 +5,16 @@ namespace App\Services\Seo;
 use App\Enums\TicketTypeKind;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\Municipality;
 use App\Models\Person;
 use App\Models\Question as QuestionModel;
 use App\Models\TicketType;
 use App\Models\Venue;
+use App\Services\Persons\EventPersons;
+use App\Support\EventDateRange;
 use App\Support\EventTimeframe;
 use App\Support\NationwideCoordinates;
+use App\Support\OnlineVenue;
 use App\Support\PublicUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -37,6 +41,7 @@ class JsonLd
         // ostáva, tá vypovedá o tom, že sa akcia nezrušila ani nepresunula;
         // z indexu ju po `endDate` vyradí vyhľadávač sám.
         $hasEnded = EventTimeframe::hasEnded($event);
+        $isOnline = $this->isOnline($event);
 
         $data = array_filter([
             '@context' => 'https://schema.org',
@@ -47,10 +52,13 @@ class JsonLd
             'startDate' => $this->iso($event->start_at),
             'endDate' => $this->iso($event->end_at),
             'eventStatus' => 'https://schema.org/EventScheduled',
-            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
-            'image' => $this->images($event),
-            'location' => $this->location($event),
+            'eventAttendanceMode' => $isOnline
+                ? 'https://schema.org/OnlineEventAttendanceMode'
+                : 'https://schema.org/OfflineEventAttendanceMode',
+            'image' => $this->eventImages($event),
+            'location' => $isOnline ? $this->virtualLocation($event) : $this->location($event),
             'organizer' => $this->organizer($event),
+            'performer' => $this->performers($event),
             'offers' => $hasEnded ? null : $this->offers($event),
         ], fn ($value) => $value !== null && $value !== []);
 
@@ -287,7 +295,20 @@ class JsonLd
         }
 
         if ($event->price_amount === null) {
-            return null;
+            $isFree = $event->isReservable()
+                || ($event->relationLoaded('tags') && $event->getRelation('tags')->contains('slug', 'vstup-volny'));
+
+            if (! $isFree) {
+                return null;
+            }
+
+            return [[
+                '@type' => 'Offer',
+                'url' => PublicUrl::event($event),
+                'price' => '0.00',
+                'priceCurrency' => $event->price_currency ?: 'EUR',
+                'availability' => 'https://schema.org/InStock',
+            ]];
         }
 
         return [array_filter([
@@ -335,6 +356,15 @@ class JsonLd
             $place = $this->venue($venue);
             unset($place['@context'], $place['description'], $place['image']);
 
+            // Google Events vyžaduje `location.address` na `Place` — bez nej
+            // označí celé podujatie ako neplatné.
+            if (! isset($place['address'])) {
+                $place['address'] = [
+                    '@type' => 'PostalAddress',
+                    'addressCountry' => 'SK',
+                ];
+            }
+
             return $place;
         }
 
@@ -344,7 +374,7 @@ class JsonLd
         // vymýšľať mu súradnice by bolo horšie.
         $municipality = $event->municipality;
 
-        if (! $municipality) {
+        if (! $municipality || (int) $municipality->id === Municipality::nationwideId()) {
             return null;
         }
 
@@ -383,12 +413,15 @@ class JsonLd
     private function postalAddress(object $model): ?array
     {
         $municipality = $model->municipality ?? null;
+        $locality = ($municipality && (int) $municipality->id !== Municipality::nationwideId())
+            ? ($municipality->shortname ?: null)
+            : null;
 
         $address = array_filter([
             '@type' => 'PostalAddress',
             'streetAddress' => $model->street ?: null,
             'postalCode' => $model->postcode ?: null,
-            'addressLocality' => $municipality?->shortname ?: null,
+            'addressLocality' => $locality,
             'addressCountry' => 'SK',
         ], fn ($value) => $value !== null);
 
@@ -432,18 +465,69 @@ class JsonLd
     }
 
     /**
-     * Zámerne bez časovej zóny.
-     *
-     * `APP_TIMEZONE` je UTC, ale časy podujatí sa ukladajú tak, ako ich zadal
-     * organizátor, a aj `date_range_label` ich takto vypisuje — sú to teda
-     * naivné lokálne časy. `toIso8601String()` by k nim prilepil `+00:00`
-     * a Google by 19:00 zobrazil ako 21:00. Schema.org tvar bez offsetu
-     * povoľuje a chápe ho ako miestny čas podujatia, čo je presne to, čo o ňom
-     * naozaj vieme.
+     * @return array<int, string>
+     */
+    private function eventImages(Event $event): array
+    {
+        $own = $this->images($event);
+
+        if ($own !== null && $own !== []) {
+            return $own;
+        }
+
+        return [PublicUrl::eventOgImage($event)];
+    }
+
+    private function isOnline(Event $event): bool
+    {
+        if (OnlineVenue::matches($event->venue?->name)) {
+            return true;
+        }
+
+        return $event->relationLoaded('tags')
+            && $event->getRelation('tags')->contains('slug', 'online');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function virtualLocation(Event $event): array
+    {
+        return [
+            '@type' => 'VirtualLocation',
+            'url' => $event->website ?: PublicUrl::event($event),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function performers(Event $event): ?array
+    {
+        $people = app(EventPersons::class)->forPublic($event);
+
+        if ($people === []) {
+            return null;
+        }
+
+        return array_map(fn (array $person) => array_filter([
+            '@type' => 'Person',
+            'name' => $person['display_name'] ?? $person['name'] ?? null,
+            'url' => isset($person['slug']) ? PublicUrl::absolute(PublicUrl::PERSONS.'/'.$person['slug']) : null,
+        ], fn ($v) => $v !== null), $people);
+    }
+
+    /**
+     * ISO 8601 v lokálnej zóne podujatia (`Europe/Bratislava`) s časovým
+     * posunom (`+01:00` / `+02:00`). V DB sú termíny v UTC — bez konverzie by
+     * Google Events ukazoval podujatia o 1–2 hodiny skôr a celodenné akcie na
+     * predchádzajúci deň.
      */
     private function iso(mixed $date): ?string
     {
-        return $date instanceof CarbonInterface ? $date->format('Y-m-d\TH:i:s') : null;
+        return $date instanceof CarbonInterface
+            ? EventDateRange::toLocal($date)?->toAtomString()
+            : null;
     }
 
     private function plainText(?string $html, int $limit): ?string

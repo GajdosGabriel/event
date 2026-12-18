@@ -12,7 +12,7 @@
       :heading="t('public.home.heading')"
       :subheading="t('public.home.subheading')"
       heading-level="h2"
-      :show-ticket-cta="false"
+      :show-ticket-cta="true"
       :filters-to="`#${HERO_FILTERS_ID}`"
     >
       <template #aside-top>

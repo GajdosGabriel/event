@@ -69,23 +69,46 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t('public.venue.events') }}</h2>
               <p v-if="eventsLoading" class="text-sm text-slate-500">{{ t('common.loading') }}</p>
-              <p v-else-if="!events.length" class="text-sm text-slate-400">{{ t('public.venue.eventsEmpty') }}</p>
-              <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <EventCard
-                  v-for="ev in eventsPage.items.value"
-                  :key="ev.id"
-                  :id="ev.id"
-                  :slug="ev.slug"
-                  :name="ev.name"
-                  :image-url="ev.imageUrl"
-                  :image-url-large="ev.imageUrlLarge"
-                  :date-label="ev.startAt ? formatDate(ev.startAt) : null"
-                  :start-at="ev.startAt"
-                  :canal-name="ev.canalName"
-                  :ticket-cta="ev.ticketCta"
-                />
-              </div>
-              <AppPaginator v-if="!eventsLoading" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
+              <p v-else-if="!upcomingEvents.length && !pastEvents.length" class="text-sm text-slate-400">{{ t('public.venue.eventsEmpty') }}</p>
+              <template v-else>
+                <div v-if="upcomingEvents.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <EventCard
+                    v-for="ev in eventsPage.items.value"
+                    :key="ev.id"
+                    :id="ev.id"
+                    :slug="ev.slug"
+                    :name="ev.name"
+                    :image-url="ev.imageUrl"
+                    :image-url-large="ev.imageUrlLarge"
+                    :date-label="ev.startAt ? formatDate(ev.startAt) : null"
+                    :start-at="ev.startAt"
+                    :canal-name="ev.canalName"
+                    :ticket-cta="ev.ticketCta"
+                  />
+                </div>
+                <p v-else class="text-sm text-slate-400">{{ t('public.venue.eventsEmpty') }}</p>
+                <AppPaginator v-if="upcomingEvents.length" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
+
+                <details v-if="pastEvents.length" class="mt-6 border-t border-slate-100 pt-4">
+                  <summary class="cursor-pointer text-sm font-medium text-slate-500 hover:text-slate-800">
+                    {{ t('public.seo.archiveHeading') }} ({{ pastEvents.length }})
+                  </summary>
+                  <div class="mt-3 grid grid-cols-1 gap-3 opacity-80 sm:grid-cols-2">
+                    <EventCard
+                      v-for="ev in pastEvents.slice(0, 12)"
+                      :key="ev.id"
+                      :id="ev.id"
+                      :slug="ev.slug"
+                      :name="ev.name"
+                      :image-url="ev.imageUrl"
+                      :image-url-large="ev.imageUrlLarge"
+                      :date-label="ev.startAt ? formatDate(ev.startAt) : null"
+                      :start-at="ev.startAt"
+                      :canal-name="ev.canalName"
+                    />
+                  </div>
+                </details>
+              </template>
             </div>
           </div>
 
@@ -145,7 +168,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { showVenuePublic, listVenueEvents, type VenueEventItem } from '@/api/venues'
@@ -173,7 +196,25 @@ const loading = ref(false)
 const error = ref(false)
 const events = ref<VenueEventItem[]>([])
 const eventsLoading = ref(false)
-const eventsPage = useClientPagination(events, 12)
+const upcomingEvents = computed(() => {
+  const now = Date.now()
+  return events.value
+    .filter((ev) => {
+      const refDate = ev.endAt ?? ev.startAt
+      return refDate ? new Date(refDate).getTime() >= now : true
+    })
+    .sort((a, b) => new Date(a.startAt ?? 0).getTime() - new Date(b.startAt ?? 0).getTime())
+})
+const pastEvents = computed(() => {
+  const now = Date.now()
+  return events.value
+    .filter((ev) => {
+      const refDate = ev.endAt ?? ev.startAt
+      return refDate ? new Date(refDate).getTime() < now : false
+    })
+    .sort((a, b) => new Date(b.startAt ?? 0).getTime() - new Date(a.startAt ?? 0).getTime())
+})
+const eventsPage = useClientPagination(upcomingEvents, 12)
 
 const hasCoords = computed(() => venue.value?.latitude != null && venue.value?.longitude != null)
 
@@ -222,15 +263,17 @@ useHead(computed(() => {
 
 const viewBeacon = useViewBeacon('venues')
 
-onMounted(async () => {
+async function load() {
   loading.value = true
+  error.value = false
+  events.value = []
   try {
     venue.value = await showVenuePublic(venueId.value)
     viewBeacon.start(venue.value.id)
 
     const canonicalPath = publicVenuePath(venue.value)
     if (route.path !== canonicalPath) {
-      router.replace(canonicalPath)
+      router.replace({ path: canonicalPath, query: route.query })
     }
 
     eventsLoading.value = true
@@ -238,5 +281,10 @@ onMounted(async () => {
   }
   catch { error.value = true }
   finally { loading.value = false; eventsLoading.value = false }
+}
+
+onMounted(load)
+watch(() => route.params.slugId, (next, prev) => {
+  if (next && next !== prev) void load()
 })
 </script>

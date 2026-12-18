@@ -8,16 +8,22 @@ use App\Http\Resources\FileResource;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\File;
+use App\Models\Municipality;
 use App\Repositories\Contracts\CanalRepository;
+use App\Services\Calendar\IcsGenerator;
 use App\Services\Canals\CanalClaims;
 use App\Services\Canals\CanalContactVerifier;
 use App\Services\Canals\CanalLogoFinder;
 use App\Services\Notices\NoticeRsvp;
+use App\Services\Tickets\QrCodeGenerator;
 use App\Services\Views\RecentViewRecorder;
 use App\Support\EventTimeframe;
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 class CanalController extends Controller
 {
@@ -38,6 +44,80 @@ class CanalController extends Controller
         }
 
         return response()->json($this->canalRepository->publicIndex());
+    }
+
+    /**
+     * Verejný adresár organizátorov (`/organizatori`) — stránkovaný výpis
+     * s vyhľadávaním, filtrom na zborové oznamy a počtami nadchádzajúcich akcií.
+     */
+    public function directory(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        $municipalitySlug = trim((string) $request->query('municipality_slug', ''));
+        $hasNotices = $request->boolean('has_notices');
+        $perPage = min(max((int) $request->query('per_page', 24), 1), 48);
+        $now = now();
+
+        $query = Canal::query()
+            ->where('status', ModelStatus::Published->value)
+            ->whereNull('merged_into_id')
+            ->with(['municipality:id,shortname,fullname', 'files'])
+            ->withCount([
+                'events as upcoming_events_count' => fn ($q) => $q->regular()
+                    ->where('status', ModelStatus::Published->value)
+                    ->where(fn ($w) => $w->where('end_at', '>=', $now)->orWhere(fn ($s) => $s->whereNull('end_at')->where('start_at', '>=', $now))),
+                'events as notices_count' => fn ($q) => $q->notices()
+                    ->where('status', ModelStatus::Published->value)
+                    ->where('start_at', '>=', $now->copy()->startOfDay()),
+            ]);
+
+        if ($municipalitySlug !== '') {
+            $municipality = Municipality::query()->where('slug', $municipalitySlug)->first();
+            if ($municipality) {
+                $ids = Municipality::cityWithDistrictIds((int) $municipality->id);
+                $query->whereIn('municipality_id', $ids);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        if ($q !== '') {
+            $like = '%'.addcslashes($q, '%_\\').'%';
+            $query->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhereHas('municipality', fn ($m) => $m->where('shortname', 'like', $like)->orWhere('fullname', 'like', $like));
+            });
+        }
+
+        if ($hasNotices) {
+            $query->whereHas('events', fn ($e) => $e->notices()
+                ->where('status', ModelStatus::Published->value)
+                ->where('start_at', '>=', $now->copy()->startOfDay()));
+        }
+
+        $page = $query
+            ->orderByDesc('notices_count')
+            ->orderByDesc('upcoming_events_count')
+            ->orderBy('name')
+            ->paginate($perPage);
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn (Canal $canal) => [
+                'id' => $canal->id,
+                'name' => $canal->name,
+                'slug' => $canal->slug,
+                'municipality_name' => $canal->municipality?->shortname,
+                'image_url' => $canal->primary_image['thumb'] ?? null,
+                'upcoming_events_count' => (int) ($canal->upcoming_events_count ?? 0),
+                'notices_count' => (int) ($canal->notices_count ?? 0),
+            ])->values(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+        ]);
     }
 
     /**
@@ -108,6 +188,48 @@ class CanalController extends Controller
     }
 
     /** Galéria verejného profilu — súbory kanála bez loga z webu. */
+    /** Živý odoberateľný iCal feed (`webcal://`) podujatí a oznamov kanála. */
+    public function calendar(int $id, IcsGenerator $ics): Response
+    {
+        $canal = Canal::query()
+            ->whereIn('status', ModelStatus::publiclyReadableValues())
+            ->findOrFail($id);
+
+        $now = now()->startOfDay();
+        $events = Event::query()
+            ->where('canal_id', $canal->id)
+            ->where('status', ModelStatus::Published->value)
+            ->whereNotNull('start_at')
+            ->where(fn ($w) => $w->where('end_at', '>=', $now)->orWhere(fn ($s) => $s->whereNull('end_at')->where('start_at', '>=', $now)))
+            ->with(['venue.municipality', 'canal'])
+            ->orderBy('start_at')
+            ->limit(200)
+            ->get();
+
+        $filename = Str::slug($canal->name ?: 'kanal-'.$canal->id).'.ics';
+
+        return response($ics->forCanal($canal, $events), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+            'Cache-Control' => 'public, max-age=1800',
+        ]);
+    }
+
+    /** QR kód verejného profilu kanála (napr. na týždennú A4 vývesku). */
+    public function qrSvg(int $id, QrCodeGenerator $qrCodes): Response
+    {
+        $canal = Canal::query()
+            ->whereIn('status', ModelStatus::publiclyReadableValues())
+            ->findOrFail($id);
+
+        $svg = $qrCodes->svgForUrl(PublicUrl::canal($canal));
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
     public function files($id): JsonResponse
     {
         $canal = Canal::query()

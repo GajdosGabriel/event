@@ -192,3 +192,6 @@ $artisan('queue:work', [
     '--max-time' => 50,
     '--tries' => 3,
 ])->everyMinute()->withoutOverlapping();
+
+// Týždenný e-mailový prehľad podujatí pre odoberané mestá — každý štvrtok o 17:00.
+$artisan('app:weekly-digest')->weeklyOn(4, '17:00')->withoutOverlapping();

@@ -14,15 +14,19 @@
 
         <dl>
             @if ($event->start_at)
+                @php
+                    $localStart = \App\Support\EventDateRange::toLocal($event->start_at);
+                    $localEnd = \App\Support\EventDateRange::toLocal($event->end_at);
+                @endphp
                 <dt>{{ __('seo.page.when') }}</dt>
                 <dd>
-                    <time datetime="{{ $event->start_at->format('Y-m-d\TH:i:s') }}">
-                        {{ $event->start_at->translatedFormat('j. F Y, H:i') }}
+                    <time datetime="{{ $localStart->toAtomString() }}">
+                        {{ $localStart->translatedFormat('j. F Y, H:i') }}
                     </time>
-                    @if ($event->end_at)
+                    @if ($localEnd)
                         –
-                        <time datetime="{{ $event->end_at->format('Y-m-d\TH:i:s') }}">
-                            {{ $event->end_at->translatedFormat('j. F Y, H:i') }}
+                        <time datetime="{{ $localEnd->toAtomString() }}">
+                            {{ $localEnd->translatedFormat('j. F Y, H:i') }}
                         </time>
                     @endif
                 </dd>

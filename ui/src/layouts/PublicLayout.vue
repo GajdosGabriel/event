@@ -26,6 +26,15 @@
         </div>
 
         <nav class="flex items-center gap-2 sm:gap-3">
+          <RouterLink
+            v-if="savedEvents.length"
+            to="/ulozene"
+            class="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-300 no-underline ring-1 ring-inset ring-amber-400/30 hover:bg-amber-400/25"
+            title="Uložené podujatia"
+          >
+            <span aria-hidden="true">★</span>
+            <span>{{ savedEvents.length }}</span>
+          </RouterLink>
           <LangSwitcher />
           <NotificationBell />
           <!-- Kým nevieme, kto je prihlásený, nevykresľuje sa ani menu s
@@ -113,8 +122,11 @@
              ďalej kvôli odkazom z vyhľadávača a zo zdieľaní — pätička je to
              miesto, odkiaľ na ne vedie odkaz z celého portálu. -->
         <RouterLink :to="publicArchivePath()" class="text-slate-600 hover:text-slate-900">{{ t('public.seo.archiveHeading') }}</RouterLink>
+        <RouterLink to="/organizatori" class="text-slate-600 hover:text-slate-900">{{ t('nav.canals') }}</RouterLink>
+        <RouterLink to="/miesta" class="text-slate-600 hover:text-slate-900">{{ t('nav.venues') }}</RouterLink>
         <RouterLink to="/osoby" class="text-slate-600 hover:text-slate-900">{{ t('nav.persons') }}</RouterLink>
         <RouterLink to="/pre-organizatorov" class="text-slate-600 hover:text-slate-900">{{ t('nav.forOrganizers') }}</RouterLink>
+        <SendTipButton />
         <RouterLink to="/obchodne-podmienky" class="text-slate-600 hover:text-slate-900">{{ t('legal.terms') }}</RouterLink>
         <RouterLink to="/ochrana-osobnych-udajov" class="text-slate-600 hover:text-slate-900">{{ t('legal.privacy') }}</RouterLink>
         <button v-if="showCookieSettings" type="button" class="text-slate-600 hover:text-slate-900" @click="consentBannerOpen = true">{{ t('cookies.settings') }}</button>
@@ -133,11 +145,14 @@ import AnnouncementBar from '@/components/AnnouncementBar.vue'
 import LangSwitcher from '@/components/LangSwitcher.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
+import SendTipButton from '@/components/SendTipButton.vue'
+import { useSavedEvents } from '@/composables/useSavedEvents'
 import { publicArchivePath } from '@/utils/publicUrl'
 import { analyticsAvailable, consentBannerOpen } from '@/utils/analytics'
 import { useI18n } from '@/i18n'
 
 const auth = useAuthStore()
+const { savedEvents } = useSavedEvents()
 const route = useRoute()
 const { t } = useI18n()
 const showCookieSettings = analyticsAvailable || import.meta.env.DEV

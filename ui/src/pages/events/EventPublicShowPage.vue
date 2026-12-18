@@ -236,6 +236,16 @@
                 <AppIcon name="mapPin" class="h-5 w-5" />
                 {{ t('public.event.navigate') }}
               </a>
+              <button
+                type="button"
+                class="inline-flex h-12 cursor-pointer items-center gap-2 rounded-2xl px-4 text-sm font-semibold ring-1 ring-inset backdrop-blur-sm transition"
+                :class="isSaved(event.id) ? 'bg-amber-400 text-slate-950 ring-amber-300 hover:bg-amber-300' : 'bg-white/10 text-white ring-white/25 hover:bg-white/20'"
+                :aria-pressed="isSaved(event.id)"
+                @click="toggleSaved({ id: event.id, name: event.name, slug: event.slug ?? null, startAt: event.startAt ?? null })"
+              >
+                <span aria-hidden="true">{{ isSaved(event.id) ? '★' : '☆' }}</span>
+                {{ isSaved(event.id) ? 'Uložené' : 'Uložiť' }}
+              </button>
               <span
                 class="inline-flex h-12 items-center gap-2 rounded-2xl px-4 text-sm font-bold"
                 :class="hasPaidPrice ? 'bg-white/10 ring-1 ring-inset ring-white/15' : 'bg-emerald-400 text-emerald-950'"
@@ -531,9 +541,7 @@
                 </svg>
                 {{ t('public.event.place') }}
               </h2>
-              <!-- Nové okno: návštevník si pozrie miesto a nepríde o rozčítané podujatie. -->
               <RouterLink v-if="event.venue?.id" :to="publicVenuePath({ id: event.venue.id })"
-                target="_blank" rel="noopener"
                 class="font-semibold text-slate-900 no-underline hover:text-blue-600">{{ event.venue.name }}</RouterLink>
               <p v-else-if="event.locationName" class="font-semibold text-slate-900">{{ event.locationName }}</p>
               <p v-if="event.venue?.street || event.venue?.postcode" class="mt-0.5 text-sm text-slate-500">
@@ -596,13 +604,12 @@
                 {{ t('public.event.organizer') }}
               </h2>
               <RouterLink :to="publicCanalPath({ id: event.canal.id })"
-                target="_blank" rel="noopener"
                 class="font-semibold text-slate-900 no-underline hover:text-blue-600">{{ event.canal.name }}</RouterLink>
               <ExternalLink v-if="event.canal.website" :href="event.canal.website" target="canal"
                 :target-id="event.canal.id" class="ml-2 text-sm text-blue-600 hover:underline">{{ t('public.web') }}</ExternalLink>
               <!-- Sledovanie organizátora — kto prišiel na jednu akciu, často
                    chce vedieť aj o ďalších. Odhlásenie je v každom e-maile. -->
-              <RemindMeButton :canal-id="event.canal.id" :event-name="event.canal.name" variant="ghost" class="mt-3" />
+              <CanalFollow :canal-id="event.canal.id" :canal-name="event.canal.name" class="mt-3" />
               <!-- Výzva na prevzatie. Detail akcie má oveľa viac návštev než
                    profil kanála, takže organizátor sa o správe dozvie najmä
                    tu. Samotná žiadosť ostáva na profile (CanalClaimBox) —
@@ -722,6 +729,7 @@
 
 <script setup lang="ts">
 import { tagLabel } from '@/utils/tagLabel'
+import CanalFollow from '@/components/CanalFollow.vue'
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
@@ -765,8 +773,10 @@ import { useTilt } from '@/composables/useTilt'
 import { useCountdown } from '@/composables/useCountdown'
 import { useViewBeacon } from '@/composables/useViewBeacon'
 import { rememberCanal } from '@/composables/useRecentViews'
+import { useSavedEvents } from '@/composables/useSavedEvents'
 
 const { t, plural } = useI18n()
+const { isSaved, toggleSaved } = useSavedEvents()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -1315,6 +1325,9 @@ async function load() {
 }
 
 onMounted(load)
+watch(() => route.params.id, (next, prev) => {
+  if (next && next !== prev) void load()
+})
 </script>
 
 <style scoped>

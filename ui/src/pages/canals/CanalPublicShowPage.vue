@@ -47,7 +47,13 @@
           <!-- Main -->
           <div class="min-w-0 space-y-6">
             <!-- Program zboru je prvý: kvôli nemu si domáci stránku otvárajú. -->
-            <CanalProgram v-if="notices.length" :notices="notices" />
+            <CanalProgram
+              v-if="notices.length"
+              :notices="notices"
+              :canal-id="canal.id"
+              :canal-name="canal.name"
+              :canal-url="absoluteUrl(publicCanalPath(canal))"
+            />
 
             <div v-if="canal.body" class="rounded-2xl border border-slate-200 bg-white p-6">
               <div class="prose prose-slate max-w-none leading-relaxed text-slate-700" v-html="bodyHtml" />
@@ -73,26 +79,49 @@
             </div>
 
             <!-- Eventy -->
-            <div v-if="eventsLoading || events.length || !notices.length" class="rounded-2xl border border-slate-200 bg-white p-6">
+            <div v-if="eventsLoading || upcomingEvents.length || pastEvents.length || !notices.length" class="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 class="mb-4 text-base font-semibold text-slate-800">{{ t('public.canal.events') }}</h2>
               <p v-if="eventsLoading" class="text-sm text-slate-500">{{ t('common.loading') }}</p>
-              <p v-else-if="!events.length" class="text-sm text-slate-400">{{ t('public.canal.eventsEmpty') }}</p>
-              <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <EventCard
-                  v-for="ev in eventsPage.items.value"
-                  :key="ev.id"
-                  :id="ev.id"
-                  :slug="ev.slug"
-                  :name="ev.name"
-                  :image-url="ev.imageUrl"
-                  :image-url-large="ev.imageUrlLarge"
-                  :date-label="ev.startAt ? formatDate(ev.startAt) : null"
-                  :start-at="ev.startAt"
-                  :canal-name="canal.name"
-                  :ticket-cta="ev.ticketCta"
-                />
-              </div>
-              <AppPaginator v-if="!eventsLoading" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
+              <p v-else-if="!upcomingEvents.length && !pastEvents.length" class="text-sm text-slate-400">{{ t('public.canal.eventsEmpty') }}</p>
+              <template v-else>
+                <div v-if="upcomingEvents.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <EventCard
+                    v-for="ev in eventsPage.items.value"
+                    :key="ev.id"
+                    :id="ev.id"
+                    :slug="ev.slug"
+                    :name="ev.name"
+                    :image-url="ev.imageUrl"
+                    :image-url-large="ev.imageUrlLarge"
+                    :date-label="ev.startAt ? formatDate(ev.startAt) : null"
+                    :start-at="ev.startAt"
+                    :canal-name="canal.name"
+                    :ticket-cta="ev.ticketCta"
+                  />
+                </div>
+                <p v-else class="text-sm text-slate-400">{{ t('public.canal.eventsEmpty') }}</p>
+                <AppPaginator v-if="upcomingEvents.length" :current-page="eventsPage.page.value" :last-page="eventsPage.lastPage.value" @change="eventsPage.setPage" />
+
+                <details v-if="pastEvents.length" class="mt-6 border-t border-slate-100 pt-4">
+                  <summary class="cursor-pointer text-sm font-medium text-slate-500 hover:text-slate-800">
+                    {{ t('public.seo.archiveHeading') }} ({{ pastEvents.length }})
+                  </summary>
+                  <div class="mt-3 grid grid-cols-1 gap-3 opacity-80 sm:grid-cols-2">
+                    <EventCard
+                      v-for="ev in pastEvents.slice(0, 12)"
+                      :key="ev.id"
+                      :id="ev.id"
+                      :slug="ev.slug"
+                      :name="ev.name"
+                      :image-url="ev.imageUrl"
+                      :image-url-large="ev.imageUrlLarge"
+                      :date-label="ev.startAt ? formatDate(ev.startAt) : null"
+                      :start-at="ev.startAt"
+                      :canal-name="canal.name"
+                    />
+                  </div>
+                </details>
+              </template>
             </div>
 
             <!-- Miesta -->
@@ -101,7 +130,7 @@
               <ul class="grid gap-2">
                 <li v-for="v in venuesPage.items.value" :key="v.id"
                   class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-                  <RouterLink :to="`/venues/${v.id}`"
+                  <RouterLink :to="publicVenuePath(v)"
                     class="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 no-underline hover:text-blue-700">
                     {{ v.name }}
                   </RouterLink>
@@ -116,6 +145,12 @@
             <!-- Sledovanie hore: jediná vec, ktorú tu návštevník môže spraviť
                  „na neskôr" — o nových akciách sa dozvie e-mailom. -->
             <CanalFollow :canal-id="canal.id" :canal-name="canal.name" />
+            <a
+              :href="`webcal://${windowHost}/api/canals/${canal.id}/calendar.ics`"
+              class="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 no-underline transition hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-700"
+            >
+              📅 Odoberať kalendár organizátora
+            </a>
 
             <div v-if="canal.phone || canal.website || canal.contactable" class="rounded-2xl border border-slate-200 bg-white p-5">
               <div class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -147,7 +182,7 @@
               <p class="text-sm text-slate-700">{{ canal.municipality.name }}</p>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div v-if="!canal.claimable" class="rounded-2xl border border-slate-200 bg-white p-5">
               <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('public.canal.organizerSince') }}</div>
               <p class="text-sm text-slate-700">{{ formatDate(canal.createdAt) }}</p>
             </div>
@@ -159,7 +194,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { showCanalPublic, listCanalEvents, type CanalEventItem } from '@/api/canals'
@@ -175,7 +210,7 @@ import EventCard from '@/components/EventCard.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import AppPaginator from '@/components/AppPaginator.vue'
 import { useClientPagination } from '@/composables/useClientPagination'
-import { absoluteUrl, idFromRouteParam, publicCanalPath } from '@/utils/publicUrl'
+import { absoluteUrl, idFromRouteParam, publicCanalPath, publicVenuePath } from '@/utils/publicUrl'
 import { htmlToText } from '@/utils/htmlToText'
 import { useBodyHtml } from '@/composables/useBodyHtml'
 import { useI18n, localeTag } from '@/i18n'
@@ -186,6 +221,7 @@ import { markFollowedSeenLocally } from '@/composables/useFollowedCanals'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const windowHost = window.location.host
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
@@ -204,7 +240,25 @@ const error = ref(false)
 const events = ref<CanalEventItem[]>([])
 const eventsLoading = ref(false)
 const notices = ref<NoticeItem[]>([])
-const eventsPage = useClientPagination(events, 12)
+const upcomingEvents = computed(() => {
+  const now = Date.now()
+  return events.value
+    .filter((ev) => {
+      const refDate = ev.endAt ?? ev.startAt
+      return refDate ? new Date(refDate).getTime() >= now : true
+    })
+    .sort((a, b) => new Date(a.startAt ?? 0).getTime() - new Date(b.startAt ?? 0).getTime())
+})
+const pastEvents = computed(() => {
+  const now = Date.now()
+  return events.value
+    .filter((ev) => {
+      const refDate = ev.endAt ?? ev.startAt
+      return refDate ? new Date(refDate).getTime() < now : false
+    })
+    .sort((a, b) => new Date(b.startAt ?? 0).getTime() - new Date(a.startAt ?? 0).getTime())
+})
+const eventsPage = useClientPagination(upcomingEvents, 12)
 const venuesPage = useClientPagination(computed(() => canal.value?.venuesList ?? []), 10)
 
 function formatDate(d: string) { return new Date(d).toLocaleDateString(localeTag()) }
@@ -238,9 +292,12 @@ useHead(computed(() => {
 
 const viewBeacon = useViewBeacon('canals')
 
-onMounted(async () => {
+async function load() {
   const id = Number(idFromRouteParam(route.params.slugId))
   loading.value = true
+  error.value = false
+  notices.value = []
+  events.value = []
   try {
     canal.value = await showCanalPublic(id)
     viewBeacon.start(canal.value.id)
@@ -253,7 +310,7 @@ onMounted(async () => {
 
     const canonicalPath = publicCanalPath(canal.value)
     if (route.path !== canonicalPath) {
-      router.replace(canonicalPath)
+      router.replace({ path: canonicalPath, query: route.query })
     }
 
     // Program je doplnok — jeho výpadok nesmie zhodiť celý profil.
@@ -268,5 +325,10 @@ onMounted(async () => {
     if ((e as { response?: { status?: number } }).response?.status === 404) forgetCanal(id)
   }
   finally { loading.value = false; eventsLoading.value = false }
+}
+
+onMounted(load)
+watch(() => route.params.slugId, (next, prev) => {
+  if (next && next !== prev) void load()
 })
 </script>

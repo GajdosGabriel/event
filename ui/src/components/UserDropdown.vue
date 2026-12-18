@@ -207,6 +207,9 @@ function rememberCanal(id: number) {
 watch(activeCanalId, (id) => { if (id) rememberCanal(id) }, { immediate: true })
 
 function onCanalClick(id: number) {
+  if (id !== activeCanalId.value) {
+    void auth.setActiveCanal(id)
+  }
   rememberCanal(id)
   open.value = false
 }
