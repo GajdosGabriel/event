@@ -1,0 +1,186 @@
+[
+    {
+        "type": "canal",
+        "id": 2029,
+        "name": "EKG Prešov",
+        "file": "canal-2029.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Hlavn%C3%A1._Evanjelick%C3%A9_kol%C3%A9gium._Pre%C5%A1ov_24_Slovakia_7.jpg",
+            "author": "Ing. Mgr. Jozef Kotulič",
+            "license": "CC BY 4.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2030,
+        "name": "SED Kšinná",
+        "file": "canal-2030.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://sedksinna.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2031,
+        "name": "CBS Slovensko",
+        "file": "canal-2031.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://cbsslovensko.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 2032,
+        "name": "MMpodujatia",
+        "file": "canal-2032.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_-_Trnava_-_Trojicne_namestie_a_mestska_veza_RB01.jpg",
+            "author": "Radovan Bahna",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1183,
+        "name": "Kostol sv. Gregora VII.",
+        "file": "venue-1183.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Roma_-_Chiesa_di_San_Gregorio_VII.jpg",
+            "author": "CRISCRI7",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1185,
+        "name": "Salónik na prvom nástupišti",
+        "file": "venue-1185.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Bratislava_hlavn%C3%A1_stanica_v_noci.JPG",
+            "author": "Pudelek (Marcin Szala)",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1186,
+        "name": "Komunitný dom",
+        "file": "venue-1186.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.cenacolo.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1187,
+        "name": "Hotel Klar",
+        "file": "venue-1187.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://klar.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1188,
+        "name": "Kultúrny dom",
+        "file": "venue-1188.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://polanovce.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1189,
+        "name": "kultúrny dom",
+        "file": "venue-1189.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.bijacovce.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1190,
+        "name": "Kultúrny dom",
+        "file": "venue-1190.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.grancpetrovce.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1191,
+        "name": "Železničná stanica Košice",
+        "file": "venue-1191.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_Railway_Station.jpg",
+            "author": "RickRichards",
+            "license": "CC BY-SA 4.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1192,
+        "name": "Stredná odborná škola Hnúšťa, elokované pracovisko",
+        "file": "venue-1192.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Tisovec,_evangelick%C3%BD_kostel_02.jpg",
+            "author": "Daniel Baránek",
+            "license": "CC BY-SA 3.0"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1193,
+        "name": "Kultúrny dom",
+        "file": "venue-1193.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.zitna-radisa.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1194,
+        "name": "Severná veža",
+        "file": "venue-1194.webp",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://towersevernaveza.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1195,
+        "name": "Kostol sv. Kríža",
+        "file": "venue-1195.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://devin.fara.sk"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1196,
+        "name": "Kostol svätého Františka z Assisi (Karlova Ves)",
+        "file": "venue-1196.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_Bratislava_961.jpg",
+            "author": "Jozef Kotulič",
+            "license": "CC BY 2.5"
+        }
+    }
+]
