@@ -1,0 +1,102 @@
+[
+    {
+        "type": "canal",
+        "id": 1607,
+        "name": "Kongregácia pre inštitúty zasväteného života a spoločnosti apoštolského života",
+        "file": "canal-1607.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.vitaconsacrata.va"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1601,
+        "name": "Kongregácia misionárov najsätejšieho srdca Ježišovho",
+        "file": "canal-1601.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.misionari.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1599,
+        "name": "Dekanát Teologickej fakulty",
+        "file": "canal-1599.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.tf.ku.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1598,
+        "name": "Rímskokatolícka farosť Ladice",
+        "file": "canal-1598.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ladice.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1590,
+        "name": "Spoločenstvo sv. Zdislavy",
+        "file": "canal-1590.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://farnostzvolenzapad.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1589,
+        "name": "Farnosť Povýšenia Svätého Kríža",
+        "file": "canal-1589.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://daliborko.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1588,
+        "name": "Bratislavskí roveri",
+        "file": "canal-1588.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://skaut.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1580,
+        "name": "Godzone Academy",
+        "file": "canal-1580.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.godzoneacademy.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1579,
+        "name": "ECAV Nitra",
+        "file": "canal-1579.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ecavnr.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1578,
+        "name": "Ekumenická rada cirkví v Slovenskej republike",
+        "file": "canal-1578.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ekumena.sk"
+        }
+    }
+]
