@@ -1,0 +1,208 @@
+[
+    {
+        "type": "canal",
+        "id": 1988,
+        "name": "sestry Najsv. Spasiteľa",
+        "file": "canal-1988.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Hlavn%C3%A9_Namestie_(35096533142).jpg",
+            "author": "Rob Hurson",
+            "license": "CC BY-SA 2.0"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1654,
+        "name": "Katedra aplikovanej edukológie",
+        "file": "canal-1654.webp",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.unipo.sk/greckokatolicka-teologicka-fakulta"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1653,
+        "name": "Katedra žurnalistiky Filizofickej fakulty Katolíckej univerzity v Ružomberku",
+        "file": "canal-1653.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.ku.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1650,
+        "name": "CZ ECAV Tornaľa",
+        "file": "canal-1650.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://tornala.ecav.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1647,
+        "name": "Miesto prijatia pre rodiny Rodinkovo",
+        "file": "canal-1647.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.rodinkovo.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1644,
+        "name": "UPF Slovensko",
+        "file": "canal-1644.jpg",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Friedenspalast_Den_Haag.jpg",
+            "author": "Thomas Wolf",
+            "license": "CC BY-SA 3.0 de"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1641,
+        "name": "Spoločenstvo evanjelickej mládeže",
+        "file": "canal-1641.png",
+        "meta": {
+            "origin": "wikimedia",
+            "page": "https://commons.wikimedia.org/wiki/File:Kosice_logo.png",
+            "author": "Mesto Košice",
+            "license": "Public domain"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1633,
+        "name": "Komisia sociálnych vecí Komisia biskupských konferencií Európskej únie (COMECE)",
+        "file": "canal-1633.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.comece.eu"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1632,
+        "name": "Farnosť Trnavá Hora",
+        "file": "canal-1632.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://farath.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1631,
+        "name": "Slovenské evanjelizačné stredisko",
+        "file": "canal-1631.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://evs.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1623,
+        "name": "Rooseveltova nemocnica",
+        "file": "canal-1623.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.fnspfdr.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1622,
+        "name": "Združenie katolíckych vodkýň a skautov Európy na Slovensku",
+        "file": "canal-1622.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://skauti-europy.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1621,
+        "name": "Kúpele Nimnica, a.s",
+        "file": "canal-1621.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.kupelenimnica.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1619,
+        "name": "Spoločenstvo Klasy",
+        "file": "canal-1619.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://sites.google.com/view/klasyweb"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1616,
+        "name": "Dom modlitby Lorinčík",
+        "file": "canal-1616.png",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://lorincik.bosikarmelitani.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1614,
+        "name": "Františkáni z Trstenej",
+        "file": "canal-1614.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://frantiskani.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1611,
+        "name": "Arcidiecézny synodálny tím Bratislavskej arcidiecézy",
+        "file": "canal-1611.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.abuba.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1610,
+        "name": "Cirkevné gymnázium Štefana Mišíka",
+        "file": "canal-1610.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.gymmisika.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1605,
+        "name": "Arcidiecézne centrum mládeže",
+        "file": "canal-1605.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.mladezba.sk"
+        }
+    },
+    {
+        "type": "canal",
+        "id": 1597,
+        "name": "Ústredie Slovenského skautingu",
+        "file": "canal-1597.jpg",
+        "meta": {
+            "origin": "official_web",
+            "page": "https://www.skauting.sk"
+        }
+    }
+]
