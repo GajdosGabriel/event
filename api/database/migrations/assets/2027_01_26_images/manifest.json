@@ -1,0 +1,22 @@
+[
+    {
+        "type": "canal",
+        "id": 2033,
+        "name": "Farnosť Šarišské Dravce",
+        "file": "canal-2033.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "page": "https://commons.wikimedia.org/wiki/File:Slovakia_Sarisske_Dravce.JPG"
+        }
+    },
+    {
+        "type": "venue",
+        "id": 1197,
+        "name": "Kostol sv. Kataríny Alexandrijskej",
+        "file": "venue-1197.jpg",
+        "meta": {
+            "origin": "wikimedia_commons",
+            "page": "https://commons.wikimedia.org/wiki/File:SarisskeDravce13Slovakia19.JPG"
+        }
+    }
+]
