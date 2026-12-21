@@ -207,4 +207,29 @@ class NoticeSourcesTest extends TestCase
             ->assertJsonPath('data.0.canal.id', $canal->id)
             ->assertJsonPath('data.0.hasSource', true);
     }
+
+    public function test_sources_are_ordered_newest_first(): void
+    {
+        $this->actingAsSuperAdmin();
+        $alpha = Canal::factory()->active()->create(['name' => 'Alfa Organizácia']);
+        $zeta = Canal::factory()->active()->create(['name' => 'Zeta Organizácia']);
+
+        $older = NoticeSource::query()->create([
+            'canal_id' => $alpha->id,
+            'url' => 'https://alfa.example/oznamy',
+            'created_at' => now()->subDays(2),
+            'updated_at' => now()->subDays(2),
+        ]);
+        $newer = NoticeSource::query()->create([
+            'canal_id' => $zeta->id,
+            'url' => 'https://zeta.example/oznamy',
+            'created_at' => now()->subHour(),
+            'updated_at' => now()->subHour(),
+        ]);
+
+        $this->getJson('/api/admin/notice-sources')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $newer->id)
+            ->assertJsonPath('data.1.id', $older->id);
+    }
 }

@@ -29,9 +29,12 @@ class NoticeSourceController extends Controller
 {
     public function index(): JsonResponse
     {
-        $sources = NoticeSource::query()->with('canal:id,name,slug')->get()
+        $sources = NoticeSource::query()
+            ->with('canal:id,name,slug')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
             ->filter(fn (NoticeSource $source) => $source->canal !== null)
-            ->sortBy(fn (NoticeSource $source) => Str::ascii(mb_strtolower($source->canal->name)))
             ->values();
 
         $canalIds = $sources->pluck('canal_id')->unique()->values();
@@ -274,6 +277,7 @@ class NoticeSourceController extends Controller
             'auto' => (bool) $source->auto,
             'approvedAt' => $source->approved_at?->toIso8601String(),
             'pausedAt' => $source->paused_at?->toIso8601String(),
+            'createdAt' => $source->created_at?->toIso8601String(),
             'pending' => count($source->draft['items'] ?? []),
             'upcomingNotices' => $notices,
             'loadedAt' => $source->loaded_at?->toIso8601String(),

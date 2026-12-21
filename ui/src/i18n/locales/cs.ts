@@ -3080,6 +3080,7 @@ const cs: Messages = {
     colUsage: 'Spotřeba AI',
     published: 'Zveřejněná nadcházející: {n}',
     loadedAt: 'Načteno {date}',
+    addedAt: 'Přidáno {date}',
     never: 'Zatím nenačteno aplikací',
     changeEvery: 'Změna webu: zhruba jednou za {n} d.',
     changeUnknown: 'Frekvence změn se ještě zjišťuje',

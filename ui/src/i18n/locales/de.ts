@@ -3081,6 +3081,7 @@ const de: Messages = {
     colUsage: 'KI-Verbrauch',
     published: 'Veröffentlicht, bevorstehend: {n}',
     loadedAt: 'Geladen {date}',
+    addedAt: 'Hinzugefügt {date}',
     never: 'Noch nicht von der App geladen',
     changeEvery: 'Seite ändert sich etwa alle {n} Tage',
     changeUnknown: 'Änderungshäufigkeit noch unbekannt',

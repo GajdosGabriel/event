@@ -3081,6 +3081,7 @@ const en: Messages = {
     colUsage: 'AI usage',
     published: 'Published upcoming: {n}',
     loadedAt: 'Loaded {date}',
+    addedAt: 'Added {date}',
     never: 'Not loaded by the app yet',
     changeEvery: 'Site changes roughly every {n} days',
     changeUnknown: 'Change frequency not known yet',

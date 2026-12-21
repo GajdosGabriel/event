@@ -11,6 +11,7 @@ export interface NoticeSource {
   auto: boolean
   approvedAt: string | null
   pausedAt: string | null
+  createdAt: string | null
   /** Počet položiek čakajúcich na schválenie. */
   pending: number
   upcomingNotices: number

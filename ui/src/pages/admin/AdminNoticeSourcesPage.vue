@@ -104,6 +104,7 @@
                 <span v-if="source.pausedAt" class="mb-1 inline-block rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">{{ t('noticeSources.paused') }}</span>
                 <span v-else-if="!source.approvedAt" class="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{{ t('noticeSources.awaitingApproval') }}</span>
                 <RouterLink :to="`/organizatori/${source.canal.id}`" class="block hover:underline">{{ t('noticeSources.published', { n: source.upcomingNotices }) }}</RouterLink>
+                <span v-if="source.createdAt" class="block text-xs">{{ t('noticeSources.addedAt', { date: formatDate(source.createdAt) }) }}</span>
                 <span class="block text-xs">{{ source.loadedAt ? t('noticeSources.loadedAt', { date: formatDate(source.loadedAt) }) : t('noticeSources.never') }}</span>
                 <span class="block text-xs">{{ source.estimatedIntervalDays ? t('noticeSources.changeEvery', { n: source.estimatedIntervalDays }) : t('noticeSources.changeUnknown') }}</span>
                 <span v-if="source.lastChangedAt" class="block text-xs">{{ t('noticeSources.changedAt', { date: formatDate(source.lastChangedAt) }) }}</span>

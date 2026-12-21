@@ -3187,6 +3187,7 @@ const sk = {
     colState: 'Stav',
     colUsage: 'Spotreba AI',
     published: 'Zverejnené nadchádzajúce: {n}',
+    addedAt: 'Pridané {date}',
     loadedAt: 'Načítané {date}',
     never: 'Zatiaľ nenačítané aplikáciou',
     changeEvery: 'Zmena webu: zhruba raz za {n} d.',
