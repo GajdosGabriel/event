@@ -44,9 +44,20 @@ export function useSavedEvents() {
     return true
   }
 
+  function removePast(nowMs: number = Date.now()): number {
+    const before = savedEvents.value.length
+    savedEvents.value = savedEvents.value.filter((item) => {
+      if (!item.startAt) return true
+      return new Date(item.startAt).getTime() >= nowMs
+    })
+    persist()
+    return before - savedEvents.value.length
+  }
+
   return {
     savedEvents,
     isSaved,
     toggleSaved,
+    removePast,
   }
 }

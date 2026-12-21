@@ -16,8 +16,18 @@
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 rounded-lg border border-green-300 bg-white px-3 py-2 text-xs font-semibold text-green-800 no-underline hover:bg-green-100"
         >
-          💬 Pozvať cez WhatsApp
+          {{ t('tickets.request.whatsappInvite') }}
         </a>
+        <a
+          v-if="navigateUrl"
+          :href="navigateUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-green-300 bg-white px-3 py-2 text-xs font-semibold text-green-800 no-underline hover:bg-green-100"
+        >
+          {{ t('public.event.navigate') }}
+        </a>
+        <AddToCalendarButton v-if="calendarLinks" :links="calendarLinks" class="ml-1" />
       </div>
     </div>
 
@@ -213,7 +223,8 @@ import { fmtDayTimeRange } from '@/utils/dateFormat'
 import { formatPrice } from '@/utils/money'
 import FormField from '@/components/FormField.vue'
 import QuestionnaireFields from '@/components/QuestionnaireFields.vue'
-import type { AnswerMap, QuestionItem, TicketItem, TicketTypeItem } from '@/types'
+import AddToCalendarButton from '@/components/AddToCalendarButton.vue'
+import type { AnswerMap, CalendarLinks, QuestionItem, TicketItem, TicketTypeItem } from '@/types'
 
 const props = defineProps<{
   eventId: number
@@ -227,6 +238,10 @@ const props = defineProps<{
   wide?: boolean
   /** Dotazník, ak ho stránka už načítala (kvôli cene v hlavičke); inak si ho formulár načíta sám. */
   questions?: QuestionItem[]
+  /** Odkazy na kalendár pre obrazovku úspešnej rezervácie. */
+  calendarLinks?: CalendarLinks | null
+  /** Odkaz na navigáciu pre obrazovku úspešnej rezervácie. */
+  navigateUrl?: string | null
 }>()
 
 const emit = defineEmits<{ changed: [] }>()
@@ -502,13 +517,15 @@ function removeSeat(type: TicketTypeItem, index: number) {
 
 const totalSeats = computed(() => Object.values(quantities).reduce((a, b) => a + (b || 0), 0))
 
-// Široký formulár (rezervácia s dotazníkom) s jediným typom lístka má miesto
-// vybrané hneď — vlastné tlačidlo „Rezervovať“ by len zdvojovalo to v bočnom paneli.
+// Formulár s jediným typom lístka má miesto vybrané hneď, keď ide o široký
+// formulár s dotazníkom alebo o jediný bezplatný typ — bez klikania navyše.
 watch(
   () => [props.wide, orderableTypes.value.length],
   () => {
     const only = orderableTypes.value.length === 1 ? orderableTypes.value[0] : null
-    if (props.wide && only && totalSeats.value === 0 && orderable(only)) activate(only)
+    if (only && totalSeats.value === 0 && orderable(only) && (props.wide || (!only.priceAmount && !hasPricedQuestionnaire(only)))) {
+      activate(only)
+    }
   },
   { immediate: true },
 )

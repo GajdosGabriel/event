@@ -52,15 +52,29 @@
                 </h3>
               </div>
 
-              <!-- Kúpiť / rezervovať lístok — vpravo hore, nad roztiahnutým odkazom. -->
-              <EventTicketCta
-                v-if="showTicketCta && event.ticketCta"
-                :cta="event.ticketCta"
-                :to="`${publicEventPath(event)}#registracia`"
-                :event-name="event.name"
-                compact-on-mobile
-                class="relative z-10"
-              />
+              <!-- Kúpiť / rezervovať lístok a rýchle uloženie — nad roztiahnutým odkazom. -->
+              <div class="relative z-10 flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  class="flex h-8 w-8 items-center justify-center rounded-lg border text-sm transition"
+                  :class="isSaved(event.id)
+                    ? 'border-amber-300 bg-amber-100 text-amber-700 hover:bg-amber-200'
+                    : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-amber-600'"
+                  :title="isSaved(event.id) ? t('public.saved.saved') : t('public.saved.save')"
+                  :aria-label="isSaved(event.id) ? t('public.saved.saved') : t('public.saved.save')"
+                  :aria-pressed="isSaved(event.id)"
+                  @click="toggleSaved({ id: event.id, name: event.name, slug: event.slug ?? null, startAt: event.startAt ?? null })"
+                >
+                  <span aria-hidden="true">{{ isSaved(event.id) ? '★' : '☆' }}</span>
+                </button>
+                <EventTicketCta
+                  v-if="showTicketCta && event.ticketCta"
+                  :cta="event.ticketCta"
+                  :to="`${publicEventPath(event)}#registracia`"
+                  :event-name="event.name"
+                  compact-on-mobile
+                />
+              </div>
             </div>
 
             <p v-if="place(event) || event.canalName" class="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
@@ -93,8 +107,10 @@ import { dayName, fmtAgendaTime, fmtDate, relativeDayName } from '@/utils/dateFo
 import { publicEventPath } from '@/utils/publicUrl'
 import { htmlToText, stripLeadingTitle } from '@/utils/htmlToText'
 import { useI18n } from '@/i18n'
+import { useSavedEvents } from '@/composables/useSavedEvents'
 
 const { t } = useI18n()
+const { isSaved, toggleSaved } = useSavedEvents()
 
 const props = withDefaults(defineProps<{ events: EventItem[]; showTicketCta?: boolean }>(), {
   showTicketCta: true,

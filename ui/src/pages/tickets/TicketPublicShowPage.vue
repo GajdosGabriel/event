@@ -13,9 +13,41 @@
         </p>
         <h1 class="mt-1 text-2xl font-bold">{{ ticket.event?.name }}</h1>
         <p v-if="ticket.event?.dateRangeLabel" class="mt-1 text-sm text-blue-100">{{ ticket.event.dateRangeLabel }}</p>
+        <p v-if="placeLabel" class="mt-1 text-sm text-blue-100">{{ placeLabel }}</p>
       </div>
 
       <div class="space-y-4 p-6">
+        <!-- Rýchle akcie na cestu: navigácia, MHD, kalendár a tlač/offline záloha -->
+        <div v-if="ticket.event" class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4 print:hidden">
+          <a
+            v-if="mapCoords"
+            :href="googleMapsDirectionsUrl(mapCoords.lat, mapCoords.lng)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 no-underline hover:bg-slate-50"
+          >
+            {{ t('public.event.navigate') }}
+          </a>
+          <a
+            v-if="mapCoords"
+            :href="googleMapsTransitUrl(mapCoords.lat, mapCoords.lng)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 no-underline hover:bg-slate-50"
+          >
+            {{ t('public.event.transit') }}
+          </a>
+          <a
+            v-if="showImhd"
+            href="https://imhd.sk/ba/planovac-cesty"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 no-underline hover:bg-slate-50"
+          >
+            imhd.sk ↗
+          </a>
+          <AddToCalendarButton v-if="ticket.event.calendarLinks" :links="ticket.event.calendarLinks" class="ml-auto" />
+        </div>
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('public.ticket.holder') }}</p>
@@ -80,10 +112,27 @@
           <div v-else class="flex flex-col items-center gap-2">
             <img :src="admission.qrUrl" :alt="t('public.ticket.qrAlt', { n: i + 1 })" class="h-48 w-48"
               :class="{ 'opacity-30 grayscale': admission.isCheckedIn || admission.status === 'cancelled' }" />
+            <a
+              v-if="!admission.isCheckedIn && admission.status !== 'cancelled'"
+              :href="admission.qrUrl"
+              :download="`vstupenka-${i + 1}.png`"
+              class="text-xs font-medium text-blue-600 hover:underline print:hidden"
+            >
+              {{ t('public.ticket.saveQr') }}
+            </a>
           </div>
         </div>
 
-        <p v-if="!ticket.awaitsPayment" class="text-center text-xs text-slate-400">{{ t('public.ticket.qrHint') }}</p>
+        <div v-if="!ticket.awaitsPayment" class="flex flex-col items-center gap-1.5">
+          <p class="text-center text-xs text-slate-400">{{ t('public.ticket.qrHint') }}</p>
+          <button
+            type="button"
+            class="text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline print:hidden"
+            @click="printTicket"
+          >
+            {{ t('public.ticket.print') }}
+          </button>
+        </div>
 
         <!-- Dotazník (strava, ubytovanie…) — účastník si ho môže do uzávierky upraviť. -->
         <TicketAnswersPanel
@@ -106,9 +155,11 @@ import { showTicket, updateTicketAnswers } from '@/api/tickets'
 import { publicQuestionnaire } from '@/api/questionnaire'
 import TicketAnswersPanel from '@/components/TicketAnswersPanel.vue'
 import PaymentInstructions from '@/components/PaymentInstructions.vue'
+import AddToCalendarButton from '@/components/AddToCalendarButton.vue'
 import { seatName } from '@/utils/userDisplay'
 import type { QuestionItem, TicketItem } from '@/types'
 import { formatPrice } from '@/utils/money'
+import { eventMapCoords, googleMapsDirectionsUrl, googleMapsTransitUrl, isBratislavaArea } from '@/utils/geo'
 import { useI18n, localeTag } from '@/i18n'
 
 const { t } = useI18n()
@@ -117,6 +168,21 @@ const ticket = ref<TicketItem | null>(null)
 const loading = ref(false)
 const error = ref(false)
 const questions = ref<QuestionItem[]>([])
+
+const mapCoords = computed(() => eventMapCoords(ticket.value?.event))
+const showImhd = computed(() => isBratislavaArea(ticket.value?.event))
+const placeLabel = computed(() => {
+  const e = ticket.value?.event
+  if (!e) return ''
+  const place = e.venue?.name ?? e.locationName ?? null
+  const street = e.venue?.street ?? e.street ?? null
+  const town = e.municipality?.name ?? null
+  return [place, street, town].filter(Boolean).join(', ')
+})
+
+function printTicket() {
+  window.print()
+}
 
 const statusClass = computed(() => {
   switch (ticket.value?.status) {

@@ -46,7 +46,7 @@ class TicketController extends Controller
         }
 
         $ticket = $this->ticketRepository->issueForEvent($event, $properties);
-        $ticket->load(['event', 'admissions.ticketType', ...Questionnaire::TICKET_RELATIONS]);
+        $ticket->load(['event.venue', 'event.municipality', 'admissions.ticketType', ...Questionnaire::TICKET_RELATIONS]);
 
         // Najprv označíme cudzie vstupenky ako „čaká na potvrdenie" a pošleme
         // účastníkom žiadosti — až potom e-mail objednávateľovi, aby jeho lístok
@@ -102,7 +102,7 @@ class TicketController extends Controller
             abort(404);
         }
 
-        $ticket->load(['event', 'admissions.ticketType', ...Questionnaire::TICKET_RELATIONS]);
+        $ticket->load(['event.venue', 'event.municipality', 'admissions.ticketType', ...Questionnaire::TICKET_RELATIONS]);
 
         return response()->json(new TicketResource($ticket));
     }

@@ -228,13 +228,22 @@
               </button>
               <a
                 v-if="mapCoords"
-                :href="`https://www.google.com/maps/dir/?api=1&destination=${mapCoords.lat},${mapCoords.lng}`"
+                :href="googleMapsDirectionsUrl(mapCoords.lat, mapCoords.lng)"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex h-12 items-center gap-2 rounded-2xl bg-white/10 px-5 text-base font-semibold text-white no-underline ring-1 ring-inset ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
               >
                 <AppIcon name="mapPin" class="h-5 w-5" />
                 {{ t('public.event.navigate') }}
+              </a>
+              <a
+                v-if="mapCoords"
+                :href="googleMapsTransitUrl(mapCoords.lat, mapCoords.lng)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-12 items-center gap-2 rounded-2xl bg-white/10 px-4 text-sm font-semibold text-white no-underline ring-1 ring-inset ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
+              >
+                {{ t('public.event.transit') }}
               </a>
               <button
                 type="button"
@@ -244,7 +253,7 @@
                 @click="toggleSaved({ id: event.id, name: event.name, slug: event.slug ?? null, startAt: event.startAt ?? null })"
               >
                 <span aria-hidden="true">{{ isSaved(event.id) ? '★' : '☆' }}</span>
-                {{ isSaved(event.id) ? 'Uložené' : 'Uložiť' }}
+                {{ isSaved(event.id) ? t('public.saved.saved') : t('public.saved.save') }}
               </button>
               <span
                 class="inline-flex h-12 items-center gap-2 rounded-2xl px-4 text-sm font-bold"
@@ -379,6 +388,8 @@
                 :end-at="event.endAt"
                 :viewer-registered="viewerRegistered"
                 :questions="questions"
+                :calendar-links="event.calendarLinks"
+                :navigate-url="navigateUrl"
                 wide
                 @changed="onRegistrationChanged"
               />
@@ -442,9 +453,18 @@
                   target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"
                 >{{ t('public.event.openInMaps') }}</a>
                 <a
-                  :href="`https://www.google.com/maps/dir/?api=1&destination=${mapCoords.lat},${mapCoords.lng}`"
+                  :href="googleMapsDirectionsUrl(mapCoords.lat, mapCoords.lng)"
                   target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"
                 >{{ t('public.event.navigate') }}</a>
+                <a
+                  :href="googleMapsTransitUrl(mapCoords.lat, mapCoords.lng)"
+                  target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"
+                >{{ t('public.event.transit') }}</a>
+                <a
+                  v-if="showImhd"
+                  href="https://imhd.sk/ba/planovac-cesty"
+                  target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"
+                >imhd.sk ↗</a>
               </div>
             </details>
           </div>
@@ -525,6 +545,8 @@
                 :end-at="event.endAt"
                 :viewer-registered="viewerRegistered"
                 :questions="questions"
+                :calendar-links="event.calendarLinks"
+                :navigate-url="navigateUrl"
                 @changed="onRegistrationChanged"
               />
             </section>
@@ -774,6 +796,7 @@ import { useCountdown } from '@/composables/useCountdown'
 import { useViewBeacon } from '@/composables/useViewBeacon'
 import { rememberCanal } from '@/composables/useRecentViews'
 import { useSavedEvents } from '@/composables/useSavedEvents'
+import { eventMapCoords, googleMapsDirectionsUrl, googleMapsTransitUrl, isBratislavaArea } from '@/utils/geo'
 
 const { t, plural } = useI18n()
 const { isSaved, toggleSaved } = useSavedEvents()
@@ -1111,26 +1134,9 @@ const venueOpeningHours = computed(() => {
     .map(([day, hours]) => ({ day: weekdayLabel(day), hours: hours as string }))
 })
 
-// Use event's own coords first, fall back to venue coords
-// Zástupný stred Slovenska (NationwideCoordinates) je „poloha neznáma" — online
-// podujatie ani zberné „Celé Slovensko" nemajú čo ukazovať na mape.
-const isPlaceholderCoords = (lat: number, lng: number) =>
-  Math.abs(lat - 48.7411522) < 1e-6 && Math.abs(lng - 19.4528646) < 1e-6
-
-const mapCoords = computed(() => {
-  const ev = event.value
-  if (!ev) return null
-  const candidates = [
-    [ev.latitude, ev.longitude],
-    [ev.venue?.latitude, ev.venue?.longitude],
-  ]
-  for (const [rawLat, rawLng] of candidates) {
-    const lat = rawLat ? parseFloat(String(rawLat)) : NaN
-    const lng = rawLng ? parseFloat(String(rawLng)) : NaN
-    if (lat && lng && !isPlaceholderCoords(lat, lng)) return { lat, lng }
-  }
-  return null
-})
+const mapCoords = computed(() => eventMapCoords(event.value))
+const navigateUrl = computed(() => (mapCoords.value ? googleMapsDirectionsUrl(mapCoords.value.lat, mapCoords.value.lng) : null))
+const showImhd = computed(() => isBratislavaArea(event.value))
 
 const mapUrl = computed(() => {
   if (!mapCoords.value) return ''

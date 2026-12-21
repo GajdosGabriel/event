@@ -21,7 +21,8 @@
  * zmaže pri aktivácii.
  */
 
-const CACHE = 'event-shell-v3'
+const CACHE = 'event-shell-v4'
+const QR_CACHE = 'event-qr-v1'
 const SHELL = ['/', '/index.html', '/favicon.svg', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
@@ -39,7 +40,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== QR_CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
 })
@@ -52,6 +53,22 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
 
   if (url.origin !== self.location.origin) return
+
+  // QR kód vstupenky: najprv sieť, pri výpadku signálu pri vchode vrátiť z cache.
+  if (/^\/api\/admissions\/[^/]+\/qr$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(QR_CACHE).then((cache) => cache.put(request, copy)).catch(() => {})
+          }
+          return response
+        })
+        .catch(() => caches.match(request).then((cached) => cached ?? Response.error())),
+    )
+    return
+  }
 
   // Backend a nahraté súbory idú vždy na sieť.
   if (/^\/(api|sanctum|storage|build)\//.test(url.pathname)) return

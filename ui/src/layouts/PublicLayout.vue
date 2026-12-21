@@ -30,7 +30,7 @@
             v-if="savedEvents.length"
             to="/ulozene"
             class="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-300 no-underline ring-1 ring-inset ring-amber-400/30 hover:bg-amber-400/25"
-            title="Uložené podujatia"
+            :title="t('public.saved.title')"
           >
             <span aria-hidden="true">★</span>
             <span>{{ savedEvents.length }}</span>

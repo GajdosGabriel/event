@@ -14,4 +14,3 @@ zoznamy bez blikania a s rozlíšeným prázdnym stavom, centrum notifikácií.
   opakovaný sken a odkaz pre dobrovoľníkov sú overené v emulácii. Kameru
   (povolenie, zaostrenie, sken z displeja) treba vyskúšať na skutočnom
   telefóne — iOS Safari aj Android Chrome — pred prvou akciou.
-- `ui/src/components/TagPicker.vue` sa nikde nepoužíva.
