@@ -59,7 +59,7 @@
           <RouterLink
             :to="publicCanalPath({ id: ev.canal.id, slug: ev.canal.slug })"
             :title="ev.canal.name"
-            class="truncate text-slate-500 no-underline hover:text-blue-700 hover:underline"
+            class="grow truncate text-slate-500 no-underline hover:text-blue-700 hover:underline"
           >{{ ev.canal.name }}</RouterLink>
           <button
             v-if="!ev.canal.following"
