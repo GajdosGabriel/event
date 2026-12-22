@@ -50,6 +50,7 @@ function mapVenue(raw: Record<string, unknown>): VenueItem {
     latitude: (raw['latitude'] as number) ?? null,
     longitude: (raw['longitude'] as number) ?? null,
     coordinatesSource: (raw['coordinates_source'] as VenueItem['coordinatesSource']) ?? null,
+    transitInfo: (raw['transit_info'] as VenueItem['transitInfo']) ?? null,
     capacity: (raw['capacity'] as number) ?? null,
     openingHours: (raw['opening_hours'] as string) ?? null,
     category: (raw['category'] as string) ?? null,

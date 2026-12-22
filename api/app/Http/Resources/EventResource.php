@@ -201,6 +201,7 @@ class EventResource extends JsonResource
             'phone' => $venue->phone,
             'website' => $venue->website,
             'opening_hours' => $venue->opening_hours,
+            'transit_info' => $venue->transit_info,
         ] : null;
     }
 

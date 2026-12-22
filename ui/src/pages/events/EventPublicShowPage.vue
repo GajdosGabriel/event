@@ -615,6 +615,11 @@
                   class="pointer-events-none block"
                 />
               </a>
+              <VenueTransitInfo
+                :info="event.venue?.transitInfo"
+                :lat="mapCoords?.lat ?? event.venue?.latitude"
+                :lng="mapCoords?.lng ?? event.venue?.longitude"
+              />
             </section>
 
             <!-- Organizátor -->
@@ -769,6 +774,7 @@ import ContactButton from '@/components/ContactButton.vue'
 import RemindMeButton from '@/components/RemindMeButton.vue'
 import EventQuestions from '@/components/EventQuestions.vue'
 import EventPeople from '@/components/persons/EventPeople.vue'
+import VenueTransitInfo from '@/components/VenueTransitInfo.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import TicketRequestForm from '@/components/TicketRequestForm.vue'
 import ShareButtons from '@/components/ShareButtons.vue'

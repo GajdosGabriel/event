@@ -10,6 +10,7 @@
 
 ## Backend (`api/`)
 
+- Lokálne migrácie spúšťaj automaticky: po vytvorení novej migrácie alebo po `git pull` vždy spusti v `api/` príkaz `php artisan migrate --force` (a skontroluj, že žiadna migrácia neostala v stave `Pending`).
 - Testy bežia na MySQL `event-test`, celá suite ~10 min — púšťaj cielene.
   Ak DB chýba, povedz to, nemaskuj pád.
 - Permission middleware a policy sú vrstvené zámerne — neodstraňuj jedno

@@ -7,6 +7,7 @@ use App\Enums\ModelStatus;
 use App\Rules\PhoneNumber;
 use App\Rules\Postcode;
 use App\Rules\WebsiteUrl;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class VenueStoreRequest extends FormRequest
     }
 
     /**
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -52,6 +53,9 @@ class VenueStoreRequest extends FormRequest
             'coordinates_source' => ['nullable', 'string', Rule::in(['venue', 'address', 'ai', 'municipality', 'manual'])],
             'capacity' => 'nullable|integer|min:0|max:1000000',
             'opening_hours' => 'nullable|array',
+            'transit_info' => 'nullable|array',
+            'transit_info.note' => 'nullable|string|max:1000',
+            'transit_info.parking_note' => 'nullable|string|max:500',
             'category' => 'nullable|string|max:100',
             'status' => ['nullable', 'string', Rule::in($allowedStatuses)],
             'files' => ['sometimes', 'array'],

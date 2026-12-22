@@ -62,6 +62,11 @@
                   {{ t('public.venue.openInMaps') }}
                   <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6m0 0v6m0-6L10 14"/></svg>
                 </a>
+                <VenueTransitInfo
+                  :info="venue.transitInfo"
+                  :lat="venue.latitude"
+                  :lng="venue.longitude"
+                />
               </div>
             </div>
 
@@ -177,6 +182,7 @@ import ImageGallery from '@/components/ImageGallery.vue'
 import ContactButton from '@/components/ContactButton.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import EventCard from '@/components/EventCard.vue'
+import VenueTransitInfo from '@/components/VenueTransitInfo.vue'
 import AppPaginator from '@/components/AppPaginator.vue'
 import { useClientPagination } from '@/composables/useClientPagination'
 import { absoluteUrl, idFromRouteParam, publicCanalPath, publicVenuePath } from '@/utils/publicUrl'

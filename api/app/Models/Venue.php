@@ -44,6 +44,7 @@ class Venue extends Model implements Messageable
         // MySQL vracia decimal ako retazec; mapa v UI aj VenueItem cakaju cisla.
         'latitude' => 'float',
         'longitude' => 'float',
+        'transit_info' => 'array',
     ];
 
     public function setNameAttribute($value): void

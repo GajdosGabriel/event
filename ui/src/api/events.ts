@@ -180,6 +180,7 @@ export function mapEvent(raw: Record<string, unknown>): EventItem {
         phone: (v['phone'] as string) ?? null,
         website: (v['website'] as string) ?? null,
         openingHours: (v['opening_hours'] as Record<string, string | null>) ?? null,
+        transitInfo: (v['transit_info'] as EventItem['venue'] extends infer V ? V extends { transitInfo?: infer T } ? T : never : never) ?? null,
       }
     })(),
     tags: (raw['tags'] as EventItem['tags']) ?? [],

@@ -1,4 +1,42 @@
 import type { EventPerson } from '@/api/persons'
+
+export interface VenueTransitStop {
+  name: string
+  distance_m: number
+  walk_min: number
+  types: string[]
+  lines: string[]
+  lat: number
+  lon: number
+}
+
+export interface VenueTransitStation {
+  name: string
+  distance_m: number
+  lat: number
+  lon: number
+}
+
+export interface VenueParkingSpot {
+  name: string
+  distance_m: number
+  walk_min: number
+  fee: 'free' | 'paid' | null
+  lat: number
+  lon: number
+}
+
+export interface VenueTransitInfo {
+  source: string
+  fetched_at: string
+  stops: VenueTransitStop[]
+  train_station: VenueTransitStation | null
+  bus_station: VenueTransitStation | null
+  parking?: VenueParkingSpot[]
+  note?: string | null
+  parking_note?: string | null
+}
+
 export type ModelStatus =
   | 'draft'
   | 'pending_review'
@@ -296,6 +334,7 @@ export interface EventItem {
     phone: string | null
     website: string | null
     openingHours: Record<string, string | null> | null
+    transitInfo?: VenueTransitInfo | null
   } | null
   uploadedImages: { thumb: string; large: string; original: string }[]
   tags: TagItem[]
@@ -389,6 +428,7 @@ export interface CanalItem {
   longitude: number | null
   /** Odkiaľ sú súradnice: budova / adresa / odhad AI / stred obce / ručne. */
   coordinatesSource: CoordinatesSource | null
+  transitInfo?: VenueTransitInfo | null
   deletedAt: string | null
   createdAt: string
   updatedAt: string
@@ -476,6 +516,7 @@ export interface VenueItem {
   longitude: number | null
   /** Odkiaľ sú súradnice: budova / adresa / odhad AI / stred obce / ručne. */
   coordinatesSource: CoordinatesSource | null
+  transitInfo?: VenueTransitInfo | null
   capacity: number | null
   openingHours: unknown | null
   category: string | null

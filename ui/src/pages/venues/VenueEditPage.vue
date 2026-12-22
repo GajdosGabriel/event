@@ -71,6 +71,41 @@
         <ContactFieldset v-model:email="form.email" v-model:phone="form.phone" v-model:website="form.website"
           kind="venues" :errors="errors" :website-issue="websiteIssue" />
 
+        <fieldset class="field-group">
+          <legend class="field-legend">{{ t('venues.fields.transitTitle') }}</legend>
+          <p class="mb-3 text-sm text-slate-500">{{ t('venues.fields.transitLead') }}</p>
+          <div v-if="transitInfo?.stops?.length" class="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-inset ring-slate-200">
+            <span class="font-semibold text-slate-700">{{ t('venues.fields.transitDetected') }}</span>
+            <span class="ml-1">
+              {{ transitInfo.stops.map(s => s.lines.length ? `${s.name} (${s.lines.join(', ')})` : s.name).join(' · ') }}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 gap-3">
+            <label class="grid gap-1 text-sm">
+              <span class="font-medium text-slate-700">{{ t('venues.fields.transitNote') }}</span>
+              <textarea
+                v-model="transitNote"
+                rows="3"
+                maxlength="1000"
+                :placeholder="t('venues.fields.transitNotePlaceholder')"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <span v-if="errors['transit_info.note']" class="text-xs text-red-600">{{ errors['transit_info.note'] }}</span>
+            </label>
+            <label class="grid gap-1 text-sm">
+              <span class="font-medium text-slate-700">{{ t('venues.fields.parkingNote') }}</span>
+              <textarea
+                v-model="parkingNote"
+                rows="2"
+                maxlength="500"
+                :placeholder="t('venues.fields.parkingNotePlaceholder')"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <span v-if="errors['transit_info.parking_note']" class="text-xs text-red-600">{{ errors['transit_info.parking_note'] }}</span>
+            </label>
+          </div>
+        </fieldset>
+
         <!-- Pri úprave až s načítaným stavom, inak by kým beží načítanie hlásila „Ešte neuložené". -->
         <PublishBar v-if="isCreate || savedStatus !== null" v-model="form.status" :saved-status="savedStatus" :saving="saving" :cancel-to="indexRoute" :blocked-reason="unpublishBlockedReason" />
       </form>
@@ -91,7 +126,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { showVenue, createVenue, updateVenue, detectVenue } from '@/api/venues'
 import { addressFrom, emptyAddress, toAddressPayload } from '@/api/address'
-import type { CoordinatesSource } from '@/types'
+import type { CoordinatesSource, VenueTransitInfo } from '@/types'
 import { uploadFiles } from '@/api/files'
 import { t } from '@/i18n'
 import { useToast } from '@/composables/useToast'
@@ -144,6 +179,9 @@ const form = ref({
 const address = ref(emptyAddress())
 const addressFields = ref<InstanceType<typeof AddressFieldset> | null>(null)
 const images = ref<InstanceType<typeof RecordImages> | null>(null)
+const transitInfo = ref<VenueTransitInfo | null>(null)
+const transitNote = ref('')
+const parkingNote = ref('')
 
 /**
  * Hodnoty pre ukazovateľ pripravenosti pod menami z `config/content_review.php`.
@@ -283,13 +321,41 @@ onMounted(async () => {
       unpublishBlockedReason.value = v.unpublishBlockedReason
       savedStatus.value = v.status
       address.value = addressFrom(v)
+      transitInfo.value = v.transitInfo ?? null
+      transitNote.value = v.transitInfo?.note ?? ''
+      parkingNote.value = v.transitInfo?.parking_note ?? ''
       applyWebsiteIssue(v)
     } catch { serverError.value = t('venues.form.loadFailed') }
   }
 })
 
+function buildTransitPayload(): VenueTransitInfo | null {
+  const note = transitNote.value.trim() || null
+  const pNote = parkingNote.value.trim() || null
+  const existing = transitInfo.value
+
+  if (!existing && !note && !pNote) {
+    return null
+  }
+
+  return {
+    source: existing?.source ?? 'manual',
+    fetched_at: existing?.fetched_at ?? new Date().toISOString(),
+    stops: existing?.stops ?? [],
+    train_station: existing?.train_station ?? null,
+    bus_station: existing?.bus_station ?? null,
+    parking: existing?.parking ?? [],
+    note,
+    parking_note: pNote,
+  }
+}
+
 function payload(): Record<string, unknown> {
-  return { ...form.value, ...toAddressPayload(address.value, 'village_id') }
+  return {
+    ...form.value,
+    ...toAddressPayload(address.value, 'village_id'),
+    transit_info: buildTransitPayload(),
+  }
 }
 
 // Admin miesto nezlučuje — server pri podozrení na duplicitu vráti 409 a admin
