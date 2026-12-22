@@ -395,6 +395,14 @@
               />
             </section>
 
+            <!-- Doprava na miesto akcie -->
+            <VenueTransitInfo
+              :info="event.venue?.transitInfo"
+              :lat="mapCoords?.lat ?? event.venue?.latitude"
+              :lng="mapCoords?.lng ?? event.venue?.longitude"
+              standalone
+            />
+
             <!-- Otázky a odpovede. Nástenka bola doteraz dostupná len cez QR
                  premietnutý v sále; zodpovedané otázky sú pritom presne to,
                  na čo sa ľudia pýtajú ešte doma — a čo googlia. -->
@@ -615,11 +623,6 @@
                   class="pointer-events-none block"
                 />
               </a>
-              <VenueTransitInfo
-                :info="event.venue?.transitInfo"
-                :lat="mapCoords?.lat ?? event.venue?.latitude"
-                :lng="mapCoords?.lng ?? event.venue?.longitude"
-              />
             </section>
 
             <!-- Organizátor -->

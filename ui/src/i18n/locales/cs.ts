@@ -1020,6 +1020,7 @@ const cs: Messages = {
       navigate: 'Navigovat ↗',
       transit: 'MHD ↗',
       transitInfo: {
+        heading: 'Doprava na místo akce',
         title: 'Doprava (MHD)',
         getOffAt: 'Vystupte na zastávce:',
         walkMin: '~{min} min pěšky ({dist} m)',

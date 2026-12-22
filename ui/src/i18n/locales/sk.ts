@@ -1076,6 +1076,7 @@ const sk = {
       navigate: 'Navigovať ↗',
       transit: 'MHD ↗',
       transitInfo: {
+        heading: 'Doprava na miesto akcie',
         title: 'Doprava (MHD)',
         getOffAt: 'Vystúpte na zastávke:',
         walkMin: '~{min} min pešo ({dist} m)',

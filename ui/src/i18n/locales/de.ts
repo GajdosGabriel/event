@@ -1021,6 +1021,7 @@ const de: Messages = {
       navigate: 'Route ↗',
       transit: 'ÖPNV ↗',
       transitInfo: {
+        heading: 'Anreise zum Veranstaltungsort',
         title: 'Öffentlicher Nahverkehr',
         getOffAt: 'Ausstieg:',
         walkMin: '~{min} Min. zu Fuß ({dist} m)',

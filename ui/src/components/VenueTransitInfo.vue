@@ -1,6 +1,18 @@
 <template>
-  <div v-if="hasContent" class="mt-4 border-t border-slate-100 pt-3">
-    <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+  <component
+    :is="standalone ? 'section' : 'div'"
+    v-if="hasContent"
+    :class="standalone ? 'rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5' : 'mt-4 border-t border-slate-100 pt-3'"
+  >
+    <h2
+      v-if="standalone"
+      class="mb-4 flex items-center gap-3 text-xl font-extrabold tracking-tight text-slate-900"
+    >
+      <span class="h-6 w-1.5 rounded-full bg-linear-to-b from-rose-500 to-indigo-500" aria-hidden="true" />
+      {{ t('public.event.transitInfo.heading') }}
+    </h2>
+
+    <p v-if="!standalone || hasTransitSection" class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
       {{ t('public.event.transitInfo.title') }}
     </p>
 
@@ -128,7 +140,7 @@
     <p class="mt-2.5 text-[11px] leading-snug text-slate-400">
       {{ t('public.event.transitInfo.disclaimer') }}
     </p>
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -140,11 +152,18 @@ const props = defineProps<{
   info: VenueTransitInfo | null | undefined
   lat: number | string | null | undefined
   lng: number | string | null | undefined
+  standalone?: boolean
 }>()
 
 const { t } = useI18n()
 
 const primaryStop = computed<VenueTransitStop | null>(() => props.info?.stops?.[0] ?? null)
+
+const hasTransitSection = computed(() => Boolean(
+  primaryStop.value
+  || props.info?.note?.trim()
+  || destination.value
+))
 
 const hasContent = computed(() => Boolean(
   primaryStop.value

@@ -1021,6 +1021,7 @@ const en: Messages = {
       navigate: 'Directions ↗',
       transit: 'Transit ↗',
       transitInfo: {
+        heading: 'Getting to the venue',
         title: 'Public transport',
         getOffAt: 'Get off at:',
         walkMin: '~{min} min walk ({dist} m)',
