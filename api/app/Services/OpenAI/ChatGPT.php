@@ -55,6 +55,7 @@ class ChatGPT
         private readonly PromptBulletin $promptBulletin = new PromptBulletin,
         private readonly PromptNoticeSource $promptNoticeSource = new PromptNoticeSource,
         private readonly PromptContacts $promptContacts = new PromptContacts,
+        private readonly PromptTransit $promptTransit = new PromptTransit,
     ) {}
 
     /**
@@ -113,6 +114,35 @@ class ChatGPT
         ));
 
         return array_values(array_filter((array) ($data['contacts'] ?? []), fn ($row) => is_array($row) && isset($row['id'])));
+    }
+
+    /**
+     * Krátky popis MHD a parkovania z overených OSM dát (PromptTransit).
+     *
+     * @param  array<string, mixed>  $venueData
+     * @return array{note: ?string, parking_note: ?string}
+     */
+    public function extractTransitNotes(array $venueData): array
+    {
+        $data = $this->decodeJson($this->chatComplete(
+            0.2,
+            $this->promptTransit->prompt($venueData),
+            $this->promptTransit->jsonSchema(),
+            timeout: 45,
+        ));
+
+        $validator = Validator::make($data, $this->promptTransit->validator());
+        if ($validator->fails()) {
+            throw new \RuntimeException('Neplatna struktura dat: '.$validator->errors()->toJson());
+        }
+
+        $note = is_string($data['note'] ?? null) ? trim($data['note']) : null;
+        $parkingNote = is_string($data['parking_note'] ?? null) ? trim($data['parking_note']) : null;
+
+        return [
+            'note' => $note !== '' ? $note : null,
+            'parking_note' => $parkingNote !== '' ? $parkingNote : null,
+        ];
     }
 
     /**

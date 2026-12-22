@@ -36,6 +36,7 @@ class AiUsageRecorder
         'extractProfileDescription' => 'profile_description',
         'extractContentReview' => 'content_review',
         'judgeDuplicate' => 'duplicate_check',
+        'extractTransitNotes' => 'venue_transit',
     ];
 
     private ?Model $subject = null;

@@ -5,7 +5,9 @@ namespace App\Console\Commands;
 use App\Models\Event;
 use App\Models\Venue;
 use App\Services\Transit\OsmTransitLookup;
+use App\Services\Transit\VenueTransitEnricher;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class FetchVenueTransitCommand extends Command
 {
@@ -14,18 +16,42 @@ class FetchVenueTransitCommand extends Command
         {--venue=* : ID miesta (venue)}
         {--missing : Doplniť iba miesta s overenou polohou, ktoré ešte nemajú transit_info}
         {--limit=10 : Maximálny počet miest pri --missing}
+        {--max-seconds=35 : Časový strop behu v sekundách pri --missing (0 = bez stropu)}
+        {--no-ai : Nepoužiť AI na sformulovanie textového popisu dopravy a parkovania}
         {--force : Prepísať už existujúce transit_info}
         {--dry-run : Len vypísať výsledok bez uloženia do DB}';
 
-    protected $description = 'Vyhľadá a raz uloží info o MHD zastávkach a linkách z OpenStreetMap (Overpass API) priamo na miesto (venue).';
+    protected $description = 'Vyhľadá a uloží info o MHD zastávkach, linkách a parkovaní z OpenStreetMap (Overpass API) + AI popis priamo na miesto (venue).';
 
-    public function handle(OsmTransitLookup $lookup): int
+    public function handle(VenueTransitEnricher $enricher): int
+    {
+        $missing = (bool) $this->option('missing');
+
+        if ($missing) {
+            $lock = Cache::lock('venues-fetch-transit:batch', 180);
+            if (! $lock->get()) {
+                return self::SUCCESS;
+            }
+
+            try {
+                return $this->runLookup($enricher, true);
+            } finally {
+                $lock->release();
+            }
+        }
+
+        return $this->runLookup($enricher, false);
+    }
+
+    private function runLookup(VenueTransitEnricher $enricher, bool $missing): int
     {
         $eventIds = array_filter(array_map('intval', (array) $this->option('event')));
         $venueIds = array_filter(array_map('intval', (array) $this->option('venue')));
-        $missing = (bool) $this->option('missing');
         $force = (bool) $this->option('force');
         $dryRun = (bool) $this->option('dry-run');
+        $withAi = ! (bool) $this->option('no-ai');
+        $maxSeconds = $missing ? max(0, (int) $this->option('max-seconds')) : 0;
+        $startedAt = microtime(true);
 
         if ($eventIds !== []) {
             $eventVenues = Event::query()
@@ -40,19 +66,19 @@ class FetchVenueTransitCommand extends Command
         if ($missing) {
             $limit = max(1, (int) $this->option('limit'));
             $venues = Venue::query()
+                ->with('municipality')
                 ->whereNull('transit_info')
+                ->where(fn ($q) => $q->whereNull('category')->orWhere('category', '<>', 'fallback'))
                 ->whereIn('coordinates_source', OsmTransitLookup::RELIABLE_SOURCES)
                 ->whereNotNull('latitude')
                 ->whereNotNull('longitude')
-                ->whereNotNull('street')
-                ->where('street', '!=', '')
                 ->withCount('events')
                 ->orderByDesc('events_count')
                 ->orderBy('id')
                 ->limit($limit)
                 ->get();
         } elseif ($venueIds !== []) {
-            $venues = Venue::query()->whereIn('id', $venueIds)->get();
+            $venues = Venue::query()->with('municipality')->whereIn('id', $venueIds)->get();
         } else {
             $this->error('Zadaj --event=ID, --venue=ID alebo --missing.');
 
@@ -71,13 +97,19 @@ class FetchVenueTransitCommand extends Command
         $failed = 0;
 
         foreach ($venues as $index => $venue) {
+            if ($maxSeconds > 0 && $index > 0 && (microtime(true) - $startedAt) >= $maxSeconds) {
+                $this->line('Dosiahnutý časový strop behu — zvyšné miesta spracuje ďalší beh.');
+
+                break;
+            }
+
             if (! $force && $venue->transit_info !== null) {
                 $this->line("Venue #{$venue->id} ({$venue->name}): preskočené (už má transit_info). Použi --force na prepísanie.");
 
                 continue;
             }
 
-            if (! $lookup->hasReliableCoordinates($venue)) {
+            if (! $enricher->hasReliableCoordinates($venue)) {
                 $this->warn("Venue #{$venue->id} ({$venue->name}): preskočené (coordinates_source={$venue->coordinates_source}).");
 
                 continue;
@@ -92,7 +124,7 @@ class FetchVenueTransitCommand extends Command
             $this->line("[{$num}/{$total}] Venue #{$venue->id} ({$venue->name}){$evLabel} [{$venue->latitude}, {$venue->longitude}]...");
 
             try {
-                $info = $lookup->lookupForVenue($venue);
+                $info = $enricher->enrich($venue, withAi: $withAi);
             } catch (\Throwable $e) {
                 $failed++;
                 $this->error("  Chyba: {$e->getMessage()}");
@@ -101,26 +133,37 @@ class FetchVenueTransitCommand extends Command
             }
 
             if ($info === null) {
-                $empty++;
-                $this->warn('  Žiadna zastávka MHD v okolí.');
-
                 continue;
             }
 
-            foreach ($info['stops'] as $stop) {
-                $lines = $stop['lines'] !== [] ? 'linky: '.implode(', ', $stop['lines']) : 'bez čísel liniek';
-                $this->info("  - {$stop['name']} (~{$stop['walk_min']} min / {$stop['distance_m']} m) [{$lines}]");
-            }
+            $hasStops = ($info['stops'] ?? []) !== [];
+            $hasParking = ($info['parking'] ?? []) !== [];
 
-            if ($info['train_station']) {
-                $this->line("  ŽST: {$info['train_station']['name']} ({$info['train_station']['distance_m']} m)");
-            }
-            if ($info['bus_station']) {
-                $this->line("  AS:  {$info['bus_station']['name']} ({$info['bus_station']['distance_m']} m)");
-            }
-            foreach ($info['parking'] ?? [] as $spot) {
-                $fee = $spot['fee'] ? " [{$spot['fee']}]" : '';
-                $this->line("  Parkovanie: {$spot['name']} (~{$spot['walk_min']} min / {$spot['distance_m']} m){$fee}");
+            if (! $hasStops && ! $hasParking) {
+                $empty++;
+                $this->warn('  Žiadna zastávka MHD ani parkovanie v okolí — označujem ako overené.');
+            } else {
+                foreach ($info['stops'] as $stop) {
+                    $lines = $stop['lines'] !== [] ? 'linky: '.implode(', ', $stop['lines']) : 'bez čísel liniek';
+                    $this->info("  - {$stop['name']} (~{$stop['walk_min']} min / {$stop['distance_m']} m) [{$lines}]");
+                }
+
+                if ($info['train_station']) {
+                    $this->line("  ŽST: {$info['train_station']['name']} ({$info['train_station']['distance_m']} m)");
+                }
+                if ($info['bus_station']) {
+                    $this->line("  AS:  {$info['bus_station']['name']} ({$info['bus_station']['distance_m']} m)");
+                }
+                foreach ($info['parking'] ?? [] as $spot) {
+                    $fee = $spot['fee'] ? " [{$spot['fee']}]" : '';
+                    $this->line("  Parkovanie: {$spot['name']} (~{$spot['walk_min']} min / {$spot['distance_m']} m){$fee}");
+                }
+                if (! empty($info['note'])) {
+                    $this->line("  AI popis: {$info['note']}");
+                }
+                if (! empty($info['parking_note'])) {
+                    $this->line("  AI parkovanie: {$info['parking_note']}");
+                }
             }
 
             if (! $dryRun) {

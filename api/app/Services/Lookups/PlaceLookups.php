@@ -42,5 +42,19 @@ class PlaceLookups
             && $model->wasChanged(['name', $municipality, 'website', 'street', 'postcode', 'country'])) {
             $this->profiles->reopenIfInputsChanged($model);
         }
+
+        // Keď sa miestu zmení poloha na mape, predošlý automatický výsledok MHD
+        // už neplatí — vynulujeme ho, aby si ho najbližší beh venues:fetch-transit
+        // dohľadal pre nové súradnice. Ručne zadané poznámky (source=manual)
+        // ani práve upravené transit_info neprepisujeme.
+        if ($model instanceof Venue
+            && ! $model->wasRecentlyCreated
+            && $model->wasChanged(['latitude', 'longitude'])
+            && ! $model->wasChanged('transit_info')
+            && is_array($model->transit_info)
+            && ($model->transit_info['source'] ?? null) === 'osm_overpass') {
+            Venue::query()->whereKey($model->getKey())->update(['transit_info' => null]);
+            $model->setAttribute('transit_info', null);
+        }
     }
 }

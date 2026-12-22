@@ -46,7 +46,8 @@ class OsmTransitLookup
      *     fetched_at: string,
      *     stops: list<array{name: string, distance_m: int, walk_min: int, types: list<string>, lines: list<string>, lat: float, lon: float}>,
      *     train_station: array{name: string, distance_m: int, lat: float, lon: float}|null,
-     *     bus_station: array{name: string, distance_m: int, lat: float, lon: float}|null
+     *     bus_station: array{name: string, distance_m: int, lat: float, lon: float}|null,
+     *     parking: list<array{name: string, distance_m: int, walk_min: int, fee: string|null, lat: float, lon: float}>
      * }|null
      */
     public function lookupForVenue(Venue $venue): ?array
@@ -59,20 +60,30 @@ class OsmTransitLookup
     }
 
     /**
-     * @return array<string, mixed>|null
+     * Vždy vráti štruktúrovaný výsledok (aj s prázdnym `stops: []`), pokiaľ
+     * Overpass API odpovedalo bez chyby. Miesto bez MHD v okolí sa tak uloží
+     * ako overené a automatika sa k nemu znova nevracia.
+     *
+     * @return array{
+     *     source: string,
+     *     fetched_at: string,
+     *     stops: list<array{name: string, distance_m: int, walk_min: int, types: list<string>, lines: list<string>, lat: float, lon: float}>,
+     *     train_station: array{name: string, distance_m: int, lat: float, lon: float}|null,
+     *     bus_station: array{name: string, distance_m: int, lat: float, lon: float}|null,
+     *     parking: list<array{name: string, distance_m: int, walk_min: int, fee: string|null, lat: float, lon: float}>
+     * }
      */
-    public function lookup(float $lat, float $lon): ?array
+    public function lookup(float $lat, float $lon): array
     {
         $stops = $this->fetchNearbyStops($lat, $lon);
 
-        if ($stops === []) {
-            return null;
-        }
-
-        try {
-            $stations = $this->fetchNearestStations($lat, $lon);
-        } catch (\Throwable) {
-            $stations = ['train_station' => null, 'bus_station' => null];
+        $stations = ['train_station' => null, 'bus_station' => null];
+        if ($stops !== []) {
+            try {
+                $stations = $this->fetchNearestStations($lat, $lon);
+            } catch (\Throwable) {
+                $stations = ['train_station' => null, 'bus_station' => null];
+            }
         }
 
         try {
