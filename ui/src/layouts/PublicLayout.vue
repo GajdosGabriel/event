@@ -95,6 +95,7 @@
           <AppIcon :name="link.icon" class="h-4 w-4 shrink-0" />
           {{ link.label }}
         </RouterLink>
+        <PwaInstallButton variant="mobile-menu" />
 
         <div v-if="auth.ready && !auth.isAuthenticated" class="mt-2 grid gap-2 border-t border-white/10 pt-3 sm:hidden">
           <RouterLink to="/login" class="rounded-lg px-2 py-2.5 text-sm text-slate-200 no-underline hover:bg-white/10 hover:text-white">
@@ -127,11 +128,13 @@
         <RouterLink to="/osoby" class="text-slate-600 hover:text-slate-900">{{ t('nav.persons') }}</RouterLink>
         <RouterLink to="/pre-organizatorov" class="text-slate-600 hover:text-slate-900">{{ t('nav.forOrganizers') }}</RouterLink>
         <SendTipButton />
+        <PwaInstallButton variant="footer" />
         <RouterLink to="/obchodne-podmienky" class="text-slate-600 hover:text-slate-900">{{ t('legal.terms') }}</RouterLink>
         <RouterLink to="/ochrana-osobnych-udajov" class="text-slate-600 hover:text-slate-900">{{ t('legal.privacy') }}</RouterLink>
         <button v-if="showCookieSettings" type="button" class="text-slate-600 hover:text-slate-900" @click="consentBannerOpen = true">{{ t('cookies.settings') }}</button>
       </nav>
     </footer>
+    <PwaInstallModal />
   </div>
 </template>
 
@@ -146,6 +149,8 @@ import LangSwitcher from '@/components/LangSwitcher.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import SendTipButton from '@/components/SendTipButton.vue'
+import PwaInstallButton from '@/components/PwaInstallButton.vue'
+import PwaInstallModal from '@/components/PwaInstallModal.vue'
 import { useSavedEvents } from '@/composables/useSavedEvents'
 import { publicArchivePath } from '@/utils/publicUrl'
 import { analyticsAvailable, consentBannerOpen } from '@/utils/analytics'

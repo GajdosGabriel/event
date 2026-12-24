@@ -3945,6 +3945,24 @@ const sk = {
       lookingFor: 'Čo hľadáte',
     },
   },
+  pwa: {
+    downloadButton: 'Stiahnuť aplikáciu',
+    modalTitle: 'Stiahnuť aplikáciu Tixio',
+    modalSubtitle: 'Rýchly prístup k podujatiam a vstupenkám priamo z plochy telefónu.',
+    alreadyInstalled: 'Aplikácia Tixio je už v tomto zariadení nainštalovaná.',
+    iosHeading: 'Inštalácia na iPhone alebo iPad (Safari):',
+    iosStep1: 'Ťuknite na tlačidlo Zdieľať v spodnej lište prehliadača Safari.',
+    iosStep2: 'V ponuke vyberte možnosť „Pridať na plochu“.',
+    iosStep3: 'Potvrďte ťuknutím na „Pridať“ v pravom hornom rohu.',
+    androidHeading: 'Inštalácia na Androide:',
+    androidStep1: 'Otvorte menu prehliadača (tri bodky v pravom hornom rohu).',
+    androidStep2: 'Vyberte možnosť „Nainštalovať aplikáciu“ alebo „Pridať na plochu“.',
+    androidStep3: 'Potvrďte inštaláciu.',
+    desktopHeading: 'Inštalácia v počítači alebo mobile:',
+    desktopStep1: 'V prehliadači Chrome alebo Edge kliknite na ikonu inštalácie v adresnom riadku.',
+    desktopStep2: 'Alebo otvorte tixio.eu v mobile a pridajte si ho na plochu z menu prehliadača.',
+    close: 'Zavrieť',
+  },
 }
 
 export type Messages = typeof sk

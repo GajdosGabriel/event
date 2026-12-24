@@ -3807,6 +3807,24 @@ const de: Messages = {
       lookingFor: 'Was suchen Sie',
     },
   },
+  pwa: {
+    downloadButton: 'App herunterladen',
+    modalTitle: 'Tixio-App herunterladen',
+    modalSubtitle: 'Schneller Zugriff auf Veranstaltungen und Tickets direkt vom Startbildschirm.',
+    alreadyInstalled: 'Die Tixio-App ist auf diesem Gerät bereits installiert.',
+    iosHeading: 'Installation auf iPhone oder iPad (Safari):',
+    iosStep1: 'Tippen Sie in der unteren Leiste von Safari auf „Teilen“.',
+    iosStep2: 'Wählen Sie im Menü „Zum Home-Bildschirm“.',
+    iosStep3: 'Bestätigen Sie oben rechts mit „Hinzufügen“.',
+    androidHeading: 'Installation auf Android:',
+    androidStep1: 'Öffnen Sie das Browser-Menü (drei Punkte oben rechts).',
+    androidStep2: 'Wählen Sie „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+    androidStep3: 'Bestätigen Sie die Installation.',
+    desktopHeading: 'Installation auf Computer oder Smartphone:',
+    desktopStep1: 'Klicken Sie in Chrome oder Edge auf das Installationssymbol in der Adressleiste.',
+    desktopStep2: 'Oder öffnen Sie tixio.eu auf Ihrem Smartphone und fügen Sie es über das Browser-Menü zum Startbildschirm hinzu.',
+    close: 'Schließen',
+  },
 }
 
 export default de

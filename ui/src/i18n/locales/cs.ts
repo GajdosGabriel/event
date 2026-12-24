@@ -3806,6 +3806,24 @@ const cs: Messages = {
       lookingFor: 'Co hledáte',
     },
   },
+  pwa: {
+    downloadButton: 'Stáhnout aplikaci',
+    modalTitle: 'Stáhnout aplikaci Tixio',
+    modalSubtitle: 'Rychlý přístup k událostem a vstupenkám přímo z plochy telefonu.',
+    alreadyInstalled: 'Aplikace Tixio je už v tomto zařízení nainstalována.',
+    iosHeading: 'Instalace na iPhone nebo iPad (Safari):',
+    iosStep1: 'Klepněte na tlačítko Sdílet ve spodní liště prohlížeče Safari.',
+    iosStep2: 'V nabídce vyberte možnost „Přidat na plochu“.',
+    iosStep3: 'Potvrďte klepnutím na „Přidat“ v pravém horním rohu.',
+    androidHeading: 'Instalace na Androidu:',
+    androidStep1: 'Otevřete menu prohlížeče (tři tečky v pravém horním rohu).',
+    androidStep2: 'Vyberte možnost „Nainstalovat aplikaci“ nebo „Přidat na plochu“.',
+    androidStep3: 'Potvrďte instalaci.',
+    desktopHeading: 'Instalace v počítači nebo mobilu:',
+    desktopStep1: 'V prohlížeči Chrome nebo Edge klikněte na ikonu instalace v adresním řádku.',
+    desktopStep2: 'Nebo otevřete tixio.eu v mobilu a přidejte si ho na plochu z menu prohlížeče.',
+    close: 'Zavřít',
+  },
 }
 
 export default cs

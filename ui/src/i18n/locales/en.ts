@@ -3807,6 +3807,24 @@ const en: Messages = {
       lookingFor: 'What are you looking for',
     },
   },
+  pwa: {
+    downloadButton: 'Download app',
+    modalTitle: 'Download the Tixio app',
+    modalSubtitle: 'Quick access to events and tickets right from your home screen.',
+    alreadyInstalled: 'The Tixio app is already installed on this device.',
+    iosHeading: 'Install on iPhone or iPad (Safari):',
+    iosStep1: 'Tap the Share button in the bottom bar of Safari.',
+    iosStep2: 'Scroll down and choose “Add to Home Screen”.',
+    iosStep3: 'Tap “Add” in the top-right corner to confirm.',
+    androidHeading: 'Install on Android:',
+    androidStep1: 'Open the browser menu (three dots in the top-right corner).',
+    androidStep2: 'Choose “Install app” or “Add to Home screen”.',
+    androidStep3: 'Confirm the installation.',
+    desktopHeading: 'Install on desktop or mobile:',
+    desktopStep1: 'In Chrome or Edge, click the install icon in the address bar.',
+    desktopStep2: 'Or open tixio.eu on your phone and add it to your home screen from the browser menu.',
+    close: 'Close',
+  },
 }
 
 export default en
