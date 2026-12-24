@@ -459,4 +459,133 @@ class DuplicateResolverTest extends TestCase
         $this->assertSame(DuplicateDecision::DISTINCT, $row->fresh()->decision);
         $this->assertNotNull($row->fresh()->reviewed_at);
     }
+
+    #[Test]
+    public function a_venue_in_a_city_district_matches_the_same_place_under_the_parent_city(): void
+    {
+        config()->set('services.imports.dedupe_with_ai', false);
+        Http::fake();
+
+        $bratislava = Municipality::query()->where('slug', 'bratislava')->firstOrFail();
+        $karlovaVes = Municipality::query()->where('fullname', 'Bratislava - Karlova Ves')->firstOrFail();
+
+        $existing = Venue::factory()->create([
+            'name' => 'kostol sv. Františka Minoriti',
+            'street' => 'Námestie sv. Františka 4',
+            'category' => null,
+            'village_id' => $bratislava->id,
+            'latitude' => 48.15946,
+            'longitude' => 17.05197,
+            'coordinates_source' => 'venue',
+        ]);
+
+        $found = app(DuplicateResolver::class)->findVenue(
+            'Kostol svätého Františka z Assisi (Karlova Ves)',
+            $karlovaVes->id,
+            'Námestie sv. Františka 4',
+            48.15946,
+            17.05197,
+            null,
+            'venue',
+        );
+
+        $this->assertSame($existing->id, $found?->id);
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function mestska_cast_wrapper_in_venue_name_matches_the_district_venue(): void
+    {
+        config()->set('services.imports.dedupe_with_ai', false);
+        Http::fake();
+
+        $bratislava = Municipality::query()->where('slug', 'bratislava')->firstOrFail();
+        $dubravka = Municipality::query()->where('fullname', 'Bratislava - Dúbravka')->firstOrFail();
+
+        $existing = Venue::factory()->create([
+            'name' => 'Bratislava - Dúbravka',
+            'category' => null,
+            'village_id' => $dubravka->id,
+        ]);
+
+        $found = app(DuplicateResolver::class)->findVenue('Bratislava – mestská časť Dúbravka', $bratislava->id);
+
+        $this->assertSame($existing->id, $found?->id);
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function church_synonyms_at_the_same_address_merge_without_ai_while_unrelated_tenants_stay_separate(): void
+    {
+        config()->set('services.imports.dedupe_with_ai', false);
+        Http::fake();
+
+        $kosice = Municipality::query()->where('slug', 'kosice')->firstOrFail();
+
+        $cathedral = Venue::factory()->create([
+            'name' => 'Dóm svätej Alžbety',
+            'street' => 'Hlavné námestie 1',
+            'category' => null,
+            'village_id' => $kosice->id,
+        ]);
+        $seminaryChurch = Venue::factory()->create([
+            'name' => 'Seminárny kostol',
+            'street' => 'Hlavná 89',
+            'category' => null,
+            'village_id' => $kosice->id,
+        ]);
+
+        $resolver = app(DuplicateResolver::class);
+
+        $this->assertSame($cathedral->id, $resolver->findVenue('Katedrála sv. Alžbety', $kosice->id, 'Hlavné námestie 1')?->id);
+        // Iný objekt na tej istej adrese sa bez AI nezlúči.
+        $this->assertNull($resolver->findVenue('Teologická fakulta', $kosice->id, 'Hlavná 89'));
+        $this->assertDatabaseHas('duplicate_decisions', [
+            'candidate_id' => $seminaryChurch->id,
+            'decision' => DuplicateDecision::UNCERTAIN,
+        ]);
+    }
+
+    #[Test]
+    public function dotted_acronyms_and_czech_abbreviation_match_canals_without_ai(): void
+    {
+        config()->set('services.imports.dedupe_with_ai', false);
+        Http::fake();
+
+        $viac = Canal::factory()->create(['name' => 'V.I.A.C. - Inštitút pre podporu mládeže']);
+        $charita = Canal::factory()->create(['name' => 'Charita Česká republika']);
+
+        $resolver = app(DuplicateResolver::class);
+
+        $this->assertSame($viac->id, $resolver->findCanal('VIAC – Inštitút pre podporu mládeže')?->id);
+        $this->assertSame($charita->id, $resolver->findCanal('Charita ČR')?->id);
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function unique_website_matches_slovak_declensions_but_ignores_generic_social_hosts(): void
+    {
+        config()->set('services.imports.dedupe_with_ai', false);
+        Http::fake();
+
+        $skauting = Canal::factory()->create([
+            'name' => 'Slovenský skauting',
+            'website' => 'https://www.skauting.sk',
+        ]);
+        $eparchy = Canal::factory()->create([
+            'name' => 'Prešovská archieparchia',
+            'website' => 'https://www.grkatpo.sk',
+        ]);
+        Canal::factory()->create([
+            'name' => 'Spoločenstvo Nádej',
+            'website' => 'https://www.facebook.com/nadej',
+        ]);
+
+        $resolver = app(DuplicateResolver::class);
+
+        $this->assertSame($skauting->id, $resolver->findCanal('Ústredie Slovenského skautingu', 'https://skauting.sk')?->id);
+        $this->assertSame($eparchy->id, $resolver->findCanal('Informačné stredisko Prešovskej archieparchie', 'https://grkatpo.sk')?->id);
+        $this->assertNull($resolver->findCanal('Spoločenstvo Nádej Košice', 'https://facebook.com/nadejke'));
+        Http::assertNothingSent();
+    }
 }

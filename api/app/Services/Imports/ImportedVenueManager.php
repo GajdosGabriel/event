@@ -122,6 +122,8 @@ class ImportedVenueManager
                             is_string($payload['street'] ?? null) ? $payload['street'] : $venueStreet,
                             isset($payload['latitude']) ? (float) $payload['latitude'] : null,
                             isset($payload['longitude']) ? (float) $payload['longitude'] : null,
+                            null,
+                            is_string($payload['coordinates_source'] ?? null) ? $payload['coordinates_source'] : null,
                         );
                         if ($existing instanceof Venue) {
                             return $this->adopt($existing, $canal, $hasCoordinates, $latitude, $longitude);
@@ -175,6 +177,8 @@ class ImportedVenueManager
                     $venueStreet,
                     $hasCoordinates ? $latitude : null,
                     $hasCoordinates ? $longitude : null,
+                    null,
+                    $hasCoordinates ? 'manual' : null,
                 );
                 if ($existing instanceof Venue) {
                     return $this->adopt($existing, $canal, $hasCoordinates, $latitude, $longitude);
@@ -375,10 +379,12 @@ class ImportedVenueManager
         // behu zakladal nový duplikát namiesto nájdenia existujúceho.
         $notFallback = fn ($q) => $q->whereNull('category')->orWhere('category', '!=', 'fallback');
 
+        $cityIds = $villageId !== null ? Municipality::cityWithDistrictIds($villageId) : null;
+
         $base = Venue::query()
             ->where($notFallback)
-            ->when($villageId !== null, fn ($q) => $q->where(
-                fn ($inner) => $inner->whereNull('village_id')->orWhere('village_id', $villageId)
+            ->when($cityIds !== null, fn ($q) => $q->where(
+                fn ($inner) => $inner->whereNull('village_id')->orWhereIn('village_id', $cityIds)
             ));
 
         $venue = (clone $base)
@@ -402,14 +408,17 @@ class ImportedVenueManager
             return null;
         }
 
-        // Zhoda na holom slugu v rámci tej istej obce podchytí prípad, keď sa
-        // upresňujúca zátvorka alebo koncovka s obcou medzi behmi importu
-        // zmenila či pribudla („Sanktuárium Božieho Milosrdenstva“ vs
-        // „Sanktuárium Božieho Milosrdenstva, Ladce“).
+        // Zhoda na holom slugu v rámci tej istej obce (vrátane mestských častí)
+        // podchytí prípad, keď sa upresňujúca zátvorka alebo koncovka s obcou
+        // medzi behmi importu zmenila či pribudla („Sanktuárium Božieho Milosrdenstva“
+        // vs „Sanktuárium Božieho Milosrdenstva, Ladce“).
+        $locality = $this->municipalityName($villageId);
+        $city = $locality !== null ? trim(Str::before($locality, ' - ')) : null;
+
         return ImportedNameMatcher::firstByBaseName(
-            Venue::query()->where($notFallback)->where('village_id', $villageId),
+            Venue::query()->where($notFallback)->whereIn('village_id', $cityIds),
             $name,
-            $this->municipalityName($villageId),
+            $city ?: $locality,
         );
     }
 }

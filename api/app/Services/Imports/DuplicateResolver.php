@@ -63,6 +63,22 @@ class DuplicateResolver
         'zdruzenie', 'organizacia', 'spolocnost',
     ];
 
+    /**
+     * Sociálne siete a zberné portály nie sú unikátnym webom jedného organizátora.
+     */
+    private const GENERIC_HOSTS = [
+        'facebook.com', 'fb.com', 'instagram.com', 'youtube.com', 'youtu.be',
+        'twitter.com', 'x.com', 'tiktok.com', 'linkedin.com', 'linktr.ee',
+        'fara.sk', 'kbs.sk', 'ecav.sk', 'tkkbs.sk', 'dokostola.sk',
+        'wikipedia.org', 'sk.wikipedia.org',
+    ];
+
+    /** Synonymá chrámových budov pre porovnanie miest na rovnakej adrese/bode. */
+    private const VENUE_CHURCH_SYNONYMS = ['katedrala', 'dom', 'bazilika', 'chram', 'kostol', 'farsky'];
+
+    /** Skloňované tvary „svätý" pre porovnanie miest na rovnakej adrese/bode. */
+    private const VENUE_SAINT_FORMS = ['svateho', 'svatej', 'svaty', 'svata', 'svate', 'svatych', 'sv'];
+
     /** @var array<int, int> id rozhodnutí `uncertain` (a odmietnutí človekom) z posledného posúdenia, čakajúce na id nového záznamu */
     private array $pendingUncertain = [];
 
@@ -120,12 +136,17 @@ class DuplicateResolver
                 continue;
             }
 
+            // Pri rovnakom unikátnom webe stačí aj kmeňová zhoda názvu (skloňovanie:
+            // „Ústredie Slovenského skautingu" vs „Slovenský skauting", „Prešovskej
+            // archieparchie" vs „Prešovská archieparchia").
+            $sharesStemmedName = $sharesName || ($sameHost && self::similarStemmedTokens($newTokens, $tokens));
+
             $candidates[] = [
                 'model' => $canal,
                 // Rovnaký web je dôkaz, len keď ho nemá viac kanálov — webom
                 // zdroja (ecav.sk) sa kedysi označoval každý importovaný kanál.
-                'sure' => $sameHost && $sharesName && $this->hostIsUnique($newHost),
-                'score' => $sharesName ? self::jaccard($newTokens, $tokens) : 0.0,
+                'sure' => $sameHost && $sharesStemmedName && $this->hostIsUnique($newHost),
+                'score' => $sharesName ? self::jaccard($newTokens, $tokens) : ($sharesStemmedName ? 0.55 : 0.0),
             ];
         }
 
@@ -276,7 +297,14 @@ class DuplicateResolver
      */
     private function venueBaseSlug(string $name, ?int $villageId): string
     {
-        return $villageId === null ? '' : ImportedNameMatcher::baseSlug($name, $this->municipalityName($villageId));
+        if ($villageId === null) {
+            return '';
+        }
+
+        $village = $this->municipalityName($villageId);
+        $city = $village !== null ? trim(Str::before($village, ' - ')) : null;
+
+        return ImportedNameMatcher::baseSlug($name, $city ?: $village);
     }
 
     /**
@@ -286,7 +314,10 @@ class DuplicateResolver
     private function venueCandidates(string $name, int $villageId, string $baseSlug, ?string $street, ?float $latitude, ?float $longitude, ?array $visibleToCanalIds, ?string $coordinatesSource): array
     {
         $village = $this->municipalityName($villageId);
+        $city = $village !== null ? trim(Str::before($village, ' - ')) : null;
+        $cityIds = Municipality::cityWithDistrictIds($villageId);
         $newTokens = self::tokens($name);
+        $newVenueTokens = self::venueComparisonTokens($name, $city ?? $village);
         $hasPoint = $latitude !== null && $longitude !== null && ! NationwideCoordinates::needsLookup($latitude, $longitude);
         $precisePoint = $hasPoint && in_array($coordinatesSource, self::PRECISE_COORDINATES, true);
         // Kto miesto nepozná po mene, napíše často len adresu — aj do názvu.
@@ -295,7 +326,7 @@ class DuplicateResolver
 
         $venues = Venue::query()
             ->where(fn ($q) => $q->whereNull('category')->orWhere('category', '!=', 'fallback'))
-            ->where(fn ($q) => $q->whereNull('village_id')->orWhere('village_id', $villageId))
+            ->where(fn ($q) => $q->whereNull('village_id')->orWhereIn('village_id', $cityIds))
             ->select(['id', 'name', 'street', 'latitude', 'longitude', 'coordinates_source', 'village_id', 'status'])
             ->when($visibleToCanalIds !== null, fn ($q) => $q->withExists([
                 'canals as linked_to_requester' => fn ($canals) => $canals->whereIn('canals.id', $visibleToCanalIds),
@@ -309,7 +340,9 @@ class DuplicateResolver
                 && $venue->status !== ModelStatus::Published
                 && ! $venue->linked_to_requester;
 
+            $inSameCity = in_array((int) $venue->village_id, $cityIds, true);
             $tokens = self::tokens((string) $venue->name);
+            $venueTokens = self::venueComparisonTokens((string) $venue->name, $city ?? $village);
             $distance = $hasPoint && $venue->latitude !== null && $venue->longitude !== null
                 && ! NationwideCoordinates::needsLookup($venue->latitude, $venue->longitude)
                 ? self::distanceMeters($latitude, $longitude, (float) $venue->latitude, (float) $venue->longitude)
@@ -319,7 +352,7 @@ class DuplicateResolver
             $samePlace = $distance !== null && $distance <= self::SAME_PLACE_METERS && array_intersect($newTokens, $tokens) !== [];
             // Rovnaká adresa ani rovnaký bod nie sú dôkaz — v jednom dome býva
             // viac podnikov. Len kandidát pre AI / kontrolu človekom, nikdy „istý".
-            $sameAddress = (int) $venue->village_id === $villageId
+            $sameAddress = $inSameCity
                 && array_intersect($newAddresses, self::addressKeys($village, $venue->street, (string) $venue->name)) !== [];
             $samePoint = $precisePoint && $distance !== null && $distance <= self::SAME_POINT_METERS
                 && ! in_array($venue->coordinates_source, ['municipality', 'ai'], true);
@@ -328,22 +361,27 @@ class DuplicateResolver
                 continue;
             }
 
-            // Rovnaký holý názov v tej istej obci je to isté miesto — import
-            // túto zhodu chytá už v manageri, ručné zadanie až tu.
-            $sameName = (int) $venue->village_id === $villageId
-                && ImportedNameMatcher::baseSlug((string) $venue->name, $village) === $baseSlug;
-            // Ten istý bod (oba presne umiestnené, do 40 m) a skoro rovnaký názov:
-            // „Zrkadlová sála" a „Zrkadlová sieň Primaciálneho paláca". Samotný
-            // bod dôkaz nie je (viac podnikov v jednom dome), s názvom áno.
-            $samePointName = $samePoint && (int) $venue->village_id === $villageId
+            // Rovnaký holý názov v tej istej obci (vrátane mestských častí) je to isté miesto.
+            $sameName = $inSameCity
+                && ImportedNameMatcher::baseSlug((string) $venue->name, $city ?? $village) === $baseSlug;
+            // Ten istý bod (oba presne umiestnené, do 40 m) alebo rovnaká ulica s číslom domu
+            // a skoro rovnaký názov (aj cez synonymá Dóm/Katedrála, Chrám/Kostol):
+            // „Zrkadlová sála" vs „Zrkadlová sieň Primaciálneho paláca", „Dóm sv. Štefana" vs „Katedrála sv. Štefana".
+            $venueSimilarity = max(self::jaccard($newTokens, $tokens), self::jaccard($newVenueTokens, $venueTokens));
+            $samePointName = $samePoint && $inSameCity
                 && in_array($venue->coordinates_source, self::PRECISE_COORDINATES, true)
-                && self::jaccard($newTokens, $tokens) >= self::SAME_POINT_NAME_JACCARD;
+                && $venueSimilarity >= self::SAME_POINT_NAME_JACCARD;
+            $sameAddressName = $sameAddress && $venueSimilarity >= self::SAME_POINT_NAME_JACCARD;
 
             $candidates[] = [
                 'model' => $venue,
-                'sure' => $sameName || $samePointName,
-                'reason' => $sameName ? 'Rovnaký názov v tej istej obci.' : 'Ten istý bod a takmer rovnaký názov.',
-                'score' => self::jaccard($newTokens, $tokens),
+                'sure' => $sameName || $samePointName || $sameAddressName,
+                'reason' => match (true) {
+                    $sameName => 'Rovnaký názov v tej istej obci.',
+                    $samePointName => 'Ten istý bod a takmer rovnaký názov.',
+                    default => 'Rovnaká adresa a takmer rovnaký názov.',
+                },
+                'score' => $venueSimilarity,
                 'distance' => $distance,
                 'hidden' => $hidden,
             ];
@@ -553,6 +591,10 @@ class DuplicateResolver
 
     private function hostIsUnique(string $host): bool
     {
+        if (in_array($host, self::GENERIC_HOSTS, true)) {
+            return false;
+        }
+
         return Canal::query()->where('website', 'like', '%'.$host.'%')->count() <= 1;
     }
 
@@ -619,6 +661,72 @@ class DuplicateResolver
         }
 
         return array_values(array_unique($keys));
+    }
+
+    /**
+     * Normalizované tokeny miesta pre porovnanie na rovnakej adrese / bode:
+     * zjednocuje synonymá chrámov (Dóm / Katedrála / Bazilika / Chrám / Kostol),
+     * skloňovanie „sv." a zahadzuje prívlastok „boží" a upresňujúcu zátvorku.
+     *
+     * @return array<int, string>
+     */
+    private static function venueComparisonTokens(string $value, ?string $locality = null): array
+    {
+        $slug = ImportedNameMatcher::baseSlug($value, $locality);
+
+        if ($slug === '') {
+            return [];
+        }
+
+        $mapped = [];
+
+        foreach (explode('-', $slug) as $token) {
+            if (strlen($token) < 2 || in_array($token, self::STOPWORDS, true) || $token === 'bozi') {
+                continue;
+            }
+
+            if (in_array($token, self::VENUE_SAINT_FORMS, true)) {
+                continue;
+            }
+
+            if (in_array($token, self::VENUE_CHURCH_SYNONYMS, true)) {
+                $mapped[] = 'kostol';
+
+                continue;
+            }
+
+            if (strlen($token) >= 3) {
+                $mapped[] = $token;
+            }
+        }
+
+        return array_values(array_unique($mapped));
+    }
+
+    /**
+     * Kmeňová zhoda pre kanály s rovnakým unikátnym webom: slová dĺžky >= 5
+     * stačí porovnať po prvých 5 písmenách (slovenské skloňovanie: „skauting" /
+     * „skautingu", „archieparchia" / „archieparchie").
+     *
+     * @param  array<int, string>  $a
+     * @param  array<int, string>  $b
+     */
+    private static function similarStemmedTokens(array $a, array $b): bool
+    {
+        if ($a === [] || $b === []) {
+            return false;
+        }
+
+        $stem = static fn (array $words): array => array_values(array_unique(array_map(
+            static fn (string $w): string => strlen($w) >= 5 ? substr($w, 0, 5) : $w,
+            $words,
+        )));
+
+        $sa = $stem($a);
+        $sb = $stem($b);
+        $common = count(array_intersect($sa, $sb));
+
+        return $common >= 2 || self::jaccard($sa, $sb) >= 0.4;
     }
 
     /**

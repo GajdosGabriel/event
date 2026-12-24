@@ -41,6 +41,9 @@ class ImportedNameMatcher
     {
         $normalized = self::normalize($value);
         $stripped = trim(preg_replace('/\s*\([^()]*\)\s*$/u', '', $normalized) ?? $normalized);
+        // „Bratislava – mestská časť Dúbravka" → „Bratislava Dúbravka" = „Bratislava - Dúbravka"
+        $stripped = trim(preg_replace('/\bmestsk[áa]\s+čas[ťt]\b/iu', ' ', $stripped) ?? $stripped);
+        $stripped = trim(preg_replace('/\s+/u', ' ', $stripped) ?? $stripped);
         $stripped = self::stripTrailingLocality($stripped, $locality);
 
         return Str::slug($stripped !== '' ? $stripped : $normalized);
@@ -102,13 +105,15 @@ class ImportedNameMatcher
         $value = EcavCongregationName::normalize($value);
         // „Cirkvi bratskej" / „Cirkev bratská" → úradný názov cirkvi.
         $value = ChurchName::normalize($value);
+        // „V.I.A.C." → „VIAC", „Č.R." → „CR" (inak Str::slug rozbije bodky na „v i a c").
+        $value = preg_replace_callback('/\b(?:[[:alpha:]]\.){2,}/u', static fn (array $m): string => str_replace('.', '', $m[0]), $value) ?? $value;
         $value = str_replace(["\u{2013}", "\u{2014}", "\u{2018}", "\u{2019}"], ['-', '-', "'", "'"], $value);
         $value = preg_replace('/\([^()]*\)/u', ' ', $value) ?? $value;
         $key = ' '.str_replace('-', ' ', Str::slug($value)).' ';
 
         // Dvakrát: prekrývajúce sa zhody („o z a s") regex v jednom prechode preskočí.
         for ($i = 0; $i < 2; $i++) {
-            $key = preg_replace('/ (obcianske zdruzenie|obcianske zduzenie|neziskova organizacia|spol s r o|s r o|sro|o z|oz|n o|no|a s|as|spol|o p s) /', ' ', $key) ?? $key;
+            $key = preg_replace('/ (obcianske zdruzenie|obcianske zduzenie|neziskova organizacia|spol s r o|s r o|sro|o z|oz|n o|no|a s|as|spol|o p s|ops) /', ' ', $key) ?? $key;
             $key = preg_replace('/ (svateho|svatej|svaty|svata|svate|svatych|sv) /', ' sv ', $key) ?? $key;
         }
 
@@ -123,6 +128,9 @@ class ImportedNameMatcher
         $key = preg_replace('/^ (?:(?:'.self::PERSON_TITLES.') )+(?=[a-z]+ [a-z]+ $)/', ' ', $key) ?? $key;
 
         $key = preg_replace('/^ (rimsko katolicka|rimskokatolicka|rimskokatolicky|rimskokatolicke|katolicka|katolicke|katolicky|zdruzenie|spolok) /', ' ', $key) ?? $key;
+        // Organizačný obal na začiatku („Ústredie Slovenského skautingu", „Kongregácia
+        // misionárov …", „Spoločenstvo Extrémnej krížovej cesty") — len keď za ním ostávajú aspoň dve slová.
+        $key = preg_replace('/^ (ustredie|kongregacia|spolocenstvo) (?=[a-z]+ [a-z]+ )/', ' ', $key) ?? $key;
         $key = preg_replace('/ (na slovensku|v slovenskej republike|v sr|sr|slovensko|slovakia) $/', ' ', $key) ?? $key;
 
         $words = array_filter(
@@ -214,6 +222,7 @@ class ImportedNameMatcher
         'konferenci[ae] biskupov slovenska' => 'kbs',
         'ministerstv[oa] vnutra' => 'mv',
         'slovenskej republiky' => 'sr',
+        'cesk[ae]j? republik[ay]' => 'cr',
         'evanjelickej cirkvi augsburskeho vyznania' => 'ecav',
         'evanjelicka cirkev augsburskeho vyznania' => 'ecav',
     ];
