@@ -22,6 +22,14 @@ Route::get('/sitemap.xml', SitemapController::class)
     ->name('public.sitemap.root')
     ->withoutMiddleware('web')
     ->middleware('throttle:60,1');
+Route::get('/sitemap-main.xml', [SitemapController::class, 'main'])
+    ->name('public.sitemap.main.root')
+    ->withoutMiddleware('web')
+    ->middleware('throttle:60,1');
+Route::get('/sitemap-archive.xml', [SitemapController::class, 'archive'])
+    ->name('public.sitemap.archive.root')
+    ->withoutMiddleware('web')
+    ->middleware('throttle:60,1');
 
 Route::get('/login', function () {
     return null;

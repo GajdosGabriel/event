@@ -34,26 +34,60 @@ use Illuminate\Support\Facades\Cache;
  */
 class SitemapController extends Controller
 {
-    private const CACHE_SECONDS = 3600;
+    private const CACHE_SECONDS = 21600;
 
     /**
-     * Strop pre archív. Limit sitemapy je 50 000 URL a na tento počet portál
-     * zatiaľ nedosiahne; strop je tu preto, aby mapa nerástla donekonečna
-     * a aby ju vedel Laravel poskladať v jednom dotaze.
+     * Strop pre archív. Limit sitemapy je 50 000 URL; oddelením do vlastného
+     * súboru `sitemap-archive.xml` ostáva hlavná mapa malá a rýchla.
      */
     private const PAST_LIMIT = 5000;
 
     public function __invoke(): Response
     {
-        $xml = Cache::remember('sitemap.xml', self::CACHE_SECONDS, fn () => $this->build());
+        $xml = Cache::remember('sitemap.xml', self::CACHE_SECONDS, fn () => $this->buildIndex());
 
+        return $this->xmlResponse($xml);
+    }
+
+    public function main(): Response
+    {
+        $xml = Cache::remember('sitemap-main.xml', self::CACHE_SECONDS, fn () => $this->buildMain());
+
+        return $this->xmlResponse($xml);
+    }
+
+    public function archive(): Response
+    {
+        $xml = Cache::remember('sitemap-archive.xml', self::CACHE_SECONDS, fn () => $this->buildArchive());
+
+        return $this->xmlResponse($xml);
+    }
+
+    private function xmlResponse(string $xml): Response
+    {
         return response($xml, 200)
             ->header('Content-Type', 'application/xml; charset=utf-8')
-            ->header('Cache-Control', 'public, max-age=3600')
+            ->header('Cache-Control', 'public, max-age='.self::CACHE_SECONDS)
             ->header('X-Robots-Tag', 'noindex');
     }
 
-    private function build(): string
+    private function buildIndex(): string
+    {
+        $base = rtrim(PublicUrl::home(), '/');
+        $entries = collect([
+            $base.'/sitemap-main.xml',
+            $base.'/sitemap-archive.xml',
+        ])->map(fn (string $loc) => '  <sitemap>'."\n"
+            .'    <loc>'.htmlspecialchars($loc, ENT_XML1).'</loc>'."\n"
+            .'  </sitemap>');
+
+        return '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
+            .$entries->implode("\n")."\n"
+            .'</sitemapindex>'."\n";
+    }
+
+    private function buildMain(): string
     {
         $urls = collect()
             ->push($this->url(PublicUrl::home(), null, 'hourly', '1.0'))
@@ -62,12 +96,21 @@ class SitemapController extends Controller
             ->push($this->url(PublicUrl::archive(), null, 'daily', '0.5'))
             ->push($this->url(PublicUrl::forOrganizers(), null, 'monthly', '0.6'))
             ->merge($this->events())
-            ->merge($this->pastEvents())
             ->merge($this->municipalities())
             ->merge($this->tags())
             ->merge($this->venues())
             ->merge($this->canals())
             ->merge($this->persons());
+
+        return '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
+            .$urls->implode("\n")."\n"
+            .'</urlset>'."\n";
+    }
+
+    private function buildArchive(): string
+    {
+        $urls = $this->pastEvents();
 
         return '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"

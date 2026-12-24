@@ -40,7 +40,7 @@
     # Ide rovno na front controller, nie prepisom na /api/sitemap.xml: Laravel
     # smeruje podľa pôvodného REQUEST_URI, ktorý interný prepis nemení, takže
     # by hľadal routu `/sitemap.xml`. Tá preto existuje aj v routes/web.php.
-    RewriteRule ^sitemap\.xml$ api/public/index.php [L]
+    RewriteRule ^sitemap(-(?:main|archive))?\.xml$ api/public/index.php [L]
 
     # --- 2. crawlery a náhľady odkazov ----------------------------------
     # Facebook, Messenger, WhatsApp, LinkedIn ani vyhľadávače nespúšťajú JS.

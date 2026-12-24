@@ -159,6 +159,12 @@ Route::delete('/impersonation', [AdminImpersonationController::class, 'destroy']
 Route::get('sitemap.xml', SitemapController::class)
     ->name('public.sitemap')
     ->middleware('throttle:60,1');
+Route::get('sitemap-main.xml', [SitemapController::class, 'main'])
+    ->name('public.sitemap.main')
+    ->middleware('throttle:60,1');
+Route::get('sitemap-archive.xml', [SitemapController::class, 'archive'])
+    ->name('public.sitemap.archive')
+    ->middleware('throttle:60,1');
 Route::get('prerender', PrerenderController::class)
     ->name('public.prerender');
 
