@@ -81,4 +81,22 @@ describe('NotificationBell', () => {
     expect(wrapper.find('button').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Nová správa')
   })
+  it('shows unread count on grouped notifications', async () => {
+    const grouped = {
+      data: [
+        { ...item, id: 'n1', read_at: null },
+        { ...item, id: 'n2', read_at: null },
+        { ...item, id: 'n3', read_at: '2026-09-27T11:00:00Z' },
+      ],
+      meta: { current_page: 1, last_page: 1, unread: 2 },
+    }
+    vi.mocked(api.fetchUnreadCount).mockResolvedValue(2)
+    vi.mocked(api.fetchNotifications).mockResolvedValue(grouped)
+    const wrapper = create()
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    expect(wrapper.get('h2').text()).toContain('2')
+    expect(wrapper.get('li').text()).toContain('2×')
+  })
 })
