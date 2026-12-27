@@ -29,9 +29,11 @@ class CanalResource extends JsonResource
         $data['status_label'] = $this->statusLabel();
         $data['allowed_statuses'] = $this->allowedStatuses($request);
 
+        $isAdminContext = $user?->hasRole('super-admin') && ! $request->routeIs('dashboard.*');
+
         // Prevzatý kanál správca nearchivuje (CanalPolicy::archive) — stav mu
         // vo formulári neponúkame. Admin ho mení v /admin.
-        if ($this->resource->isClaimed() && ! $user?->hasRole('super-admin')
+        if ($this->resource->isClaimed() && ! $isAdminContext
             && $this->status !== ModelStatus::Archived) {
             $data['allowed_statuses'] = array_values(array_filter(
                 $data['allowed_statuses'],
@@ -51,8 +53,8 @@ class CanalResource extends JsonResource
             $data['claimed_by_user_id'] = $this->claimed_by_user_id;
         }
 
-        // Technický e-mail o zverejnenej akcii (CanalEventOffer) — len super-admin.
-        if ($user?->hasRole('super-admin')) {
+        // Technický e-mail o zverejnenej akcii (CanalEventOffer) — len super-admin v /admin.
+        if ($isAdminContext) {
             // Pôvod kanála: kto ho založil a kto ho prevzal. Organizátor to
             // nevidí — prevzatý kanál založila platforma, správca ho len spravuje.
             if ($request->route()?->getActionMethod() === 'show') {

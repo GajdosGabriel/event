@@ -84,7 +84,7 @@ enum ModelStatus: string implements HasLabel
     /** @return array<int, self> */
     private static function casesForUser(?User $user): array
     {
-        return ($user && $user->hasRole('super-admin'))
+        return ($user && $user->hasRole('super-admin') && ! request()->routeIs('dashboard.*'))
             ? [self::Draft, self::Published, self::Archived, self::Blocked]
             : [self::Draft, self::Published, self::Archived];
     }

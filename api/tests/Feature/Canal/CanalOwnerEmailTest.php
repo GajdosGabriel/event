@@ -13,7 +13,9 @@ use App\Models\CanalEmail;
 use App\Models\SystemLog;
 use App\Models\User;
 use App\Services\Canals\CanalClaims;
+use App\Services\Canals\CanalEmails;
 use App\Services\Canals\CanalMembership;
+use App\Services\Imports\ImportedCanalManager;
 use App\Services\Users\GuestAccountProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -42,6 +44,7 @@ class CanalOwnerEmailTest extends TestCase
 
         $this->admin = $this->user('admin@portal.test');
         $this->admin->assignRole('super-admin');
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
 
         $this->canal = Canal::factory()->create([
             'name' => 'Farnosť Hájske',
@@ -52,7 +55,7 @@ class CanalOwnerEmailTest extends TestCase
             'status' => ModelStatus::Published->value,
             'published_at' => now(),
         ]);
-        app(CanalMembership::class)->attach($this->canal, $this->admin, CanalRole::Owner);
+        app(CanalMembership::class)->attach($this->canal, $systemOwner, CanalRole::Owner);
         SystemLog::query()->delete();
     }
 
@@ -125,7 +128,7 @@ class CanalOwnerEmailTest extends TestCase
         $this->approve($jozef);
 
         // Tím si zadá kontakt sám.
-        app(\App\Services\Canals\CanalEmails::class)->sync($this->canal->fresh(), 'kancelaria@farnost.sk', []);
+        app(CanalEmails::class)->sync($this->canal->fresh(), 'kancelaria@farnost.sk', []);
         app(CanalMembership::class)->attach($this->canal->fresh(), $maria, CanalRole::Owner);
 
         $this->assertSame('kancelaria@farnost.sk', $this->canal->fresh()->email);
@@ -206,7 +209,7 @@ class CanalOwnerEmailTest extends TestCase
         $this->assertSame('info@farnost.sk', $canal->email);
         $this->assertFalse(CanalEmail::where('canal_id', $canal->id)->where('email', 'jozef@gmail.test')->exists());
         $this->assertFalse($canal->users()->withTrashed()->where('users.id', $jozef->id)->exists());
-        $this->assertTrue($canal->owners()->where('users.id', $this->admin->id)->exists());
+        $this->assertTrue($canal->owners()->where('users.id', app(ImportedCanalManager::class)->systemOwner()->id)->exists());
         $this->assertTrue(SystemLog::where('event', 'canals.owner_deleted')->where('status', 'released')->exists());
 
         // Obnovený účet kanál späť nedostane — o tom rozhoduje admin.

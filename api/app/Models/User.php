@@ -306,13 +306,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Je toto vyhradený systémový účet (technický vlastník neprevzatých importov)?
+     * Nemá rolu `super-admin`, neprihlasuje sa, nedostáva správy ani e-maily.
+     */
+    public function isSystemAccount(): bool
+    {
+        return $this->registered_via === 'system';
+    }
+
+    /**
      * Môže tento účet posielať správy cez „Poslať správu"?
      * Len overený (potvrdený e-mail) a neblokovaný — anti-spam: každá správa
      * má dohľadateľného odosielateľa, hostia neposielajú vôbec.
      */
     public function canSendMessages(): bool
     {
-        return $this->email_verified_at !== null
+        return ! $this->isSystemAccount()
+            && $this->email_verified_at !== null
             && ! $this->isBlocked();
     }
 
@@ -323,7 +333,8 @@ class User extends Authenticatable
      */
     public function canReceiveMessages(): bool
     {
-        return $this->email !== null
+        return ! $this->isSystemAccount()
+            && $this->email !== null
             && $this->email_verified_at !== null
             && ! $this->isBlocked();
     }
@@ -397,6 +408,10 @@ class User extends Authenticatable
 
     public function displayName(): string
     {
+        if ($this->isSystemAccount()) {
+            return (string) config('canals.system_owner.name', 'Tixio systém');
+        }
+
         $name = (string) $this->personName();
 
         if ($name !== '') {

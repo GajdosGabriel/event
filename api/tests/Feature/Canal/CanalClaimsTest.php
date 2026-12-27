@@ -11,11 +11,14 @@ use App\Models\CanalClaim;
 use App\Models\Event;
 use App\Models\SystemLog;
 use App\Models\User;
+use App\Notifications\CanalClaimNotice;
 use App\Notifications\CanalContactNotice;
+use App\Repositories\Contracts\CanalRepository;
 use App\Services\Canals\CanalClaims;
 use App\Services\Canals\CanalContactVerifier;
 use App\Services\Canals\CanalInviter;
 use App\Services\Canals\CanalMembership;
+use App\Services\Imports\ImportedCanalManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Mail;
@@ -45,6 +48,7 @@ class CanalClaimsTest extends TestCase
 
         $this->admin = $this->user('admin@portal.test');
         $this->admin->assignRole('super-admin');
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
 
         $this->canal = Canal::factory()->create([
             'name' => 'Farnosť Hájske',
@@ -53,7 +57,7 @@ class CanalClaimsTest extends TestCase
             'status' => ModelStatus::Published->value,
             'published_at' => now(),
         ]);
-        app(CanalMembership::class)->attach($this->canal, $this->admin, CanalRole::Owner);
+        app(CanalMembership::class)->attach($this->canal, $systemOwner, CanalRole::Owner);
         SystemLog::query()->delete();
     }
 
@@ -96,11 +100,11 @@ class CanalClaimsTest extends TestCase
 
         $canal = $this->canal->fresh();
         $this->assertFalse($canal->isManaged());
-        $this->assertSame([$this->admin->id], $canal->users()->pluck('users.id')->all());
+        $this->assertSame([app(ImportedCanalManager::class)->systemOwner()->id], $canal->users()->pluck('users.id')->all());
         $this->assertSame(CanalClaimStatus::Reverted, $claim->fresh()->status);
         $this->assertTrue(SystemLog::where('event', 'canals.claim_reverted')->exists());
         $reverted = SystemLog::where('event', 'mail.simulated')->where('recipient', 'jozef@gmail.test')->latest('id')->first();
-        $this->assertSame(\App\Notifications\CanalClaimNotice::class, $reverted?->context['class']);
+        $this->assertSame(CanalClaimNotice::class, $reverted?->context['class']);
         $this->assertStringContainsString('Farnosť Hájske', $reverted->message);
 
         // Druhá námietka už nejde.
@@ -239,7 +243,7 @@ class CanalClaimsTest extends TestCase
                 'registration_source' => RegistrationSource::IMPORT->value,
                 'email' => "info{$i}@org.test",
             ]);
-            app(CanalMembership::class)->attach($canal, $this->admin, CanalRole::Owner);
+            app(CanalMembership::class)->attach($canal, app(ImportedCanalManager::class)->systemOwner(), CanalRole::Owner);
 
             $response = $this->actingAs($spammer, 'sanctum')
                 ->postJson("/api/canals/{$canal->id}/claims", ['method' => 'contact_email']);
@@ -273,7 +277,7 @@ class CanalClaimsTest extends TestCase
         app(CanalMembership::class)->attach($canal, $owner, CanalRole::Owner);
         SystemLog::query()->delete();
 
-        app(\App\Repositories\Contracts\CanalRepository::class)->update($canal->id, ['email' => 'Novy@Divadlo.test']);
+        app(CanalRepository::class)->update($canal->id, ['email' => 'Novy@Divadlo.test']);
 
         $canal->refresh();
         $this->assertNull($canal->email_verified_at);

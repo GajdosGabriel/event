@@ -25,7 +25,7 @@ class ImpersonationController extends Controller
         abort_if(Impersonation::active($admin), 403, __('users.errors.impersonate_nested'));
         abort_if((int) $user->id === (int) $admin->id, 403, __('users.errors.impersonate_self'));
         // Iný super-admin by znamenal konať pod menom kolegu s rovnakými právami.
-        abort_if($user->hasRole('super-admin'), 403, __('users.errors.impersonate_admin'));
+        abort_if($user->hasRole('super-admin') || $user->isSystemAccount(), 403, __('users.errors.impersonate_admin'));
 
         $token = $user->createToken(
             Impersonation::tokenName($admin),

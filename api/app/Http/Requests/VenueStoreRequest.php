@@ -30,8 +30,9 @@ class VenueStoreRequest extends FormRequest
 
         // Správca miesta je voliteľný — miesto môže byť v správe admina alebo
         // (neskôr) samotného vlastníka. Povinný ostáva pre používateľa
-        // dashboardu, inak by si miesto vytvoril a vzápätí k nemu stratil prístup.
-        $isAdmin = (bool) $this->user()?->hasRole('super-admin');
+        // dashboardu (vrátane super-admina v /dashboard), inak by si miesto
+        // vytvoril a vzápätí k nemu stratil prístup.
+        $isAdmin = (bool) $this->user()?->hasRole('super-admin') && ! $this->routeIs('dashboard.*');
 
         return [
             'canal_id' => [$isAdmin ? 'nullable' : 'required_without_all:canal_ids,owner_canal_id', 'integer', 'exists:canals,id'],
@@ -75,7 +76,7 @@ class VenueStoreRequest extends FormRequest
 
             $user = $this->user();
 
-            if ($user === null || $user->hasRole('super-admin')) {
+            if ($user === null || ($user->hasRole('super-admin') && ! $this->routeIs('dashboard.*'))) {
                 return;
             }
 

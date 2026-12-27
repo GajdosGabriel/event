@@ -184,6 +184,9 @@ class NoticeSourceAssessor
     /** @return array<string, mixed> */
     private function describe(string $url, string $text, string $title, CarbonImmutable $today): array
     {
+        $url = mb_scrub($url, 'UTF-8');
+        $text = mb_scrub($text, 'UTF-8');
+        $title = mb_scrub($title, 'UTF-8');
         $found = $this->dates($text);
 
         return [
@@ -275,7 +278,11 @@ class NoticeSourceAssessor
 
     private function title(string $html): string
     {
-        return preg_match('~<title[^>]*>(.*?)</title>~is', $html, $m) ? trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+        $html = mb_scrub($html, 'UTF-8');
+
+        return preg_match('~<title[^>]*>(.*?)</title>~is', $html, $m)
+            ? mb_scrub(trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 'UTF-8')
+            : '';
     }
 
     private function host(string $url): string

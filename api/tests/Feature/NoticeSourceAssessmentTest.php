@@ -178,4 +178,25 @@ class NoticeSourceAssessmentTest extends TestCase
         $this->assertNotNull($source->approved_at);
         $this->assertSame(0, $admin->notifications()->count());
     }
+
+    public function test_malformed_utf8_in_page_title_and_body_is_sanitized_for_json_encoding(): void
+    {
+        $canal = $this->canal();
+        $date = now()->addDays(15)->format('j. n. Y');
+        $invalidTitle = "Farnos\xE8 \x9Eilina"; // neplatné bajty z Windows-1250
+        $html = "<html><head><title>{$invalidTitle}</title></head><body><main><p>Pozývame na slávnostný vianočný koncert dňa {$date} vo farskom kostole, vstup je voľný pre všetkých veriacich aj návštevníkov mesta. Program začína o 18:00 a potrvá približne dve hodiny, podujatie pripravuje farnosť v spolupráci s miestnym zborom a mládežou. Po koncerte nasleduje malé agapé a spoločné stretnutie na farskom dvore, tešíme sa na vašu účasť.</p></main></body></html>";
+
+        $this->home($html);
+        $this->app->instance(ChatGPT::class, Mockery::mock(ChatGPT::class, fn ($m) => $m
+            ->shouldReceive('extractNoticeSourceVerdict')->once()->withArgs(function (string $name, array $pages): bool {
+                $encoded = json_encode($pages);
+
+                return is_string($encoded) && $encoded !== '';
+            })->andReturn(['worthwhile' => true, 'url' => 'https://farnost.example/', 'interval_days' => 14, 'reason' => 'OK'])));
+
+        $assessment = app(NoticeSourceAssessor::class)->assess($canal);
+
+        $this->assertNotNull($assessment);
+        $this->assertSame(NoticeSourceAssessment::WORTHWHILE, $assessment->verdict);
+    }
 }

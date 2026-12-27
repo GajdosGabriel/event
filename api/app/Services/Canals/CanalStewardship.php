@@ -91,7 +91,7 @@ class CanalStewardship
         $systemOwner = $this->systemOwner();
 
         if ($systemOwner === null) {
-            throw new RuntimeException('Na vrátenie prevzatia treba super-admina (technického vlastníka).');
+            throw new RuntimeException('Na vrátenie prevzatia treba systémového vlastníka.');
         }
 
         DB::transaction(function () use ($canal, $systemOwner) {

@@ -2,11 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\CanalRole;
 use App\Enums\ModelStatus;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\User;
 use App\Models\Venue;
+use App\Services\Canals\CanalAuditor;
+use App\Services\Imports\ImportedCanalManager;
 use App\Services\OpenAI\Detector;
 use App\Support\ContactList;
 use Illuminate\Console\Command;
@@ -130,13 +133,7 @@ class AiDetectFromText extends Command
 
     private function resolveSystemOwnerUser(): User
     {
-        $user = User::query()->find(1);
-
-        if (! $user instanceof User) {
-            throw new \RuntimeException('System owner user_id=1 neexistuje.');
-        }
-
-        return $user;
+        return app(ImportedCanalManager::class)->systemOwner();
     }
 
     private function ensureSystemOwnership(User $systemOwner, Canal $canal): void
@@ -144,6 +141,7 @@ class AiDetectFromText extends Command
         $changes = $systemOwner->canals()->syncWithoutDetaching([
             $canal->id => [
                 'is_owner' => true,
+                'role' => CanalRole::Owner->value,
                 'status' => ModelStatus::Published->value,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -152,16 +150,15 @@ class AiDetectFromText extends Command
 
         $systemOwner->canals()->updateExistingPivot($canal->id, [
             'is_owner' => true,
+            'role' => CanalRole::Owner->value,
             'status' => ModelStatus::Published->value,
             'updated_at' => now(),
         ]);
 
-        if ((int) ($systemOwner->canal_id ?? 0) !== (int) $canal->id) {
-            $systemOwner->forceFill(['canal_id' => $canal->id])->save();
-        }
+        $systemOwner->forgetCanalRoles();
 
         if ($changes['attached'] !== []) {
-            app(\App\Services\Canals\CanalAuditor::class)->memberChanged($canal, $systemOwner, null, \App\Enums\CanalRole::Owner, notify: false, context: ['reason' => 'import_technical_owner']);
+            app(CanalAuditor::class)->memberChanged($canal, $systemOwner, null, CanalRole::Owner, notify: false, context: ['reason' => 'import_technical_owner']);
         }
     }
 

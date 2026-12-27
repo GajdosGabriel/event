@@ -1,6 +1,14 @@
 <?php
 
 return [
+    // Technický vlastník neprevzatých importovaných a systémových kanálov.
+    // Vyhradený servisný účet bez roly `super-admin`, aby neprevzaté importy
+    // nezaplavovali osobný dashboard administrátorov ani nechodili na ich účet.
+    'system_owner' => [
+        'email' => env('CANAL_SYSTEM_OWNER_EMAIL', 'system@tixio.eu'),
+        'name' => 'Tixio systém',
+    ],
+
     // E-maily o zmenách vlastníctva kanála (CanalOwnershipChanged). Kým je
     // true, neodchádzajú — len sa zapíšu do denníka ako `mail.simulated`.
     'simulate_ownership_mail' => (bool) env('CANAL_OWNERSHIP_MAIL_SIMULATE', true),

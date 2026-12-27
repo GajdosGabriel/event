@@ -59,8 +59,11 @@ class CanalMembership
         $this->syncGlobalRoles($user);
 
         $this->auditor->memberChanged($canal, $user, $previous, $role);
-        // Štítok `organizer` v adresári Emailingu.
-        app(AccountMailing::class)->syncContact($user->email);
+
+        if (! $user->isSystemAccount()) {
+            // Štítok `organizer` v adresári Emailingu.
+            app(AccountMailing::class)->syncContact($user->email);
+        }
 
         // Nový vlastník spravovaného kanála. Pri prevzatí kanál ešte spravovaný
         // nie je — adresu tam zapíše CanalStewardship::complete().
@@ -101,7 +104,10 @@ class CanalMembership
         $this->syncGlobalRoles($user);
 
         $this->auditor->memberChanged($canal, $user, $previous, null);
-        app(AccountMailing::class)->syncContact($user->email);
+
+        if (! $user->isSystemAccount()) {
+            app(AccountMailing::class)->syncContact($user->email);
+        }
     }
 
     /** Zmena role existujúceho člena. */
@@ -120,6 +126,10 @@ class CanalMembership
      */
     public function syncGlobalRoles(User $user): void
     {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
         $derived = collect($user->canalRoleMap())
             ->map(fn (CanalRole $role) => $role->globalRole())
             ->unique()

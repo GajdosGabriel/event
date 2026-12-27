@@ -7,6 +7,7 @@ use App\Models\Canal;
 use App\Models\Event;
 use App\Models\NoticeSource;
 use App\Models\User;
+use App\Services\Imports\ImportedCanalManager;
 use App\Support\LocalDateTime;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -75,8 +76,7 @@ class NoticePublisher
         $canal = $source->canal()->firstOrFail();
         $author = $actor
             ?? $canal->claimedBy()->first()
-            ?? User::query()->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))->orderBy('id')->first()
-            ?? User::query()->orderBy('id')->first();
+            ?? app(ImportedCanalManager::class)->systemOwner();
 
         if ($author === null) {
             $source->update(['draft' => ['title' => $title, 'items' => $items], 'loaded_at' => now()]);

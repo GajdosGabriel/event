@@ -121,15 +121,20 @@ class ImportedCanalManagerTest extends TestCase
             'https://www.tkkbs.sk',
         );
 
-        $pivot = $superAdmin->canals()->where('canals.id', $canal->id)->firstOrFail()->pivot;
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
+        $this->assertTrue($systemOwner->isSystemAccount());
+        $this->assertFalse($systemOwner->hasRole('super-admin'));
+        $this->assertFalse($superAdmin->canals()->where('canals.id', $canal->id)->exists());
+
+        $pivot = $systemOwner->canals()->where('canals.id', $canal->id)->firstOrFail()->pivot;
 
         $this->assertTrue((bool) $pivot->is_owner);
         $this->assertSame(CanalRole::Owner->value, $pivot->role);
         $this->assertTrue(
-            $superAdmin->canInCanal((int) $canal->id, 'canal.update'),
+            $systemOwner->canInCanal((int) $canal->id, 'canal.update'),
             'Vlastník importovaného kanála ho musí vedieť upraviť.',
         );
-        $this->assertTrue($superAdmin->canInCanal((int) $canal->id, 'canal.team'));
+        $this->assertTrue($systemOwner->canInCanal((int) $canal->id, 'canal.team'));
     }
 
     #[Test]

@@ -16,6 +16,10 @@ class UserObserver
      */
     public function created(User $user): void
     {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
         // Účty vznikajú na viacerých miestach (overenie registrácie, Google,
         // Facebook, admin) — observer ich zachytí všetky naraz.
         Recorder::info('auth', 'registered', 'Nový účet ('.($user->registered_via ?: 'local').')',
@@ -38,6 +42,10 @@ class UserObserver
      */
     public function updated(User $user): void
     {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
         // Nová adresa účtu nahradí starú v jeho kanáloch (CanalOwnerAccounts).
         if ($user->wasChanged('email')) {
             app(CanalOwnerAccounts::class)->emailChanged($user, $user->getOriginal('email'));
@@ -71,6 +79,10 @@ class UserObserver
 
     public function deleted(User $user): void
     {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
         // Pri trvalom zmazaní členstvá zmizli spolu s účtom — niet čo prispôsobiť.
         if (! $user->isForceDeleting()) {
             app(CanalOwnerAccounts::class)->deleted($user);
@@ -81,6 +93,10 @@ class UserObserver
 
     public function restored(User $user): void
     {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
         app(CanalOwnerAccounts::class)->restored($user);
         app(AccountMailing::class)->syncContact($user->email);
     }

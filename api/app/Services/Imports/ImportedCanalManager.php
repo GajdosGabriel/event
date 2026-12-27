@@ -10,6 +10,7 @@ use App\Models\Canal;
 use App\Models\Municipality;
 use App\Models\User;
 use App\Services\Canals\CanalAuditor;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class ImportedCanalManager
@@ -130,29 +131,59 @@ class ImportedCanalManager
         return $canal->fresh();
     }
 
+    /**
+     * Vyhradený systémový účet, ktorý drží technické vlastníctvo neprevzatých
+     * importovaných a systémových kanálov. Nemá rolu `super-admin`, neprihlasuje
+     * sa a nedostáva e-maily ani notifikácie — osobný dashboard administrátorov
+     * tak ostáva čistý len s ich vlastnými kanálmi.
+     */
     public function systemOwner(): User
     {
-        $superAdmin = User::query()
-            ->whereHas('roles', fn ($query) => $query->where('name', 'super-admin'))
-            ->orderBy('id')
-            ->first();
+        $email = (string) config('canals.system_owner.email', 'system@tixio.eu');
 
-        if (! $superAdmin instanceof User) {
-            throw new \RuntimeException('Super-admin user is required for imported canals.');
+        $systemUser = User::withTrashed()
+            ->where('registered_via', 'system')
+            ->orderBy('id')
+            ->first()
+            ?? User::withTrashed()->where('email', $email)->first();
+
+        if ($systemUser instanceof User) {
+            if ($systemUser->trashed()) {
+                $systemUser->restore();
+            }
+
+            if ($systemUser->registered_via !== 'system') {
+                $systemUser->forceFill(['registered_via' => 'system'])->save();
+            }
+
+            return $systemUser;
         }
 
-        return $superAdmin;
+        return User::withoutEvents(function () use ($email): User {
+            $user = new User;
+            $user->forceFill([
+                'uuid' => (string) Str::uuid(),
+                'email' => $email,
+                'password' => Hash::make(Str::random(64)),
+                'registered_via' => 'system',
+                'email_verified_at' => null,
+                'blocked_at' => now(),
+                'blocked_reason' => 'Systémový účet pre neprevzaté importy',
+                'status' => ModelStatus::Published->value,
+                'canal_id' => null,
+            ]);
+            $user->save();
+
+            return $user;
+        });
     }
 
     private function ensureSystemOwnership(Canal $canal): void
     {
-        $superAdmin = $this->systemOwner();
+        $systemOwner = $this->systemOwner();
 
         // Rola musí ísť s `is_owner` ruka v ruke (viď App\Enums\CanalRole).
-        // Bez nej ostal pivot na DB defaulte `editor` — a editor nemá
-        // `canal.update` ani `canal.team`, takže vlastník importovaného kanála
-        // ho v dashboarde nevedel ani upraviť, ani spravovať jeho tím.
-        $changes = $superAdmin->canals()->syncWithoutDetaching([
+        $changes = $systemOwner->canals()->syncWithoutDetaching([
             $canal->id => [
                 'is_owner' => true,
                 'role' => CanalRole::Owner->value,
@@ -162,7 +193,7 @@ class ImportedCanalManager
             ],
         ]);
 
-        $superAdmin->canals()->updateExistingPivot($canal->id, [
+        $systemOwner->canals()->updateExistingPivot($canal->id, [
             'is_owner' => true,
             'role' => CanalRole::Owner->value,
             'status' => ModelStatus::Published->value,
@@ -171,14 +202,10 @@ class ImportedCanalManager
 
         // Práva sa kešujú na používateľa — bez zabudnutia by v tej istej
         // požiadavke ostala platiť rola spred priradenia.
-        $superAdmin->forgetCanalRoles();
+        $systemOwner->forgetCanalRoles();
 
         if ($changes['attached'] !== []) {
-            app(CanalAuditor::class)->memberChanged($canal, $superAdmin, null, CanalRole::Owner, notify: false, context: ['reason' => 'import_technical_owner']);
-        }
-
-        if ($superAdmin->canal_id === null) {
-            $superAdmin->forceFill(['canal_id' => $canal->id])->save();
+            app(CanalAuditor::class)->memberChanged($canal, $systemOwner, null, CanalRole::Owner, notify: false, context: ['reason' => 'import_technical_owner']);
         }
     }
 

@@ -84,9 +84,17 @@ class ChatGPT
      */
     public function extractNoticeSourceVerdict(string $canalName, array $pages, string $today): array
     {
+        $cleanPages = array_map(fn (array $page) => [
+            'url' => $this->sanitizeUtf8((string) ($page['url'] ?? '')),
+            'title' => $this->sanitizeUtf8((string) ($page['title'] ?? '')),
+            'newest' => $page['newest'] ?? null,
+            'future' => (int) ($page['future'] ?? 0),
+            'excerpt' => $this->sanitizeUtf8((string) ($page['excerpt'] ?? '')),
+        ], $pages);
+
         $data = $this->decodeJson($this->chatComplete(
             0,
-            $this->promptNoticeSource->prompt($this->sanitizeUtf8($canalName), $pages, $today),
+            $this->promptNoticeSource->prompt($this->sanitizeUtf8($canalName), $cleanPages, $today),
             $this->promptNoticeSource->jsonSchema(),
             timeout: 90,
         ));

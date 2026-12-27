@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\CanalOwnershipChanged;
 use App\Services\Canals\CanalInviter;
 use App\Services\Canals\CanalMembership;
+use App\Services\Imports\ImportedCanalManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -63,7 +64,8 @@ class CanalAuditTest extends TestCase
             'registration_source' => RegistrationSource::IMPORT->value,
             'email' => 'farnost@example.sk',
         ]);
-        app(CanalMembership::class)->attach($canal, $this->admin, CanalRole::Owner);
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
+        app(CanalMembership::class)->attach($canal, $systemOwner, CanalRole::Owner);
 
         $invitation = app(CanalInviter::class)->ensureOwnerInvitation($canal, 'farnost@example.sk');
         $farar = $this->user(['email' => 'farnost@example.sk']);
@@ -87,7 +89,7 @@ class CanalAuditTest extends TestCase
         ], $events);
 
         $removed = $this->canalLog($canal)->firstWhere('event', 'canals.member_removed');
-        $this->assertSame($this->admin->id, $removed->user_id);
+        $this->assertSame($systemOwner->id, $removed->user_id);
 
         // Kontakt = adresa organizátora → upozornenie na kontakt sa neposiela.
         $mail = SystemLog::where('event', 'mail.simulated')->sole();
@@ -107,7 +109,7 @@ class CanalAuditTest extends TestCase
             'registration_source' => RegistrationSource::IMPORT->value,
             'email' => 'info@farnost.sk',
         ]);
-        app(CanalMembership::class)->attach($canal, $this->admin, CanalRole::Owner);
+        app(CanalMembership::class)->attach($canal, app(ImportedCanalManager::class)->systemOwner(), CanalRole::Owner);
         $invitation = $canal->invitations()->create([
             'email' => 'jozef@example.sk',
             'role' => CanalRole::Owner->value,

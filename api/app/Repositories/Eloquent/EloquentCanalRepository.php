@@ -222,10 +222,11 @@ class EloquentCanalRepository extends AbstractRepository implements CanalReposit
         $oldEmail = $canal->email;
 
         // Novú adresu od tímu kanál nepoužíva, kým ju schránka nepotvrdí
-        // (CanalEmails::request). Super-admin a systém (bez prihláseného
-        // používateľa) ju menia hneď.
+        // (CanalEmails::request). Super-admin v /admin a systém (bez prihláseného
+        // používateľa) ju menia hneď; v /dashboard platia rovnaké pravidlá pre všetkých.
         $actor = auth('sanctum')->user();
-        $requested = $actor instanceof User && ! $actor->hasRole('super-admin')
+        $isAdminContext = $actor instanceof User && $actor->hasRole('super-admin') && ! request()->routeIs('dashboard.*');
+        $requested = $actor instanceof User && ! $isAdminContext
             && (array_key_exists('email', $properties) || $additionalEmails !== null);
 
         if ($requested) {

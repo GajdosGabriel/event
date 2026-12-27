@@ -180,21 +180,47 @@ class PosterTextExtractor
         );
 
         if ($result === null) {
-            // Konvertor je externá služba (PDF_CONVERTER_URL). Keď nebeží, nemá
-            // token alebo súbor odmietne, nemáme z PDF ani text, ani obrázky
-            // strán — volať AI naprázdno nemá zmysel.
+            // 413 vracia nginx pred konvertorom, keď je upload nad jeho
+            // `client_max_body_size`. Je to trvalý stav pre tento súbor —
+            // radiť „skúste to znova" by človeka posielalo do kruhu.
+            if ($failureStatus === 413) {
+                Log::warning('PosterTextExtractor: PDF prekročilo limit veľkosti konvertora.', [
+                    'filename' => $file->getClientOriginalName(),
+                    'size' => $file->getSize(),
+                    'converter_status' => $failureStatus,
+                ]);
+
+                throw new PosterExtractionException(__('poster.extract.pdf_too_large'));
+            }
+
+            // Externý konvertor môže dočasne chýbať alebo vrátiť chybu (napr. 404/5xx).
+            // Ak má PDF textovú vrstvu (typicky farské oznamy z Wordu), vytiahneme
+            // text lokálne cez `smalot/pdfparser` a nepotrebujeme externú službu.
+            $localText = $this->normalizeText($this->extractTextLocally($binary));
+            $localExtraction = new PosterExtraction(
+                text: $localText,
+                imageDataUrls: [],
+                kind: 'pdf',
+                pageCount: 1,
+            );
+
+            if ($localExtraction->hasUsableText()) {
+                Log::info('PosterTextExtractor: konvertor zlyhal, text z PDF dodal lokálny parser.', [
+                    'filename' => $file->getClientOriginalName(),
+                    'converter_status' => $failureStatus,
+                    'local_chars' => mb_strlen($localText),
+                ]);
+
+                return $localExtraction;
+            }
+
             Log::warning('PosterTextExtractor: PDF sa nepodarilo skonvertovať.', [
                 'filename' => $file->getClientOriginalName(),
                 'size' => $file->getSize(),
                 'converter_status' => $failureStatus,
             ]);
 
-            // 413 vracia nginx pred konvertorom, keď je upload nad jeho
-            // `client_max_body_size`. Je to trvalý stav pre tento súbor —
-            // radiť „skúste to znova" by človeka posielalo do kruhu.
-            throw new PosterExtractionException(__($failureStatus === 413
-                ? 'poster.extract.pdf_too_large'
-                : 'poster.extract.pdf_failed'));
+            throw new PosterExtractionException(__('poster.extract.pdf_failed'));
         }
 
         $text = $this->normalizeText($result->fullText);

@@ -168,7 +168,7 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
         // nekontroluje nič, cudzie právo tam nie je čo zneužiť.
         $mover = auth('sanctum')->user();
 
-        if ($canalChanged && $mover instanceof User && ! $mover->hasRole('super-admin')) {
+        if ($canalChanged && $mover instanceof User && ! $this->isAdminContext($mover)) {
             abort_unless($mover->canInCanal((int) $properties['canal_id'], 'event.create'), 403);
         }
 
@@ -751,7 +751,7 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
 
         $user = auth('sanctum')->user();
 
-        if (! $user instanceof User || $user->hasRole('super-admin')) {
+        if (! $user instanceof User || $this->isAdminContext($user)) {
             return false;
         }
 
@@ -765,7 +765,7 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
         $user = auth('sanctum')->user();
         $query = $venue->activeCanals();
 
-        if ($user instanceof User && ! $user->hasRole('super-admin')) {
+        if ($user instanceof User && ! $this->isAdminContext($user)) {
             $accessibleCanalIds = $user->dashboardCanalIds();
             $accessibleVenueCanalId = (clone $query)
                 ->whereIn('canals.id', $accessibleCanalIds)
@@ -789,13 +789,18 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
     {
         $user = auth('sanctum')->user();
 
-        if (! $user instanceof User || $user->hasRole('super-admin')) {
+        if (! $user instanceof User || $this->isAdminContext($user)) {
             return;
         }
 
         if (! $user->dashboardCanalIds()->contains($canalId)) {
             abort(422, 'Selected venue does not belong to an accessible canal.');
         }
+    }
+
+    private function isAdminContext(User $user): bool
+    {
+        return $user->hasRole('super-admin') && ! request()->routeIs('dashboard.*');
     }
 
     /**

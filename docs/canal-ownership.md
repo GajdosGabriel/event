@@ -8,7 +8,7 @@
 | Členstvo | `canal_user.role` | `owner` (v UI **Správca**) / `editor` / `viewer` (Prehliadač) / `checkin`. Mení len `CanalMembership`. |
 | Hlavný správca | `canals.claimed_by_user_id` | Kto prevzatý kanál prevzal. V dashboarde ho nikto neodoberie ani nepreradí. |
 | Verejný kontakt | `canals.email`, `phone` | Údaj na stránke. Po fáze 2 už nerozhoduje, kto dostáva notifikácie. |
-| Technický vlastník | super-admin (`ImportedCanalManager::systemOwner()`) | Vlastník neprevzatého importu. Neoslovuje sa. |
+| Technický vlastník | systémový účet `system@tixio.eu` (`ImportedCanalManager::systemOwner()`) | Vlastník neprevzatého importu (bez roly `super-admin`, neprihlasuje sa). Neoslovuje sa. |
 | Zberný kanál | `CollectionCanal::is()` | Importovaný kanál pomenovaný po zdroji (napr. vyveska.sk), obsahuje podujatia rôznych organizátorov. |
 
 ## Platforma, správca a tím
