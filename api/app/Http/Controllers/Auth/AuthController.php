@@ -548,11 +548,20 @@ class AuthController extends Controller
 
     /**
      * Prvý zaregistrovaný používateľ v systéme sa automaticky stáva super-adminom.
+     * Systémový účet pre neprevzaté importy sa do počtu neráta.
      * Všetci ďalší používatelia žiadnu rolu automaticky nedostávajú.
      */
     protected function assignSuperAdminIfFirstUser(User $user): void
     {
-        if (User::count() === 1 && ! $user->hasRole('super-admin')) {
+        if ($user->isSystemAccount()) {
+            return;
+        }
+
+        $humanUsersCount = User::query()
+            ->where(fn ($query) => $query->whereNull('registered_via')->orWhere('registered_via', '!=', 'system'))
+            ->count();
+
+        if ($humanUsersCount === 1 && ! $user->hasRole('super-admin')) {
             $user->assignRole('super-admin');
         }
     }

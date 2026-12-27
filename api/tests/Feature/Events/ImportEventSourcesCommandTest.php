@@ -8,7 +8,9 @@ use App\Models\Canal;
 use App\Models\Event;
 use App\Models\User;
 use App\Models\Venue;
+use App\Services\Imports\ImportedCanalManager;
 use App\Services\Imports\VyveskaRssService;
+use Carbon\Carbon;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -70,11 +72,17 @@ class ImportEventSourcesCommandTest extends TestCase
         // Web zdroja ostáva zbernému kanálu, menovaný organizátor ho nededí.
         $this->assertNull($canal->website);
 
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
+
         $this->assertDatabaseHas('canal_user', [
             'canal_id' => $canal->id,
-            'user_id' => $superAdmin->id,
+            'user_id' => $systemOwner->id,
             'is_owner' => true,
             'status' => ModelStatus::Published->value,
+        ]);
+        $this->assertDatabaseMissing('canal_user', [
+            'canal_id' => $canal->id,
+            'user_id' => $superAdmin->id,
         ]);
 
         $venue = Venue::query()
@@ -87,7 +95,7 @@ class ImportEventSourcesCommandTest extends TestCase
         $this->assertNotNull($event);
         $this->assertSame($canal->id, $event->canal_id);
         $this->assertSame($venue->id, $event->venue_id);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame($systemOwner->id, $event->user_id);
         $this->assertSame('2026-03-12 23:00:00', $event->start_at?->format('Y-m-d H:i:s'));
         $this->assertSame('2026-03-15 22:59:59', $event->end_at?->format('Y-m-d H:i:s'));
         $this->assertSame('2026-03-08 22:59:59', $event->registration_deadline_at?->format('Y-m-d H:i:s'));
@@ -163,7 +171,7 @@ class ImportEventSourcesCommandTest extends TestCase
 
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertCount(2, $event->files);
 
         $imageFile = $event->files->firstWhere('type', FileType::IMAGE);
@@ -221,7 +229,7 @@ class ImportEventSourcesCommandTest extends TestCase
 
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertCount(1, $event->files);
 
         $imageFile = $event->files->firstWhere('type', FileType::IMAGE);
@@ -279,12 +287,12 @@ class ImportEventSourcesCommandTest extends TestCase
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
         $this->assertSame($canal->id, $event->canal_id);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertStringContainsString('Komunita rehole premonštrátov v Košiciach pozýva', (string) $event->body);
         $this->assertSame(
             '2026-04-08 08:00:00',
             $event->meta['import']['published_at_source'] !== null
-                ? \Carbon\Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s')
+                ? Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s')
                 : null
         );
         $this->assertCount(1, $event->files);
@@ -442,11 +450,11 @@ class ImportEventSourcesCommandTest extends TestCase
         $this->assertSame($title, $event->name);
         $this->assertStringContainsString('Muži opäť spoja sily na pešej púti', (string) $event->body);
         $this->assertStringContainsString('bazilike v Šaštíne', (string) $event->body);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertSame(
             '2026-04-08 07:30:00',
             $event->meta['import']['published_at_source'] !== null
-                ? \Carbon\Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s')
+                ? Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s')
                 : null
         );
     }
@@ -581,7 +589,7 @@ class ImportEventSourcesCommandTest extends TestCase
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
         $this->assertSame($canal->id, $event->canal_id);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         // Body is the .vv-prose description only; the info box (date/venue) and
         // the trailing "Ďalšie podujatia" related-event cards are chrome.
         $this->assertStringContainsString('rómskych komunitách', (string) $event->body);
@@ -653,7 +661,7 @@ class ImportEventSourcesCommandTest extends TestCase
 
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertSame($detailUrl, $event->orginal_source);
 
         $this->assertDatabaseMissing('events', [
@@ -716,10 +724,10 @@ class ImportEventSourcesCommandTest extends TestCase
 
         $event = Event::query()->where('orginal_source', $detailUrl)->first();
         $this->assertNotNull($event);
-        $this->assertSame($superAdmin->id, $event->user_id);
+        $this->assertSame(app(ImportedCanalManager::class)->systemOwner()->id, $event->user_id);
         $this->assertSame('2026-04-14 15:45:00', $event->start_at?->format('Y-m-d H:i:s'));
         $this->assertSame('2026-04-14 17:45:00', $event->end_at?->format('Y-m-d H:i:s'));
-        $this->assertSame('2026-04-07 14:38:06', $event->meta['import']['published_at_source'] !== null ? \Carbon\Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s') : null);
+        $this->assertSame('2026-04-07 14:38:06', $event->meta['import']['published_at_source'] !== null ? Carbon::parse($event->meta['import']['published_at_source'])->format('Y-m-d H:i:s') : null);
     }
 
     #[Test]

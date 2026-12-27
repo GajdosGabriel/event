@@ -6,6 +6,7 @@ use App\Enums\ModelStatus;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Imports\ImportedCanalManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
@@ -22,9 +23,10 @@ class HandOverCyrilometodiadaMigrationTest extends TestCase
     {
         $admin = User::factory()->create();
         $admin->assignRole(Role::findOrCreate('super-admin'));
+        $systemOwner = app(ImportedCanalManager::class)->systemOwner();
         $member = User::factory()->create(['id' => 8, 'email' => 'clen@cyrilometodiada.sk', 'canal_id' => null]);
 
-        $imported = $this->organization(276, 'CYRILOMETODIADA', 'import', $admin);
+        $imported = $this->organization(276, 'CYRILOMETODIADA', 'import', $systemOwner);
         $duplicate = $this->organization(1956, 'CYRILOMETODIADA, o. z.', 'self', $member);
         $event = Event::factory()->create(['canal_id' => $duplicate->id, 'user_id' => $member->id]);
 
@@ -34,7 +36,7 @@ class HandOverCyrilometodiadaMigrationTest extends TestCase
         $this->assertSame($member->id, (int) $imported->claimed_by_user_id);
         $this->assertSame($imported->id, (int) $event->fresh()->canal_id);
         $this->assertSame($imported->id, (int) Canal::withTrashed()->find($duplicate->id)->merged_into_id);
-        $this->assertFalse($imported->users()->where('users.id', $admin->id)->exists());
+        $this->assertFalse($imported->users()->where('users.id', $systemOwner->id)->exists());
     }
 
     #[Test]
