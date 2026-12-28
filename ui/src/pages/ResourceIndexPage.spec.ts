@@ -6,12 +6,13 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@/api/index', () => ({ default: { get, post: vi.fn(), delete: vi.fn() } }))
 
 import ResourceIndexPage from './ResourceIndexPage.vue'
+import { t } from '@/i18n'
 
 function pagedResponse(currentPage: number, lastPage = 5) {
   return { data: { data: [], meta: { current_page: currentPage, last_page: lastPage } } }
 }
 
-async function mountAt(path: string) {
+async function mountAt(path: string, scope: 'dashboard' | 'admin' = 'dashboard') {
   const router: Router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }],
@@ -19,7 +20,7 @@ async function mountAt(path: string) {
   await router.push(path)
 
   const wrapper = mount(ResourceIndexPage, {
-    props: { resource: 'event' as const, scope: 'dashboard' as const },
+    props: { resource: 'event' as const, scope },
     global: { plugins: [router] },
   })
   await flushPromises()
@@ -47,8 +48,8 @@ describe('ResourceIndexPage — stránkovanie v adrese', () => {
     expect(lastParams()['page']).toBe(3)
   })
 
-  it('obnoví filter pozornosti z odkazu a zrušením ho odstráni aj z API', async () => {
-    const { wrapper, router } = await mountAt('/dashboard/events?attention=missing_image')
+  it('obnoví filter pozornosti z odkazu v admine a zrušením ho odstráni aj z API', async () => {
+    const { wrapper, router } = await mountAt('/admin/events?attention=missing_image', 'admin')
     expect(lastParams().attention).toBe('missing_image')
     const attention = wrapper.findAll('select').find(select => select.find('option[value="missing_image"]').exists())!
     expect((attention.element as HTMLSelectElement).value).toBe('missing_image')
@@ -167,6 +168,65 @@ describe('ResourceIndexPage — refresh', () => {
     await wrapper.get('.index-list button').trigger('click'); await flushPromises()
     expect(router.currentRoute.value.query).toEqual({})
     expect(lastParams().search).toBeUndefined()
+    wrapper.unmount()
+  })
+})
+
+describe('ResourceIndexPage — zjednodušený dashboard events', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    get.mockReset()
+  })
+
+  it('skryje lištu filtrov pri ≤ 5 akciách bez aktívneho filtra', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: [{ id: 1, name: 'Event 1' }, { id: 2, name: 'Event 2' }],
+        meta: { current_page: 1, last_page: 1, total: 2 },
+      },
+    })
+    const { wrapper } = await mountAt('/dashboard/events')
+
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
+    expect(wrapper.find('select').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('pri > 5 akciách zobrazí rýchle záložky, zoradenie a hľadanie bez admin filtrov', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: [{ id: 1, name: 'Event 1' }],
+        meta: { current_page: 1, last_page: 2, total: 8 },
+      },
+    })
+    const { wrapper } = await mountAt('/dashboard/events')
+
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
+    expect(wrapper.findAll('select').some(s => s.find('option[value="missing_image"]').exists())).toBe(false)
+    expect(wrapper.findAll('select').some(s => s.find('option[value="notice"]').exists())).toBe(false)
+    expect(wrapper.find('input[type="date"]').exists()).toBe(false)
+
+    const draftsTab = wrapper.findAll('[role="tab"]').find(tab => tab.text().includes(t('filters.tabs.drafts')))!
+    await draftsTab.trigger('click')
+    await flushPromises()
+
+    expect(lastParams()['status']).toBe('draft')
+    expect(lastParams()['page']).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('zobrazí lištu pri odkaze s aktívnym filtrom aj keď je výsledok ≤ 5 akcií', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: [{ id: 1, name: 'Draft 1' }],
+        meta: { current_page: 1, last_page: 1, total: 1 },
+      },
+    })
+    const { wrapper } = await mountAt('/dashboard/events?status=draft')
+
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
+    const draftsTab = wrapper.findAll('[role="tab"]').find(tab => tab.text().includes(t('filters.tabs.drafts')))!
+    expect(draftsTab.classes()).toContain('active')
     wrapper.unmount()
   })
 })

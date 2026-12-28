@@ -5,7 +5,66 @@
         <h1 class="text-2xl font-semibold text-slate-900">{{ cfg.title }}</h1>
         <RouterLink v-if="canCreate" :to="`${prefix}/create`" class="btn btn-primary inline-flex items-center"><svg class="mr-1 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ cfg.createLabel }}</RouterLink>
       </div>
+      <div v-if="isDashboardEvents">
+        <div v-if="showFilterBar" class="flex flex-wrap items-center justify-between gap-2">
+          <div class="nav-tabs" role="tablist">
+            <button
+              v-for="tab in dashboardTabs"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="nav-tab"
+              :class="{ active: activeDashboardTab === tab.key }"
+              :aria-selected="activeDashboardTab === tab.key"
+              @click="selectDashboardTab(tab.key)"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+
+          <div class="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              v-if="canalFilter"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-medium text-teal-800 ring-1 ring-inset ring-teal-300 transition-colors hover:bg-teal-200"
+              @click="canalFilter = null; load(1)"
+            >
+              {{ canalFilter.name }}
+              <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
+            </button>
+
+            <button
+              v-if="hasFilters || sortFilter !== 'newest'"
+              type="button"
+              class="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              @click="clearFilters"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              {{ t('filters.reset') }}
+            </button>
+
+            <select
+              v-model="sortFilter"
+              class="form-input w-auto"
+              :aria-label="t('filters.sortTitle')"
+              :title="t('filters.sortTitle')"
+              @change="load(1)"
+            >
+              <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+            </select>
+
+            <SearchField
+              v-model="search"
+              :history-key="`${scope}-${resource}`"
+              shortcut
+              @search="load(1)"
+            />
+          </div>
+        </div>
+      </div>
+
       <ResourceFilterBar
+        v-else
         v-model:search="search"
         v-model:status="statusFilter"
         v-model:phase="phaseFilter"
@@ -16,6 +75,8 @@
         :phase-options="phaseOptions"
         :sort-options="sortOptions"
         :show-date-range="resource === 'event'"
+        :date-range-in-more="resource === 'event'"
+        :more-active="resource === 'event' ? Number(Boolean(attentionFilter)) + Number(Boolean(formatFilter)) : 0"
         :canal-filter="canalFilter"
         :extra-active="Number(withoutOwner) + Number(Boolean(attentionFilter)) + Number(Boolean(formatFilter))"
         :history-key="`${scope}-${resource}`"
@@ -25,19 +86,22 @@
       >
         <!-- Miesta bez správcu — zoznam na ručné priradenie (len admin). -->
         <template #filters>
-          <select v-if="resource === 'event'" v-model="formatFilter" class="form-input w-auto" :aria-label="t('filters.format.title')" @change="load(1)">
+          <label v-if="canFilterWithoutOwner" class="flex h-11 items-center gap-2 text-sm text-slate-600">
+            <input v-model="withoutOwner" type="checkbox" class="form-checkbox" @change="load(1)" />
+            {{ t('venues.filters.withoutOwner') }}
+          </label>
+        </template>
+
+        <template v-if="resource === 'event'" #more>
+          <select v-model="formatFilter" class="form-input w-auto" :aria-label="t('filters.format.title')" @change="load(1)">
             <option value="">{{ t('filters.format.all') }}</option>
             <option value="event">{{ t('filters.format.event') }}</option>
             <option value="notice">{{ t('filters.format.notice') }}</option>
           </select>
-          <select v-if="resource === 'event'" v-model="attentionFilter" class="form-input w-auto" :aria-label="t('filters.attention.title')" @change="load(1)">
+          <select v-model="attentionFilter" class="form-input w-auto" :aria-label="t('filters.attention.title')" @change="load(1)">
             <option value="">{{ t('filters.attention.all') }}</option>
             <option v-for="key in attentionKeys" :key="key" :value="key">{{ t(`filters.attention.${key}`) }}</option>
           </select>
-          <label v-if="canFilterWithoutOwner" class="flex h-10 items-center gap-2 text-sm text-slate-600">
-            <input v-model="withoutOwner" type="checkbox" class="form-checkbox" @change="load(1)" />
-            {{ t('venues.filters.withoutOwner') }}
-          </label>
         </template>
       </ResourceFilterBar>
     </div>
@@ -136,6 +200,7 @@ import VenueRowDetail from '@/components/VenueRowDetail.vue'
 import ResourceActionsMenu from '@/components/ResourceActionsMenu.vue'
 import AppPaginator from '@/components/AppPaginator.vue'
 import ResourceFilterBar, { type FilterOption } from '@/components/ResourceFilterBar.vue'
+import SearchField from '@/components/SearchField.vue'
 import { useSettings } from '@/composables/useSettings'
 import { fmtDate } from '@/utils/dateFormat'
 import { usePageQuery } from '@/composables/usePageQuery'
@@ -317,9 +382,52 @@ function mapItem(raw: Record<string, unknown>): ResourceItem {
 
 const items = ref<ResourceItem[]>([])
 const canCreate = ref(false)
+const unfilteredTotal = ref<number | null>(null)
 const requestedPage = ref(1)
 let requestVersion = 0
+const isDashboardEvents = computed(() => scope.value === 'dashboard' && props.resource === 'event')
 const hasFilters = computed(() => Boolean(search.value || statusFilter.value || phaseFilter.value || attentionFilter.value || formatFilter.value || withoutOwner.value || dateFrom.value || dateTo.value || canalFilter.value || route.query.municipality))
+const showFilterBar = computed(() =>
+  !isDashboardEvents.value
+  || hasFilters.value
+  || sortFilter.value !== 'newest'
+  || (unfilteredTotal.value !== null && (unfilteredTotal.value > 5 || lastPage.value > 1)),
+)
+type DashboardEventTab = 'all' | 'upcoming' | 'drafts' | 'past'
+const dashboardTabs = computed<{ key: DashboardEventTab; label: string }[]>(() => [
+  { key: 'all', label: t('filters.tabs.all') },
+  { key: 'upcoming', label: t('filters.tabs.upcoming') },
+  { key: 'drafts', label: t('filters.tabs.drafts') },
+  { key: 'past', label: t('filters.tabs.past') },
+])
+const activeDashboardTab = computed<DashboardEventTab | null>(() => {
+  if (attentionFilter.value || formatFilter.value || dateFrom.value || dateTo.value) return null
+  if (!statusFilter.value && !phaseFilter.value) return 'all'
+  if (!statusFilter.value && phaseFilter.value === 'active') return 'upcoming'
+  if (statusFilter.value === 'draft' && !phaseFilter.value) return 'drafts'
+  if (!statusFilter.value && phaseFilter.value === 'past') return 'past'
+  return null
+})
+function selectDashboardTab(tab: DashboardEventTab) {
+  attentionFilter.value = ''
+  formatFilter.value = ''
+  dateFrom.value = ''
+  dateTo.value = ''
+  if (tab === 'all') {
+    statusFilter.value = ''
+    phaseFilter.value = ''
+  } else if (tab === 'upcoming') {
+    statusFilter.value = ''
+    phaseFilter.value = 'active'
+  } else if (tab === 'drafts') {
+    statusFilter.value = 'draft'
+    phaseFilter.value = ''
+  } else {
+    statusFilter.value = ''
+    phaseFilter.value = 'past'
+  }
+  load(1)
+}
 async function clearFilters() {
   search.value = ''; statusFilter.value = ''; phaseFilter.value = ''
   dateFrom.value = ''; dateTo.value = ''; canalFilter.value = null
@@ -525,6 +633,12 @@ async function fetchPage(p: number) {
     items.value = list.map(mapItem)
     page.value = data.meta?.current_page ?? 1
     lastPage.value = data.meta?.last_page ?? 1
+    if (!hasFilters.value) {
+      const metaTotal = data.meta?.total
+      unfilteredTotal.value = typeof metaTotal === 'number'
+        ? metaTotal
+        : (lastPage.value > 1 ? Infinity : items.value.length)
+    }
 
     // Populate status options from API on first successful load
     const allowed = data.meta?.allowed_statuses as { value: string; label: string }[] | undefined
@@ -549,6 +663,7 @@ watch(() => [props.resource, scope.value], () => {
   ++requestVersion
   items.value = []
   canCreate.value = false
+  unfilteredTotal.value = null
   lastPage.value = 1
   search.value = ''
   statusFilter.value = ''

@@ -3702,7 +3702,14 @@ const de: Messages = {
     },
     noResults: 'Keine Ergebnisse',
     toggle: 'Filter',
+    more: 'Weitere Filter',
     reset: 'Filter zurücksetzen',
+    tabs: {
+      all: 'Alle',
+      upcoming: 'Bevorstehend',
+      drafts: 'Entwürfe',
+      past: 'Vergangen',
+    },
     allStatuses: 'Alle Status',
     allPhases: 'Beliebiger Termin',
     attention: {

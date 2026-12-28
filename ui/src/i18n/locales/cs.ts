@@ -3701,7 +3701,14 @@ const cs: Messages = {
     },
     noResults: 'Žádné výsledky',
     toggle: 'Filtry',
+    more: 'Další filtry',
     reset: 'Zrušit filtry',
+    tabs: {
+      all: 'Všechny',
+      upcoming: 'Nadcházející',
+      drafts: 'Koncepty',
+      past: 'Uplynulé',
+    },
     allStatuses: 'Všechny stavy',
     allPhases: 'Kdykoliv',
     attention: {

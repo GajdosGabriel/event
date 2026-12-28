@@ -3827,7 +3827,14 @@ const sk = {
     },
     noResults: 'Žiadne výsledky',
     toggle: 'Filtre',
+    more: 'Ďalšie filtre',
     reset: 'Zrušiť filtre',
+    tabs: {
+      all: 'Všetky',
+      upcoming: 'Nadchádzajúce',
+      drafts: 'Koncepty',
+      past: 'Uplynulé',
+    },
     allStatuses: 'Všetky stavy',
     allPhases: 'Kedykoľvek',
     attention: {

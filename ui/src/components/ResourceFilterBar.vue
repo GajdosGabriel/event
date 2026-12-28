@@ -2,7 +2,7 @@
   <!-- Všetko v jednom riadku: filtre, zrušenie, prepínač filtrov a na konci
        hľadanie zbalené na ikonu. Na telefóne (a pri `collapsible`) sa filtre
        rozbaľujú do vlastného riadku pod lištou. -->
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap items-start gap-2">
     <!-- Collapsible filter group (visible from sm up, unless `collapsible`) -->
     <div
       class="order-last w-full flex-wrap items-center gap-2"
@@ -28,8 +28,8 @@
     <!-- Extra filters injected by the host page -->
     <slot name="filters" />
 
-    <!-- Date range (events) -->
-    <template v-if="showDateRange">
+    <!-- Date range (events) — inline unless moved into secondary #more row -->
+    <template v-if="showDateRange && !dateRangeInMore">
       <label class="flex items-center gap-1.5 text-sm text-slate-500">
         {{ t('filters.dateFrom') }}
         <input v-model="dateFrom" type="date" class="form-input w-auto" :max="dateTo || undefined" @change="emitChange" />
@@ -55,7 +55,7 @@
     <button
       v-if="activeCount > 0"
       type="button"
-      class="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+      class="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
       @click="reset"
     >
       <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -81,6 +81,22 @@
         >{{ activeCount }}</span>
       </button>
 
+      <button
+        v-if="hasMore && !collapsible"
+        type="button"
+        class="hidden h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors sm:inline-flex"
+        :class="moreOpen || moreCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'"
+        :aria-expanded="moreOpen"
+        @click="moreOpen = !moreOpen"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4"/></svg>
+        {{ t('filters.more') }}
+        <span
+          v-if="moreCount > 0"
+          class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-100 px-1 text-xs font-semibold text-blue-700"
+        >{{ moreCount }}</span>
+      </button>
+
       <SearchField
         v-model="search"
         :placeholder="searchPlaceholder"
@@ -89,11 +105,31 @@
         @search="emitChange"
       />
     </div>
+
+    <!-- Sekundárny rozbaľovací riadok pre menej časté / admin filtre -->
+    <div
+      v-if="hasMore"
+      class="w-full flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2"
+      :class="[expanded ? 'flex' : 'hidden', !collapsible && moreOpen ? 'sm:flex' : 'sm:hidden']"
+    >
+      <slot name="more" />
+
+      <template v-if="showDateRange && dateRangeInMore">
+        <label class="flex items-center gap-1.5 text-sm text-slate-500">
+          {{ t('filters.dateFrom') }}
+          <input v-model="dateFrom" type="date" class="form-input w-auto" :max="dateTo || undefined" @change="emitChange" />
+        </label>
+        <label class="flex items-center gap-1.5 text-sm text-slate-500">
+          {{ t('filters.dateTo') }}
+          <input v-model="dateTo" type="date" class="form-input w-auto" :min="dateFrom || undefined" @change="emitChange" />
+        </label>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useSlots, watch } from 'vue'
 import SearchField from '@/components/SearchField.vue'
 import { useI18n } from '@/i18n'
 
@@ -123,6 +159,10 @@ const props = withDefaults(defineProps<{
    * Bez tohto by ich počítadlo ani tlačidlo „Zrušiť filtre" nevideli.
    */
   extraActive?: number
+  /** Počet aktívnych filtrov umiestnených v sekundárnom slote `more`. */
+  moreActive?: number
+  /** Presunie dátumové polia Od/Do do sekundárneho riadka `more`. */
+  dateRangeInMore?: boolean
   /**
    * Filtre sú schované pod tlačidlom aj na širokej obrazovke — vhodné tam, kde
    * je ich veľa a rozťahovali by lištu cez pol stránky.
@@ -141,10 +181,13 @@ const props = withDefaults(defineProps<{
   canalFilter: null,
   historyKey: '',
   extraActive: 0,
+  moreActive: 0,
+  dateRangeInMore: false,
   collapsible: false,
 })
 
 const { t } = useI18n()
+const slots = useSlots()
 
 const sortChoices = computed<FilterOption[]>(() => props.sortOptions ?? [
   { value: 'newest', label: t('filters.sort.newest') },
@@ -167,6 +210,14 @@ const dateFrom = defineModel<string>('dateFrom', { default: '' })
 const dateTo = defineModel<string>('dateTo', { default: '' })
 
 const expanded = ref(false)
+const hasMore = computed(() => Boolean(slots.more) || (props.showDateRange && props.dateRangeInMore))
+const moreCount = computed(() =>
+  props.moreActive + (props.dateRangeInMore ? Number(Boolean(dateFrom.value)) + Number(Boolean(dateTo.value)) : 0),
+)
+const moreOpen = ref(moreCount.value > 0)
+watch(moreCount, (n) => {
+  if (n > 0) moreOpen.value = true
+})
 
 const activeCount = computed(() => {
   let n = 0

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ResourceFilterBar from './ResourceFilterBar.vue'
 import SearchField from './SearchField.vue'
+import { t } from '@/i18n'
 
 // Samotné hľadanie a jeho históriu pokrýva SearchField.spec.ts.
 describe('ResourceFilterBar – hľadanie', () => {
@@ -34,5 +35,23 @@ describe('ResourceFilterBar – hľadanie', () => {
 
     expect(search).toBe('')
     expect(bar.emitted('reset')).toHaveLength(1)
+  })
+
+  it('sekundárny riadok `#more` sa prepína tlačidlom „Ďalšie filtre“ a zobrazuje počet aktívnych', async () => {
+    const bar = mount(ResourceFilterBar, {
+      props: { moreActive: 0, dateRangeInMore: true, showDateRange: true },
+      slots: { more: '<select data-test="extra-select"><option value="">All</option></select>' },
+    })
+
+    const toggle = bar.findAll('button').find(b => b.text().includes(t('filters.more')))!
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.find('span').exists()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(bar.find('[data-test="extra-select"]').exists()).toBe(true)
+
+    await bar.setProps({ moreActive: 2 })
+    expect(toggle.text()).toContain('2')
   })
 })
