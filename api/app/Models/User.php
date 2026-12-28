@@ -380,8 +380,10 @@ class User extends Authenticatable
      * Meno používateľa pre výpisy (tím kanála, členovia).
      *
      * Účet sám meno nedrží — nesie ho osobný kanál založený pri registrácii,
-     * prípadne ešte nespracovaný PendingProfile. Adresa je až posledná záchrana
-     * a aj tak len maskovaná časť pred zavináčom (viď maskedEmail()).
+     * prípadne ešte nespracovaný PendingProfile. Účty organizácií osobný kanál
+     * nemajú (viď PersonalCanalProvisioner), tým sa použije názov ich kanála.
+     * Maskovaná časť e-mailu pred zavináčom je až posledná záchrana, keď účet
+     * nemá ani jeden kanál.
      */
     /**
      * Osobný kanál — nesie meno človeka. Najprv users.canal_id (v ňom je
@@ -416,6 +418,12 @@ class User extends Authenticatable
 
         if ($name !== '') {
             return $name;
+        }
+
+        $canalName = trim((string) ($this->canal?->name ?? ''));
+
+        if ($canalName !== '') {
+            return $canalName;
         }
 
         $local = trim(Str::before((string) $this->maskedEmail(), '@'));

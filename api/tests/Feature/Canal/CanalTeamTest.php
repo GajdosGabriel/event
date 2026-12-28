@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Canal;
 
+use App\Enums\CanalIdentityMode;
 use App\Enums\CanalRole;
 use App\Enums\ModelStatus;
 use App\Models\Canal;
@@ -12,6 +13,7 @@ use App\Notifications\CanalInvitationSent;
 use App\Services\Canals\CanalMembership;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -96,6 +98,29 @@ class CanalTeamTest extends TestCase
             ->assertDontSee('dramaturg@divadlo.test')
             ->assertJsonFragment(['email' => 'd•••g@divadlo.test'])
             ->assertJsonFragment(['email' => 'owner@divadlo.test']);
+    }
+
+    #[Test]
+    public function organization_account_without_personal_canal_shows_canal_name_in_team(): void
+    {
+        $this->canal->forceFill([
+            'name' => 'Spoločnosť Ježišova',
+            'identity_mode' => CanalIdentityMode::Organization->value,
+        ])->save();
+
+        $orgAccount = User::factory()->create(['email' => 'svkprov@jezuiti.test']);
+        $orgAccount->canals()->detach();
+
+        app(CanalMembership::class)->attach($this->canal, $orgAccount, CanalRole::Owner);
+        $orgAccount->forceFill(['canal_id' => $this->canal->id])->save();
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->getJson($this->teamUrl())
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $orgAccount->id,
+                'name' => 'Spoločnosť Ježišova',
+            ]);
     }
 
     #[Test]
@@ -275,7 +300,7 @@ class CanalTeamTest extends TestCase
             ->assertOk();
 
         // Posledného vlastníka už odobrať nejde — kanál by ostal bez správcu.
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(CanalMembership::class)->detach($this->canal, $this->owner);
     }
 
