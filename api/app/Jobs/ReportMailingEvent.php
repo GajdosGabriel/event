@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Traits\IgnoresSyncAccountErrors;
 use App\Services\Account\AccountClient;
 use App\Services\Account\AccountMailing;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,7 +19,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class ReportMailingEvent implements ShouldQueue
 {
-    use Queueable;
+    use IgnoresSyncAccountErrors, Queueable;
 
     public int $tries = 6;
 
@@ -45,12 +46,14 @@ class ReportMailingEvent implements ShouldQueue
 
     public function handle(AccountClient $account, AccountMailing $mailing): void
     {
-        // Bez kontaktu by Account kampaň (ponuku ani oznámenie) nezaradil.
-        // V tom istom jobe, aby ho udalosť nepredbehla ani pri opakovaní.
-        if ($contact = $mailing->contact($this->email)) {
-            $account->upsertMailingContacts([$contact]);
-        }
+        $this->runAgainstAccount(function () use ($account, $mailing) {
+            // Bez kontaktu by Account kampaň (ponuku ani oznámenie) nezaradil.
+            // V tom istom jobe, aby ho udalosť nepredbehla ani pri opakovaní.
+            if ($contact = $mailing->contact($this->email)) {
+                $account->upsertMailingContacts([$contact]);
+            }
 
-        $account->mailingEvent($this->event, $this->email, $this->ref, $this->variables, $this->dedupeKey, $this->occurredAt, $this->name, $this->threadId);
+            $account->mailingEvent($this->event, $this->email, $this->ref, $this->variables, $this->dedupeKey, $this->occurredAt, $this->name, $this->threadId);
+        });
     }
 }

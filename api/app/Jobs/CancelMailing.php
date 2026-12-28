@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Traits\IgnoresSyncAccountErrors;
 use App\Services\Account\AccountClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -14,7 +15,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class CancelMailing implements ShouldQueue
 {
-    use Queueable;
+    use IgnoresSyncAccountErrors, Queueable;
 
     public int $tries = 6;
 
@@ -26,6 +27,8 @@ class CancelMailing implements ShouldQueue
 
     public function handle(AccountClient $account): void
     {
-        $account->cancelMailing($this->refType, $this->refId, $this->except);
+        $this->runAgainstAccount(function () use ($account) {
+            $account->cancelMailing($this->refType, $this->refId, $this->except);
+        });
     }
 }

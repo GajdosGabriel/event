@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Traits\IgnoresSyncAccountErrors;
 use App\Services\Account\AccountClient;
 use App\Services\Account\AccountMailing;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class SyncMailingContact implements ShouldQueue
 {
-    use Queueable;
+    use IgnoresSyncAccountErrors, Queueable;
 
     public int $tries = 6;
 
@@ -27,10 +28,12 @@ class SyncMailingContact implements ShouldQueue
 
     public function handle(AccountClient $account, AccountMailing $mailing): void
     {
-        $contact = $mailing->contact($this->email);
+        $this->runAgainstAccount(function () use ($account, $mailing) {
+            $contact = $mailing->contact($this->email);
 
-        $contact
-            ? $account->upsertMailingContacts([$contact])
-            : $account->removeMailingContacts([$this->email]);
+            $contact
+                ? $account->upsertMailingContacts([$contact])
+                : $account->removeMailingContacts([$this->email]);
+        });
     }
 }

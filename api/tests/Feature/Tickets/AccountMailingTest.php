@@ -6,11 +6,17 @@ use App\Enums\CanalRole;
 use App\Enums\ModelStatus;
 use App\Enums\RegistrationSource;
 use App\Enums\TicketStatus;
+use App\Jobs\SyncMailingContact;
 use App\Models\Ticket;
+use App\Services\Account\AccountClient;
+use App\Services\Account\AccountMailing;
 use App\Services\Canals\CanalMembership;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestSupport\EventSetupTest;
@@ -210,6 +216,40 @@ class AccountMailingTest extends EventSetupTest
         $this->assertContains('organizer', $contacts[mb_strtolower($this->user->email)]['tags']);
         $this->assertContains('attendee', $contacts['ucastnik@example.com']['tags']);
         $this->assertArrayNotHasKey('permission_note', $contacts['ucastnik@example.com']);
+    }
+
+    #[Test]
+    public function sync_queue_logs_warning_instead_of_failing_request_when_account_rejects_token(): void
+    {
+        Http::swap(new HttpFactory);
+        Http::fake([
+            'account.test/*' => Http::response(['message' => 'Neplatný alebo zrušený service token.'], 401),
+        ]);
+
+        Log::spy();
+
+        $this->register('syncfail@example.com');
+
+        Log::shouldHaveReceived('warning')
+            ->withArgs(fn (string $message) => str_contains($message, 'Account request failed on sync queue.'))
+            ->atLeast()
+            ->once();
+    }
+
+    #[Test]
+    public function async_job_rethrows_account_failure_for_queue_retries(): void
+    {
+        Http::swap(new HttpFactory);
+        Http::fake([
+            'account.test/*' => Http::response(['message' => 'Server error'], 500),
+        ]);
+
+        $this->expectException(RequestException::class);
+
+        (new SyncMailingContact('test@example.com'))->handle(
+            app(AccountClient::class),
+            app(AccountMailing::class),
+        );
     }
 
     /** Hlavný kanál používateľa ako vlastný (nie import) a on jeho vlastníkom. */
