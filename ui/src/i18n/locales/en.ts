@@ -816,6 +816,13 @@ const en: Messages = {
       joinStream: 'Join now',
       askQuestion: 'Ask a question',
       online: 'Online',
+      hereNow: 'I\'m here',
+      hereNowConfirmed: 'You\'re here',
+      watchRecording: 'Watch recording',
+      questionsArchive: 'Questions',
+      materials: 'Materials',
+      detailLink: 'Programme details',
+      recentArchive: 'Recent recordings & materials',
       categories: {
         all: 'All',
         service: 'Services',
@@ -1665,6 +1672,7 @@ const en: Messages = {
       place: 'Other venue',
       category: 'Group',
       streamUrl: 'Webinar / stream link (optional)',
+      recordingUrl: 'Recording link (optional)',
       enableQuestions: 'Allow audience questions',
       rsvpLabel: 'Button on the notice',
       rsvp: {

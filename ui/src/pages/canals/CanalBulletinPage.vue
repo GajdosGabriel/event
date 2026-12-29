@@ -101,6 +101,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-3">
                 <input v-model.trim="item.streamUrl" type="url" maxlength="500" class="form-input min-w-0 flex-1 text-sm" :placeholder="t('canals.bulletin.streamUrl')" :aria-label="t('canals.bulletin.streamUrl')" />
+                <input v-model.trim="item.recordingUrl" type="url" maxlength="500" class="form-input min-w-0 flex-1 text-sm" :placeholder="t('canals.bulletin.recordingUrl')" :aria-label="t('canals.bulletin.recordingUrl')" />
                 <label class="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-700">
                   <input v-model="item.enableQuestions" type="checkbox" class="h-4 w-4" />
                   {{ t('canals.bulletin.enableQuestions') }}

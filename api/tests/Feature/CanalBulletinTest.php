@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\FileType;
+use App\Enums\ModelStatus;
+use App\Enums\PersonRole;
 use App\Models\Canal;
 use App\Models\Event;
+use App\Models\Person;
 use App\Services\Notices\BulletinAnalyzer;
 use App\Services\Notices\NoticePublisher;
 use Carbon\CarbonImmutable;
@@ -183,5 +187,79 @@ class CanalBulletinTest extends CanalSetupTest
         $this->assertFalse($upcoming['is_live']);
         $this->assertNull($upcoming['stream_url']);
         $this->assertNull($upcoming['question_board']);
+    }
+
+    public function test_notice_returns_phase_recording_persons_and_attachments(): void
+    {
+        $canal = $this->canalPrimary;
+        $user = $this->user;
+
+        $endedWithValue = Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'canal_id' => $canal->id,
+            'user_id' => $user->id,
+            'name' => 'Včerajší webinár',
+            'start_at' => now()->subDay()->subHours(2),
+            'end_at' => now()->subDay(),
+            'status' => ModelStatus::Published,
+            'published_at' => now()->subDays(2),
+            'meta' => ['notice' => ['recording_url' => 'https://youtu.be/demo']],
+        ]);
+
+        Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'canal_id' => $canal->id,
+            'user_id' => $user->id,
+            'name' => 'Včerajší prázdny oznam',
+            'start_at' => now()->subDay()->subHours(2),
+            'end_at' => now()->subDay(),
+            'status' => ModelStatus::Published,
+            'published_at' => now()->subDays(2),
+        ]);
+
+        $person = Person::create([
+            'first_name' => 'Ján',
+            'last_name' => 'Novák',
+            'prefix' => 'Mgr.',
+        ]);
+        $endedWithValue->persons()->attach($person->id, [
+            'role' => PersonRole::Speaker->value,
+            'role_label' => 'Prednášajúci',
+            'source' => 'manual',
+            'confidence' => 100,
+        ]);
+
+        $endedWithValue->files()->create([
+            'name' => 'Prezentácia',
+            'original_name' => 'prezentacia.pdf',
+            'extension' => 'pdf',
+            'size' => 12345,
+            'mime_type' => 'application/pdf',
+            'disk' => 'public',
+            'path' => 'events/prezentacia.pdf',
+            'type' => FileType::FILE,
+            'is_primary' => false,
+            'sort_order' => 0,
+        ]);
+
+        $endedWithValue->ensureQuestionBoard()->update([
+            'is_open' => false,
+            'questions_count' => 3,
+        ]);
+
+        $response = $this->getJson("/api/canals/{$canal->id}/notices")
+            ->assertOk()
+            ->assertJsonCount(1);
+
+        $item = $response->json(0);
+
+        $this->assertSame('after', $item['phase']);
+        $this->assertFalse($item['is_live']);
+        $this->assertSame('https://youtu.be/demo', $item['recording_url']);
+        $this->assertSame(3, $item['question_board']['questions_count']);
+        $this->assertSame('after', $item['question_board']['phase']);
+        $this->assertSame('Mgr. Ján Novák', $item['persons'][0]['display_name']);
+        $this->assertSame('Prezentácia', $item['attachments'][0]['name']);
+        $this->assertTrue($item['has_detail']);
     }
 }

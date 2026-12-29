@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\FileType;
 use App\Enums\ModelStatus;
+use App\Enums\PersonRole;
+use App\Enums\QuestionBoardPhase;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\FileResource;
 use App\Models\Canal;
 use App\Models\Event;
 use App\Models\File;
 use App\Models\Municipality;
+use App\Models\Person;
 use App\Models\QuestionBoard;
 use App\Repositories\Contracts\CanalRepository;
 use App\Services\Calendar\IcsGenerator;
@@ -254,8 +258,8 @@ class CanalController extends Controller
     }
 
     /**
-     * Program zboru — nadchádzajúce oznamy kanála, od najbližšieho. Ukončené
-     * zmiznú samy; história programu návštevníka nezaujíma.
+     * Program zboru — nadchádzajúce, prebiehajúce a nedávno skončené oznamy
+     * (posledných 7 dní, ak majú záznam, materiály alebo otázky z publika).
      */
     public function notices($id): JsonResponse
     {
@@ -263,40 +267,105 @@ class CanalController extends Controller
             ->whereIn('status', ModelStatus::publiclyReadableValues())
             ->findOrFail($id);
 
-        $notices = EventTimeframe::upcoming(Event::query()->notices(), 'events')
+        $now = now();
+        $recentAfterCutoff = $now->copy()->subDays(7);
+
+        $notices = Event::query()
+            ->notices()
             ->where('events.canal_id', $canal->id)
             ->where('events.status', ModelStatus::Published->value)
-            ->with('questionBoard')
+            ->where(function ($query) use ($recentAfterCutoff) {
+                EventTimeframe::upcoming($query, 'events');
+                $query->orWhere(function ($recent) use ($recentAfterCutoff) {
+                    $recent->whereNotNull('events.end_at')
+                        ->where('events.end_at', '<', now())
+                        ->where('events.end_at', '>=', $recentAfterCutoff)
+                        ->where(function ($withValue) {
+                            $withValue
+                                ->whereNotNull('events.meta->notice->recording_url')
+                                ->orWhereHas('files', fn ($f) => $f->where('files.type', FileType::FILE->value))
+                                ->orWhereHas('questionBoard', fn ($qb) => $qb->where('question_boards.questions_count', '>', 0));
+                        });
+                });
+            })
+            ->with([
+                'questionBoard',
+                'files' => fn ($q) => $q->where('type', FileType::FILE->value)->orderBy('sort_order')->orderBy('id'),
+                'persons',
+            ])
             ->orderBy('start_at')
             ->orderBy('id')
             ->limit(200)
             ->get();
 
-        $now = now();
+        $publicConfidence = (int) config('persons.public_confidence');
 
-        return response()->json($notices->map(function (Event $event) use ($now) {
+        return response()->json($notices->map(function (Event $event) use ($now, $publicConfidence) {
             $streamUrl = data_get($event->meta, 'notice.stream_url') ?: ($event->website ?: null);
+            $recordingUrl = data_get($event->meta, 'notice.recording_url') ?: null;
             $board = $event->questionBoard;
+            $isLive = $this->isNoticeLive($event, $streamUrl, $board, $now);
+            $phase = $isLive ? 'live' : (EventTimeframe::hasEnded($event) ? 'after' : 'before');
+            $note = trim(html_entity_decode(strip_tags((string) $event->body), ENT_QUOTES | ENT_HTML5)) ?: null;
+
+            $persons = $event->persons
+                ->filter(fn (Person $person) => $person->ignored_at === null
+                    && PersonRole::from($person->pivot->role)->isPublic()
+                    && (int) $person->pivot->confidence >= $publicConfidence)
+                ->sortBy(fn (Person $person) => [PersonRole::from($person->pivot->role)->priority(), $person->last_name])
+                ->map(fn (Person $person) => [
+                    'id' => $person->id,
+                    'slug' => $person->slug,
+                    'display_name' => trim(($person->prefix ? Str::finish($person->prefix, ' ') : '').$person->name.($person->suffix ? ' '.$person->suffix : '')),
+                    'role_label' => mb_strlen((string) $person->pivot->role_label) <= 70 ? $person->pivot->role_label : null,
+                ])
+                ->values()
+                ->all();
+
+            $attachments = $event->files
+                ->map(fn (File $file) => [
+                    'id' => $file->id,
+                    'name' => $file->name ?: $file->original_name,
+                    'url' => $file->original_file_url,
+                    'extension' => $file->extension,
+                    'size' => $file->size,
+                ])
+                ->values()
+                ->all();
+
+            $hasDetail = $persons !== []
+                || $attachments !== []
+                || $board !== null
+                || $streamUrl !== null
+                || $recordingUrl !== null
+                || ($note !== null && mb_strlen($note) > 180);
 
             return [
                 'id' => $event->id,
+                'slug' => $event->slug,
                 'name' => $event->name,
                 'start_at' => $event->start_at,
                 'end_at' => $event->end_at,
-                'note' => trim(html_entity_decode(strip_tags((string) $event->body), ENT_QUOTES | ENT_HTML5)) ?: null,
+                'note' => $note,
                 // `meta` je skrytá — von ide len týchto pár vymenovaných kľúčov.
                 'place' => data_get($event->meta, 'notice.place'),
                 'category' => data_get($event->meta, 'notice.category'),
                 'rsvp' => NoticeRsvp::of($event),
                 'source_label' => data_get($event->meta, 'notice.source_label'),
                 'source_url' => data_get($event->meta, 'notice.source_url'),
-                'is_live' => $this->isNoticeLive($event, $streamUrl, $board, $now),
+                'is_live' => $isLive,
+                'phase' => $phase,
                 'stream_url' => $streamUrl,
+                'recording_url' => $recordingUrl,
                 'question_board' => $board ? [
                     'token' => $board->token,
                     'is_open' => (bool) $board->is_open,
                     'questions_count' => (int) $board->questions_count,
+                    'phase' => QuestionBoardPhase::for($event, $now)->value,
                 ] : null,
+                'persons' => $persons,
+                'attachments' => $attachments,
+                'has_detail' => $hasDetail,
             ];
         }));
     }

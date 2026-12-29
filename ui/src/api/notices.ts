@@ -3,16 +3,38 @@ import http from './index'
 /** „Prídem", „Mám záujem" (prihláška u organizátora), alebo bez tlačidla. */
 export type NoticeRsvp = 'attend' | 'interest' | 'none'
 
+/** Fáza oznamu voči aktuálnemu času. */
+export type NoticePhase = 'before' | 'live' | 'after'
+
 /** Verejný stav nástenky otázok priradenej k oznamu. */
 export interface NoticeQuestionBoard {
   token: string
   isOpen: boolean
   questionsCount: number
+  phase: NoticePhase
+}
+
+/** Verejná osoba pôsobiaca na ozname (prednášajúci, rečník…). */
+export interface NoticePerson {
+  id: number
+  slug: string
+  displayName: string
+  roleLabel: string | null
+}
+
+/** Verejná príloha / podklad k oznamu (PDF, prezentácia…). */
+export interface NoticeAttachment {
+  id: number
+  name: string
+  url: string
+  extension: string | null
+  size: number | null
 }
 
 /** Oznam — úzka položka zborového programu na stránke kanála. */
 export interface NoticeItem {
   id: number
+  slug: string | null
   name: string
   startAt: string
   endAt: string | null
@@ -24,8 +46,13 @@ export interface NoticeItem {
   sourceLabel: string | null
   sourceUrl: string | null
   isLive: boolean
+  phase: NoticePhase
   streamUrl: string | null
+  recordingUrl: string | null
   questionBoard: NoticeQuestionBoard | null
+  persons: NoticePerson[]
+  attachments: NoticeAttachment[]
+  hasDetail: boolean
 }
 
 export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
@@ -33,9 +60,14 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
 
   return ((data.data ?? data) as Record<string, unknown>[]).map((r) => {
     const qb = r['question_board'] as Record<string, unknown> | null | undefined
+    const isLive = Boolean(r['is_live'])
+    const phase = (r['phase'] as NoticePhase | undefined) ?? (isLive ? 'live' : 'before')
+    const rawPersons = (r['persons'] as Record<string, unknown>[] | undefined) ?? []
+    const rawAttachments = (r['attachments'] as Record<string, unknown>[] | undefined) ?? []
 
     return {
       id: r['id'] as number,
+      slug: (r['slug'] as string) ?? null,
       name: r['name'] as string,
       startAt: r['start_at'] as string,
       endAt: (r['end_at'] as string) ?? null,
@@ -45,15 +77,32 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
       rsvp: (r['rsvp'] as NoticeRsvp) ?? 'attend',
       sourceLabel: (r['source_label'] as string) ?? null,
       sourceUrl: (r['source_url'] as string) ?? null,
-      isLive: Boolean(r['is_live']),
+      isLive,
+      phase,
       streamUrl: (r['stream_url'] as string) ?? null,
+      recordingUrl: (r['recording_url'] as string) ?? null,
       questionBoard: qb
         ? {
             token: qb['token'] as string,
             isOpen: Boolean(qb['is_open']),
             questionsCount: Number(qb['questions_count'] ?? 0),
+            phase: (qb['phase'] as NoticePhase | undefined) ?? phase,
           }
         : null,
+      persons: rawPersons.map(p => ({
+        id: p['id'] as number,
+        slug: p['slug'] as string,
+        displayName: p['display_name'] as string,
+        roleLabel: (p['role_label'] as string) ?? null,
+      })),
+      attachments: rawAttachments.map(a => ({
+        id: a['id'] as number,
+        name: a['name'] as string,
+        url: a['url'] as string,
+        extension: (a['extension'] as string) ?? null,
+        size: (a['size'] as number) ?? null,
+      })),
+      hasDetail: Boolean(r['has_detail']),
     }
   })
 }

@@ -816,6 +816,13 @@ const de: Messages = {
       joinStream: 'Jetzt teilnehmen',
       askQuestion: 'Frage stellen',
       online: 'Online',
+      hereNow: 'Ich bin da',
+      hereNowConfirmed: 'Sie sind da',
+      watchRecording: 'Aufzeichnung ansehen',
+      questionsArchive: 'Fragen',
+      materials: 'Materialien',
+      detailLink: 'Programmdetails',
+      recentArchive: 'Aktuelle Aufzeichnungen & Materialien',
       categories: {
         all: 'Alle',
         service: 'Gottesdienste',
@@ -1665,6 +1672,7 @@ const de: Messages = {
       place: 'Anderer Ort',
       category: 'Gruppe',
       streamUrl: 'Webinar- / Stream-Link (optional)',
+      recordingUrl: 'Aufzeichnungslink (optional)',
       enableQuestions: 'Publikumsfragen erlauben',
       rsvpLabel: 'Schaltfläche bei der Mitteilung',
       rsvp: {

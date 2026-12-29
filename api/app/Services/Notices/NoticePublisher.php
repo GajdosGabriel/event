@@ -36,6 +36,7 @@ class NoticePublisher
                 $result[$event->exists ? 'updated' : 'created']++;
 
                 $streamUrl = filled($item['stream_url'] ?? null) ? trim((string) $item['stream_url']) : null;
+                $recordingUrl = filled($item['recording_url'] ?? null) ? trim((string) $item['recording_url']) : null;
 
                 $meta = $event->meta ?? [];
                 $meta['notice'] = [
@@ -45,6 +46,7 @@ class NoticePublisher
                     'source_label' => $source['label'] ?? null,
                     'source_url' => $source['url'] ?? null,
                     'stream_url' => $streamUrl,
+                    'recording_url' => $recordingUrl,
                 ];
 
                 $event->fill([

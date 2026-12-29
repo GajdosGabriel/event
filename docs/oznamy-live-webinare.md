@@ -19,28 +19,30 @@ Tento dokument sumarizuje návrhy, ako rozšíriť **oznamy** (`Event::FORMAT_NO
 
 ## Navrhované funkcie pre prebiehajúci oznam / webinár
 
-### 1. Stav „Práve prebieha“ (Live režim)
+> Všetky body 1–5 sú **✅ Vybavené (2026-12-29)** v `event` (`api/` + `ui/`) aj v `pwa-event`.
+
+### 1. Stav „Práve prebieha“ (Live režim) — ✅ Vybavené
 - Automatická detekcia podľa `start_at` a `end_at` (ak `end_at` chýba, použiť predvolené okno, napr. +90 alebo +120 minút od `start_at`).
 - Vizuálne zvýraznenie v programe kanála: pulzujúca bodka a štítok *Naživo / Práve prebieha* (znovupoužitie štýlu z `OngoingEventsStrip.vue`).
 - Pripnutie prebiehajúcej položky (alebo kompaktnej „Live“ karty) na vrch programu kanála, aby návštevník nemusel scrollovať.
 
-### 2. Nástenka otázok (`QuestionBoard`) počas programu
+### 2. Nástenka otázok (`QuestionBoard`) počas programu — ✅ Vybavené
 - Znovupoužitie existujúceho modelu `QuestionBoard` a triedy `QuestionBoardPhase::Live` (±2 h okolo termínu).
 - Ak má oznam otvorenú nástenku otázok, priamo v riadku oznamu v `CanalProgram.vue` sa zobrazí tlačidlo **Položiť otázku**, ktoré otvorí existujúcu stránku `/q/{token}` (`QuestionBoardPage.vue`).
 - Moderátor / prednášajúci použije existujúce rozhrania (`QuestionWallPage.vue` a `EventQuestionsPage.vue`) bez potreby písať nové.
 
-### 3. Pripojenie na webinár / stream (online URL)
+### 3. Pripojenie na webinár / stream (online URL) — ✅ Vybavené
 - Voliteľný odkaz na pripojenie alebo vysielanie (Zoom, Google Meet, YouTube Live a pod.) uložený v `events.website` alebo v `meta.notice.stream_url`.
 - **Pred začiatkom:** informácia „Online“ + existujúce tlačidlo *Prídem* (RSVP) a pridanie do kalendára.
 - **Od cca 15 min pred začiatkom do konca:** výrazné hlavné tlačidlo **Pripojiť sa na webinár / Sledovať naživo**.
 - Voliteľný režim ochrany odkazu: zobrazenie odkazu až po potvrdení účasti (*Som tu* cez existujúci endpoint `attendNotice`).
 
-### 4. Zmena akcie podľa času (Pred → Počas → Po)
+### 4. Zmena akcie podľa času (Pred → Počas → Po) — ✅ Vybavené
 - **Pred začiatkom:** `Prídem` / `Mám záujem` (súčasné správanie) + `Pridať do kalendára`.
 - **Počas prebiehania:** `Pripojiť sa` (ak je online odkaz) alebo `Sledujem / Som tu` + `Položiť otázku` (ak je zapnutá nástenka).
 - **Po skončení:** `Pozrieť záznam` / `Materiály` (ak existujú) alebo odkaz na dotazník spätnej väzby (`EventQuestionnairePage`).
 
-### 5. Prednášajúci, podklady a detail programu
+### 5. Prednášajúci, podklady a detail programu — ✅ Vybavené
 - V rozbalenom detaile oznamu v `CanalProgram.vue` zobraziť priradené osoby (`persons`) a súbory na stiahnutie (`files`, napr. PDF podklady alebo prezentácia).
 - Pri obsahovo bohatšom ozname doplniť nenápadný odkaz **Detail programu →** na existujúcu `EventPublicShowPage.vue`.
 

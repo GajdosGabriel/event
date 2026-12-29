@@ -98,6 +98,9 @@
                     {{ t('public.program.online') }}
                   </span>
                 </span>
+                <span v-if="item.persons.length" class="block text-xs text-slate-600">
+                  {{ item.persons.map(p => p.displayName).join(', ') }}
+                </span>
                 <span v-if="item.place" class="block text-xs font-medium text-amber-700">{{ item.place }}</span>
                 <span v-if="item.note && openId !== item.id" class="block truncate text-xs text-slate-500">{{ item.note }}</span>
               </span>
@@ -124,7 +127,7 @@
                 class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                 :aria-expanded="openId === item.id"
                 @click="toggle(item.id)"
-              >✓ {{ t(item.rsvp === 'interest' ? 'public.program.interested' : 'public.program.attending') }}</button>
+              >✓ {{ attendedLabel(item) }}</button>
               <button
                 v-else
                 type="button"
@@ -162,22 +165,99 @@
 
             <p v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
 
+            <div v-if="item.persons.length" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+              <RouterLink
+                v-for="p in item.persons"
+                :key="p.id"
+                :to="`${PUBLIC_PERSONS}/${p.slug}`"
+                class="font-medium text-slate-700 hover:text-blue-600 hover:underline"
+              >
+                {{ p.displayName }}<span v-if="p.roleLabel" class="font-normal text-slate-400"> ({{ p.roleLabel }})</span>
+              </RouterLink>
+            </div>
+
+            <div v-if="item.attachments.length" class="space-y-1">
+              <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ t('public.program.materials') }}</span>
+              <div class="flex flex-wrap gap-2">
+                <a
+                  v-for="att in item.attachments"
+                  :key="att.id"
+                  :href="att.url"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 no-underline hover:bg-slate-100"
+                >
+                  📎 {{ att.name }}
+                </a>
+              </div>
+            </div>
+
             <div class="flex flex-wrap gap-x-4 gap-y-1">
               <a v-if="item.isLive && item.streamUrl" :href="item.streamUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">{{ t('public.program.joinStream') }} →</a>
               <RouterLink v-if="item.questionBoard?.isOpen" :to="`/q/${item.questionBoard.token}`" class="text-xs font-semibold text-blue-600 hover:underline">
                 {{ t('public.program.askQuestion') }}<span v-if="item.questionBoard.questionsCount"> ({{ item.questionBoard.questionsCount }})</span>
               </RouterLink>
+              <RouterLink v-else-if="item.questionBoard && item.questionBoard.questionsCount > 0" :to="`/q/${item.questionBoard.token}`" class="text-xs font-medium text-blue-600 hover:underline">
+                {{ t('public.program.questionsArchive') }} ({{ item.questionBoard.questionsCount }})
+              </RouterLink>
               <a v-if="item.rsvp === 'interest' && item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-600 hover:underline">{{ t('public.program.register') }} →</a>
               <a :href="noticeCalendarUrl(item.id)" class="text-xs font-medium text-blue-600 hover:underline">{{ t('public.calendar.add') }}</a>
+              <RouterLink v-if="item.hasDetail" :to="publicEventPath({ id: item.id, name: item.name, slug: item.slug })" class="text-xs font-medium text-slate-500 hover:text-blue-600 hover:underline">
+                {{ t('public.program.detailLink') }} →
+              </RouterLink>
             </div>
           </div>
         </li>
       </ul>
     </section>
 
-    <button v-if="filtered.length > limit" type="button" class="mt-4 w-full rounded-lg bg-slate-100 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" @click="limit += PAGE">
+    <button v-if="upcomingItems.length > limit" type="button" class="mt-4 w-full rounded-lg bg-slate-100 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" @click="limit += PAGE">
       {{ t('public.program.more') }}
     </button>
+
+    <section v-if="recentItems.length" class="mt-6 border-t border-slate-200 pt-4">
+      <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ t('public.program.recentArchive') }}</h3>
+      <ul class="mt-2 divide-y divide-slate-100">
+        <li v-for="item in recentItems" :key="`recent-${item.id}`" class="py-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold leading-snug text-slate-900">{{ item.name }}</p>
+              <p class="text-xs text-slate-500">
+                {{ fmtDayMonth(item.startAt) }}
+                <span v-if="item.persons.length"> · {{ item.persons.map(p => p.displayName).join(', ') }}</span>
+              </p>
+            </div>
+            <a
+              v-if="item.recordingUrl"
+              :href="item.recordingUrl"
+              target="_blank"
+              rel="noopener"
+              class="shrink-0 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white no-underline hover:bg-slate-800"
+            >{{ t('public.program.watchRecording') }} →</a>
+          </div>
+          <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <a
+              v-for="att in item.attachments"
+              :key="att.id"
+              :href="att.url"
+              target="_blank"
+              rel="noopener"
+              class="font-medium text-blue-600 hover:underline"
+            >📎 {{ att.name }}</a>
+            <RouterLink
+              v-if="item.questionBoard && item.questionBoard.questionsCount > 0"
+              :to="`/q/${item.questionBoard.token}`"
+              class="font-medium text-blue-600 hover:underline"
+            >{{ t('public.program.questionsArchive') }} ({{ item.questionBoard.questionsCount }})</RouterLink>
+            <RouterLink
+              v-if="item.hasDetail"
+              :to="publicEventPath({ id: item.id, name: item.name, slug: item.slug })"
+              class="font-medium text-slate-500 hover:text-blue-600 hover:underline"
+            >{{ t('public.program.detailLink') }} →</RouterLink>
+          </div>
+        </li>
+      </ul>
+    </section>
 
     <p v-if="source" class="mt-4 text-xs text-slate-400">
       {{ t('public.program.source') }}
@@ -192,6 +272,7 @@ import { attendNotice, cancelNoticeAttendance, noticeCalendarUrl, type NoticeAtt
 import { useAuthStore } from '@/stores/auth'
 import { useI18n, type MessageKey } from '@/i18n'
 import { dayName, fmtDayMonth, fmtTime, isAllDay, toLocalInput } from '@/utils/dateFormat'
+import { publicEventPath, PUBLIC_PERSONS } from '@/utils/publicUrl'
 
 const props = defineProps<{
   notices: NoticeItem[]
@@ -239,18 +320,32 @@ function store(next: Record<number, NoticeAttendance>) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
 }
 
-const actionLabel = (item: NoticeItem) => t(item.rsvp === 'interest' ? 'public.program.interest' : 'public.program.attend')
+const actionLabel = (item: NoticeItem) => {
+  if (item.phase === 'live') return t('public.program.hereNow')
+  return t(item.rsvp === 'interest' ? 'public.program.interest' : 'public.program.attend')
+}
+
+const attendedLabel = (item: NoticeItem) => {
+  if (item.phase === 'live') return t('public.program.hereNowConfirmed')
+  return t(item.rsvp === 'interest' ? 'public.program.interested' : 'public.program.attending')
+}
 
 const categoryLabel = (key: string) => t(`public.program.categories.${key || 'all'}` as MessageKey)
 
 const categories = computed(() => CATEGORY_ORDER.filter(key => props.notices.some(n => n.category === key)))
 const liveItems = computed(() => props.notices.filter(n => n.isLive))
 const filtered = computed(() => (filter.value ? props.notices.filter(n => n.category === filter.value) : props.notices))
+const upcomingItems = computed(() => filtered.value.filter(n => n.phase !== 'after'))
+const recentItems = computed(() =>
+  filtered.value
+    .filter(n => n.phase === 'after')
+    .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime()),
+)
 
 const days = computed(() => {
   const groups: { key: string; label: string; items: NoticeItem[] }[] = []
 
-  for (const item of filtered.value.slice(0, limit.value)) {
+  for (const item of upcomingItems.value.slice(0, limit.value)) {
     const key = toLocalInput(item.startAt).slice(0, 10)
     let group = groups[groups.length - 1]
 
