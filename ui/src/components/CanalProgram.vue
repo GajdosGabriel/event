@@ -22,6 +22,46 @@
       </div>
     </div>
 
+    <div v-if="liveItems.length" class="mt-3 space-y-2">
+      <div
+        v-for="item in liveItems"
+        :key="`live-${item.id}`"
+        class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+              <span class="relative flex h-2 w-2 shrink-0">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              {{ t('public.program.liveNow') }}
+            </span>
+            <p class="mt-0.5 truncate text-sm font-semibold text-slate-900">{{ item.name }}</p>
+            <p v-if="item.place || !isAllDay(item.startAt, item.endAt)" class="text-xs text-slate-600">
+              <span v-if="!isAllDay(item.startAt, item.endAt)" class="tabular-nums">{{ fmtTime(item.startAt) }}</span>
+              <span v-if="item.place && !isAllDay(item.startAt, item.endAt)"> · </span>
+              <span v-if="item.place">{{ item.place }}</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              v-if="item.streamUrl"
+              :href="item.streamUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-emerald-700"
+            >{{ t('public.program.joinStream') }} →</a>
+            <RouterLink
+              v-if="item.questionBoard?.isOpen"
+              :to="`/q/${item.questionBoard.token}`"
+              class="inline-flex items-center gap-1 rounded-full border border-emerald-600 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 no-underline hover:bg-emerald-50"
+            >{{ t('public.program.askQuestion') }}<span v-if="item.questionBoard.questionsCount"> ({{ item.questionBoard.questionsCount }})</span></RouterLink>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-if="categories.length > 1" class="mt-3 flex flex-wrap gap-1.5">
       <button
         v-for="key in ['', ...categories]"
@@ -48,13 +88,36 @@
             >
               <span class="w-11 shrink-0 text-sm font-semibold tabular-nums text-slate-500">{{ isAllDay(item.startAt, item.endAt) ? '–' : fmtTime(item.startAt) }}</span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm font-semibold leading-snug text-slate-900">{{ item.name }}</span>
+                <span class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-semibold leading-snug text-slate-900">{{ item.name }}</span>
+                  <span v-if="item.isLive" class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    {{ t('public.program.liveNow') }}
+                  </span>
+                  <span v-else-if="item.streamUrl" class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                    {{ t('public.program.online') }}
+                  </span>
+                </span>
                 <span v-if="item.place" class="block text-xs font-medium text-amber-700">{{ item.place }}</span>
                 <span v-if="item.note && openId !== item.id" class="block truncate text-xs text-slate-500">{{ item.note }}</span>
               </span>
             </button>
 
-            <template v-if="item.rsvp !== 'none'">
+            <div v-if="item.isLive && (item.streamUrl || item.questionBoard?.isOpen)" class="flex shrink-0 items-center gap-1.5">
+              <a
+                v-if="item.streamUrl"
+                :href="item.streamUrl"
+                target="_blank"
+                rel="noopener"
+                class="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white no-underline hover:bg-emerald-700"
+              >{{ t('public.program.joinStream') }}</a>
+              <RouterLink
+                v-else-if="item.questionBoard?.isOpen"
+                :to="`/q/${item.questionBoard.token}`"
+                class="rounded-full border border-emerald-600 bg-white px-3 py-1 text-xs font-semibold text-emerald-700 no-underline hover:bg-emerald-50"
+              >{{ t('public.program.askQuestion') }}</RouterLink>
+            </div>
+            <template v-else-if="item.rsvp !== 'none'">
               <button
                 v-if="attending[item.id]"
                 type="button"
@@ -100,6 +163,10 @@
             <p v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1">
+              <a v-if="item.isLive && item.streamUrl" :href="item.streamUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">{{ t('public.program.joinStream') }} →</a>
+              <RouterLink v-if="item.questionBoard?.isOpen" :to="`/q/${item.questionBoard.token}`" class="text-xs font-semibold text-blue-600 hover:underline">
+                {{ t('public.program.askQuestion') }}<span v-if="item.questionBoard.questionsCount"> ({{ item.questionBoard.questionsCount }})</span>
+              </RouterLink>
               <a v-if="item.rsvp === 'interest' && item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-600 hover:underline">{{ t('public.program.register') }} →</a>
               <a :href="noticeCalendarUrl(item.id)" class="text-xs font-medium text-blue-600 hover:underline">{{ t('public.calendar.add') }}</a>
             </div>
@@ -177,6 +244,7 @@ const actionLabel = (item: NoticeItem) => t(item.rsvp === 'interest' ? 'public.p
 const categoryLabel = (key: string) => t(`public.program.categories.${key || 'all'}` as MessageKey)
 
 const categories = computed(() => CATEGORY_ORDER.filter(key => props.notices.some(n => n.category === key)))
+const liveItems = computed(() => props.notices.filter(n => n.isLive))
 const filtered = computed(() => (filter.value ? props.notices.filter(n => n.category === filter.value) : props.notices))
 
 const days = computed(() => {

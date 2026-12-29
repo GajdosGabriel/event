@@ -139,4 +139,49 @@ class CanalBulletinTest extends CanalSetupTest
         $this->postJson("/api/dashboard/canals/{$canal->id}/bulletin/publish", ['items' => [$item]])->assertNotFound();
         $this->assertSame('Koncert', $event->fresh()->name);
     }
+
+    public function test_live_notice_exposes_stream_url_and_question_board(): void
+    {
+        Notification::fake();
+        config(['content_review.enabled' => false]);
+        $canal = $this->canalPrimary;
+        Sanctum::actingAs($this->user);
+
+        $started = now('Europe/Bratislava')->subMinutes(10);
+        $future = now('Europe/Bratislava')->addDays(3);
+
+        $this->postJson("/api/dashboard/canals/{$canal->id}/bulletin/publish", [
+            'items' => [
+                [
+                    'name' => 'Online webinár',
+                    'date' => $started->format('Y-m-d'),
+                    'time' => $started->format('H:i'),
+                    'stream_url' => 'https://meet.example.com/webinar',
+                    'enable_questions' => true,
+                ],
+                [
+                    'name' => 'Budúce stretnutie',
+                    'date' => $future->format('Y-m-d'),
+                    'time' => '18:00',
+                ],
+            ],
+        ])->assertOk()->assertJsonPath('created', 2);
+
+        $response = $this->getJson("/api/canals/{$canal->id}/notices")
+            ->assertOk()
+            ->assertJsonCount(2);
+
+        $notices = collect($response->json());
+        $live = $notices->firstWhere('name', 'Online webinár');
+        $upcoming = $notices->firstWhere('name', 'Budúce stretnutie');
+
+        $this->assertTrue($live['is_live']);
+        $this->assertSame('https://meet.example.com/webinar', $live['stream_url']);
+        $this->assertTrue($live['question_board']['is_open']);
+        $this->assertNotEmpty($live['question_board']['token']);
+
+        $this->assertFalse($upcoming['is_live']);
+        $this->assertNull($upcoming['stream_url']);
+        $this->assertNull($upcoming['question_board']);
+    }
 }

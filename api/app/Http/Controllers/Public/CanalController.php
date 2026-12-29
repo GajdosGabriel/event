@@ -9,6 +9,7 @@ use App\Models\Canal;
 use App\Models\Event;
 use App\Models\File;
 use App\Models\Municipality;
+use App\Models\QuestionBoard;
 use App\Repositories\Contracts\CanalRepository;
 use App\Services\Calendar\IcsGenerator;
 use App\Services\Canals\CanalClaims;
@@ -17,8 +18,11 @@ use App\Services\Canals\CanalLogoFinder;
 use App\Services\Notices\NoticeRsvp;
 use App\Services\Tickets\QrCodeGenerator;
 use App\Services\Views\RecentViewRecorder;
+use App\Support\EventDateRange;
 use App\Support\EventTimeframe;
+use App\Support\LocalDateTime;
 use App\Support\PublicUrl;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -262,24 +266,59 @@ class CanalController extends Controller
         $notices = EventTimeframe::upcoming(Event::query()->notices(), 'events')
             ->where('events.canal_id', $canal->id)
             ->where('events.status', ModelStatus::Published->value)
+            ->with('questionBoard')
             ->orderBy('start_at')
             ->orderBy('id')
             ->limit(200)
             ->get();
 
-        return response()->json($notices->map(fn (Event $event) => [
-            'id' => $event->id,
-            'name' => $event->name,
-            'start_at' => $event->start_at,
-            'end_at' => $event->end_at,
-            'note' => trim(html_entity_decode(strip_tags((string) $event->body), ENT_QUOTES | ENT_HTML5)) ?: null,
-            // `meta` je skrytá — von ide len týchto pár vymenovaných kľúčov.
-            'place' => data_get($event->meta, 'notice.place'),
-            'category' => data_get($event->meta, 'notice.category'),
-            'rsvp' => NoticeRsvp::of($event),
-            'source_label' => data_get($event->meta, 'notice.source_label'),
-            'source_url' => data_get($event->meta, 'notice.source_url'),
-        ]));
+        $now = now();
+
+        return response()->json($notices->map(function (Event $event) use ($now) {
+            $streamUrl = data_get($event->meta, 'notice.stream_url') ?: ($event->website ?: null);
+            $board = $event->questionBoard;
+
+            return [
+                'id' => $event->id,
+                'name' => $event->name,
+                'start_at' => $event->start_at,
+                'end_at' => $event->end_at,
+                'note' => trim(html_entity_decode(strip_tags((string) $event->body), ENT_QUOTES | ENT_HTML5)) ?: null,
+                // `meta` je skrytá — von ide len týchto pár vymenovaných kľúčov.
+                'place' => data_get($event->meta, 'notice.place'),
+                'category' => data_get($event->meta, 'notice.category'),
+                'rsvp' => NoticeRsvp::of($event),
+                'source_label' => data_get($event->meta, 'notice.source_label'),
+                'source_url' => data_get($event->meta, 'notice.source_url'),
+                'is_live' => $this->isNoticeLive($event, $streamUrl, $board, $now),
+                'stream_url' => $streamUrl,
+                'question_board' => $board ? [
+                    'token' => $board->token,
+                    'is_open' => (bool) $board->is_open,
+                    'questions_count' => (int) $board->questions_count,
+                ] : null,
+            ];
+        }));
+    }
+
+    private function isNoticeLive(Event $event, ?string $streamUrl, ?QuestionBoard $board, CarbonInterface $now): bool
+    {
+        if ($event->start_at === null) {
+            return false;
+        }
+
+        $startLocal = $event->start_at->copy()->setTimezone(LocalDateTime::TIMEZONE);
+        $endLocal = $event->end_at?->copy()->setTimezone(LocalDateTime::TIMEZONE);
+        $isAllDay = $endLocal !== null && EventDateRange::isAllDay($startLocal, $endLocal);
+
+        if ($isAllDay && $streamUrl === null && ! ($board?->is_open)) {
+            return false;
+        }
+
+        $liveFrom = $event->start_at->copy()->subMinutes(15);
+        $liveUntil = $event->end_at ?? $event->start_at->copy()->addMinutes(90);
+
+        return $now->betweenIncluded($liveFrom, $liveUntil);
     }
 
     /**

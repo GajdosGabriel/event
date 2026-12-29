@@ -812,6 +812,10 @@ const en: Messages = {
       failed: 'Could not send, please try again.',
       more: 'Show more',
       source: 'Source:',
+      liveNow: 'Live now',
+      joinStream: 'Join now',
+      askQuestion: 'Ask a question',
+      online: 'Online',
       categories: {
         all: 'All',
         service: 'Services',
@@ -1660,6 +1664,8 @@ const en: Messages = {
       note: 'Short note',
       place: 'Other venue',
       category: 'Group',
+      streamUrl: 'Webinar / stream link (optional)',
+      enableQuestions: 'Allow audience questions',
       rsvpLabel: 'Button on the notice',
       rsvp: {
         attend: 'I\'m coming',

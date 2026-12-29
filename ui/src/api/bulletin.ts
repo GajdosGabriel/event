@@ -13,6 +13,8 @@ export interface BulletinItem {
   place: string | null
   category: string
   rsvp: NoticeRsvp
+  streamUrl?: string | null
+  enableQuestions?: boolean
   warnings: string[]
   existingId: number | null
 }
@@ -51,6 +53,8 @@ export function mapBulletinItem(r: Record<string, unknown>): BulletinItem {
     place: (r['place'] as string) ?? null,
     category: r['category'] as string,
     rsvp: (r['rsvp'] as NoticeRsvp) ?? 'attend',
+    streamUrl: (r['stream_url'] as string) ?? null,
+    enableQuestions: Boolean(r['enable_questions']),
     warnings: (r['warnings'] as string[]) ?? [],
     existingId: (r['existing_id'] as number) ?? null,
   }
@@ -75,6 +79,8 @@ export async function publishBulletin(
       place: i.place || null,
       category: i.category,
       rsvp: i.rsvp,
+      stream_url: i.streamUrl?.trim() || null,
+      enable_questions: Boolean(i.enableQuestions),
       existing_id: i.existingId,
     })),
   })

@@ -859,6 +859,10 @@ const sk = {
       failed: 'Nepodarilo sa odoslať, skúste to znova.',
       more: 'Zobraziť ďalšie',
       source: 'Zdroj:',
+      liveNow: 'Práve prebieha',
+      joinStream: 'Pripojiť sa',
+      askQuestion: 'Položiť otázku',
+      online: 'Online',
       categories: {
         all: 'Všetko',
         service: 'Bohoslužby',
@@ -1735,6 +1739,8 @@ const sk = {
       name: 'Názov',
       note: 'Doplnková veta',
       place: 'Iné miesto',
+      streamUrl: 'Odkaz na webinár / vysielanie (nepovinný)',
+      enableQuestions: 'Povoliť otázky z publika',
       category: 'Skupina',
       rsvpLabel: 'Tlačidlo pri ozname',
       rsvp: {

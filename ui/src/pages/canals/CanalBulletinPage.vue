@@ -99,6 +99,13 @@
                   <option v-for="mode in RSVP_MODES" :key="mode" :value="mode">{{ t(`canals.bulletin.rsvp.${mode}` as MessageKey) }}</option>
                 </select>
               </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <input v-model.trim="item.streamUrl" type="url" maxlength="500" class="form-input min-w-0 flex-1 text-sm" :placeholder="t('canals.bulletin.streamUrl')" :aria-label="t('canals.bulletin.streamUrl')" />
+                <label class="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-700">
+                  <input v-model="item.enableQuestions" type="checkbox" class="h-4 w-4" />
+                  {{ t('canals.bulletin.enableQuestions') }}
+                </label>
+              </div>
             </div>
           </div>
         </li>

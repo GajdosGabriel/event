@@ -811,6 +811,10 @@ const cs: Messages = {
       failed: 'Nepodařilo se odeslat, zkuste to znovu.',
       more: 'Zobrazit další',
       source: 'Zdroj:',
+      liveNow: 'Právě probíhá',
+      joinStream: 'Připojit se',
+      askQuestion: 'Položit otázku',
+      online: 'Online',
       categories: {
         all: 'Vše',
         service: 'Bohoslužby',
@@ -1658,6 +1662,8 @@ const cs: Messages = {
       name: 'Název',
       note: 'Doplňující věta',
       place: 'Jiné místo',
+      streamUrl: 'Odkaz na webinář / vysílání (nepovinný)',
+      enableQuestions: 'Povolit otázky z publika',
       category: 'Skupina',
       rsvpLabel: 'Tlačítko u oznámení',
       rsvp: {

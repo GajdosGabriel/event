@@ -812,6 +812,10 @@ const de: Messages = {
       failed: 'Senden fehlgeschlagen, bitte erneut versuchen.',
       more: 'Mehr anzeigen',
       source: 'Quelle:',
+      liveNow: 'Läuft gerade',
+      joinStream: 'Jetzt teilnehmen',
+      askQuestion: 'Frage stellen',
+      online: 'Online',
       categories: {
         all: 'Alle',
         service: 'Gottesdienste',
@@ -1660,6 +1664,8 @@ const de: Messages = {
       note: 'Kurzer Hinweis',
       place: 'Anderer Ort',
       category: 'Gruppe',
+      streamUrl: 'Webinar- / Stream-Link (optional)',
+      enableQuestions: 'Publikumsfragen erlauben',
       rsvpLabel: 'Schaltfläche bei der Mitteilung',
       rsvp: {
         attend: 'Ich komme',

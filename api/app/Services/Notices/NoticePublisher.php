@@ -35,6 +35,8 @@ class NoticePublisher
                 $event = $this->find($canal, $item, $start);
                 $result[$event->exists ? 'updated' : 'created']++;
 
+                $streamUrl = filled($item['stream_url'] ?? null) ? trim((string) $item['stream_url']) : null;
+
                 $meta = $event->meta ?? [];
                 $meta['notice'] = [
                     'category' => $item['category'] ?? null,
@@ -42,6 +44,7 @@ class NoticePublisher
                     'rsvp' => NoticeRsvp::normalize($item['rsvp'] ?? null),
                     'source_label' => $source['label'] ?? null,
                     'source_url' => $source['url'] ?? null,
+                    'stream_url' => $streamUrl,
                 ];
 
                 $event->fill([
@@ -49,12 +52,17 @@ class NoticePublisher
                     'name' => $item['name'],
                     'user_id' => $event->user_id ?? $user->id,
                     'body' => filled($item['note'] ?? null) ? '<p>'.e($item['note']).'</p>' : null,
+                    'website' => $streamUrl ?? $event->website,
                     'start_at' => $start,
                     'end_at' => $end,
                     'status' => ModelStatus::Published,
                     'published_at' => $event->published_at ?? now(),
                     'meta' => $meta,
                 ])->save();
+
+                if (! empty($item['enable_questions'])) {
+                    $event->ensureQuestionBoard();
+                }
             }
 
             return $result;
