@@ -36,12 +36,19 @@ class CoupleReader
             foreach ($matches as $m) {
                 $last = $m[3][0];
                 $isPlural = preg_match('~^(.{2,}?)(?:'.self::PAIR_PLURAL.')$~u', $last, $stem) === 1;
+                $adjPlural = [];
+                if (! $isPlural && preg_match('~^(.{2,}(?:sk|ck|dzk))(í|ých|ým|ými)$~u', $last, $adjPlural) === 1) {
+                    $isPlural = true;
+                    $isGenitive = $adjPlural[2] === 'ých';
+                } else {
+                    $isGenitive = preg_match('~(ovcov|ových|ých)$~u', $last) === 1;
+                }
                 // „Metoda a Moniky Kandráčovej“ — skloňované priezvisko v jednotnom
                 // čísle patrí len druhému menu.
                 if (! $isPlural && preg_match('~(ovej|ovou|ovú|ého|ému|ým)$~u', $last)) {
                     continue;
                 }
-                $firsts = $this->firsts($m[1][0], $m[2][0]);
+                $firsts = $this->firsts($m[1][0], $m[2][0], $isGenitive);
                 if ($firsts === null) {
                     continue;
                 }
@@ -49,7 +56,12 @@ class CoupleReader
                 if (! $isPlural && (preg_match('~(ová|á)$~u', $last) || $this->female($firsts[0]) === $this->female($firsts[1]))) {
                     continue;
                 }
-                $surname = $isPlural ? $this->surname($stem[1]) : $last;
+                $surname = $adjPlural !== []
+                    ? $adjPlural[1].'ý'
+                    : ($isPlural ? $this->surname($stem[1]) : $last);
+                if ($surname === null) {
+                    continue;
+                }
                 $found[] = $this->couple($this->names($firsts, $surname), $surname, $m[0]);
             }
         }
@@ -63,7 +75,11 @@ class CoupleReader
                     }
                 }
                 $surname = $this->surname($m[2][0]);
-                $firsts = isset($m[4]) && $m[3][0] !== '' ? $this->firsts($m[3][0], $m[4][0]) : null;
+                if ($surname === null) {
+                    continue;
+                }
+                $isGenitive = str_contains(mb_strtolower($m[0][0]), 'ovcov');
+                $firsts = isset($m[4]) && $m[3][0] !== '' ? $this->firsts($m[3][0], $m[4][0], $isGenitive) : null;
                 if ($firsts !== null) {
                     $found[] = $this->couple($this->names($firsts, $surname), $surname, $m[0]);
                 } elseif (($m[1][0] ?? '') !== '' && mb_strtolower($m[1][0]) !== 'rodina') {
@@ -83,15 +99,28 @@ class CoupleReader
         if (str_ends_with($surname, 'ý')) {
             return mb_substr($surname, 0, -1).'á';
         }
+        if (preg_match('~ček$~u', $surname)) {
+            return mb_substr($surname, 0, -2).'ková';
+        }
 
         return preg_replace('~[ao]$~u', '', $surname).'ová';
     }
 
     /** @return array{0: string, 1: string}|null obe krstné mená v základnom tvare */
-    private function firsts(string $one, string $two): ?array
+    private function firsts(string $one, string $two, bool $isGenitive = false): ?array
     {
         $base = [];
         foreach ([$one, $two] as $word) {
+            // V genitíve množného čísla („Kataríny a Petra Böhmovcov“) je meno
+            // končiace na -a mužský genitív, nie ženské meno.
+            if ($isGenitive && str_ends_with(PersonName::normalize($word), 'a')) {
+                $maleNom = $this->inflector->nominative($word, 'Nováka');
+                if ($maleNom !== null) {
+                    $base[] = $maleNom[0];
+
+                    continue;
+                }
+            }
             if (PersonName::isFirstName($word)) {
                 $base[] = $word;
 
@@ -121,7 +150,7 @@ class CoupleReader
         return array_map(fn (string $first) => $first.' '.($this->female($first) ? self::feminine($surname) : $surname), $firsts);
     }
 
-    private function surname(string $stem): string
+    private function surname(string $stem): ?string
     {
         $this->registry ??= app(PersonRegistry::class);
 

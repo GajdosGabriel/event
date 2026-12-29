@@ -23,6 +23,9 @@ class PersonRegistry
     /** @var array<string, array<int, true>> podoba priezviska → id */
     private array $surnames = [];
 
+    /** @var array<string, true> základné tvary známych priezvisk (nominatív) */
+    private array $baseSurnames = [];
+
     /** @var array<int, string> id → krstné meno (normalizované) */
     private array $firsts = [];
 
@@ -35,6 +38,7 @@ class PersonRegistry
     {
         $this->forms = null;
         $this->surnames = [];
+        $this->baseSurnames = [];
         $this->firsts = [];
         $this->baseNames = [];
     }
@@ -108,6 +112,12 @@ class PersonRegistry
         // Neznáme dve slová zakladáme, len keď niečo hovorí, že je to človek.
         if (! $create || ! (PersonName::isFirstName($name->first) || $name->prefix !== null || $name->suffix !== null
             || preg_match('~(ová|ský|cký|ák|ík|ek)$~u', $name->last))) {
+            return null;
+        }
+
+        // Mužské oslovenie pred skloňovaným mužským menom („o. Petra Iľka“,
+        // „don Gabriela Vecchioneho“) nesmie založiť osobu v páde.
+        if ($this->hasMalePrefix($name->prefix) && $this->inflector->maleBase($name->first) !== null) {
             return null;
         }
 
@@ -197,6 +207,22 @@ class PersonRegistry
         if (str_contains($name->last, ' ') && count($words) === 3
             && ($id = $this->pick($words[0].' '.$words[2])) !== null) {
             return $id;
+        }
+
+        // Opačný smer: 2-slovné meno („Ambróz Štrbák“) na existujúcu 3-slovnú osobu
+        // so stredným krstným/rehoľným menom („Ambróz Martin Štrbák“), nie prezývkou.
+        if (count($words) === 2) {
+            $matches = [];
+            foreach ($this->baseNames as $candidateId => $baseName) {
+                $parts = explode(' ', $baseName);
+                if (count($parts) === 3 && $parts[0] === $words[0] && $parts[2] === $words[1]
+                    && PersonName::isFirstName($parts[1])) {
+                    $matches[] = $candidateId;
+                }
+            }
+            if (count($matches) === 1) {
+                return $matches[0];
+            }
         }
 
         // Ženské priezvisko raz s -ová a raz bez nej („Terezka Marett" / „Terezka Marettová").
@@ -305,14 +331,20 @@ class PersonRegistry
     }
 
     /** Priezvisko z množného čísla („Kuffovci" → „Kuffa"), prednostne známe. */
-    public function surnameFromPlural(string $stem): string
+    public function surnameFromPlural(string $stem): ?string
     {
         $this->load();
         $candidates = [$stem, $stem.'a', $stem.'o', mb_substr($stem, 0, -1).'ek', mb_substr($stem, 0, -1).'ec'];
         foreach ($candidates as $candidate) {
-            if (isset($this->surnames[PersonName::normalize($candidate)])) {
+            if (isset($this->baseSurnames[PersonName::normalize($candidate)])) {
                 return $candidate;
             }
+        }
+
+        // Neznámy oseknutý kmeň (napr. „Juríčk“, „Rijašk“, „Mušk“, „Marschalk“)
+        // nezakladá skomolenú osobu.
+        if (preg_match('~[cszl]k$~', PersonName::normalize($stem)) === 1) {
+            return null;
         }
 
         return $stem;
@@ -363,10 +395,19 @@ class PersonRegistry
                     continue;
                 }
                 $person = Person::find($id);
-                if (! $person || $person->verified_at || $person->normalized_name !== $form
-                    || PersonName::isFirstName($person->first_name) && $this->inflector->isFemale($person->first_name, $person->last_name)
-                        !== $this->inflector->isFemale($name->first, $name->last)) {
+                if (! $person || $person->verified_at || $person->normalized_name !== $form) {
                     continue;
+                }
+                if (PersonName::isFirstName($person->first_name)) {
+                    $incomingFemale = $this->inflector->isFemale($name->first, $name->last);
+                    $personFemale = $this->inflector->isFemale($person->first_name, $person->last_name);
+                    if ($incomingFemale && ! $personFemale) {
+                        continue;
+                    }
+                    if (! $incomingFemale && $personFemale
+                        && preg_match('~(ová|ova|á)$~u', mb_strtolower($person->last_name)) === 1) {
+                        continue;
+                    }
                 }
                 $old = $person->name;
                 $person->update(['first_name' => $name->first, 'last_name' => $name->last]);
@@ -393,6 +434,25 @@ class PersonRegistry
         }
     }
 
+    private function hasMalePrefix(?string $prefix): bool
+    {
+        if ($prefix === null || $prefix === '') {
+            return false;
+        }
+        $male = [
+            'o', 'p', 'pater', 'otec', 'mons', 'msgr', 'monsignor', 'biskup', 'arcibiskup',
+            'kardinal', 'kard', 'vladyka', 'farar', 'knaz', 'don', 'brat', 'br', 'kaplan',
+            'dekan', 'jerej', 'protojerej', 'diakon', 'pastor', 'pan',
+        ];
+        foreach (explode(' ', PersonName::normalize($prefix)) as $token) {
+            if (in_array($token, $male, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function accents(string $text): int
     {
         return strlen($text) - mb_strlen($text);
@@ -405,6 +465,7 @@ class PersonRegistry
         }
         $this->forms = [];
         $this->surnames = [];
+        $this->baseSurnames = [];
         $this->firsts = [];
         $this->baseNames = [];
 
@@ -426,6 +487,9 @@ class PersonRegistry
         $this->baseNames[$id] = PersonName::normalize($first.' '.$last);
 
         $surname = PersonName::normalize($last);
+        if ($surname !== '') {
+            $this->baseSurnames[$surname] = true;
+        }
         if (strlen($surname) >= 4 && ! str_contains($surname, ' ') && ! PersonName::isFirstName($surname)
             && ! in_array($surname, config('persons.ambiguous_surnames', []), true)) {
             foreach ($this->inflector->forms($first, $last) as $form) {

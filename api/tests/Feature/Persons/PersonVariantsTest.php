@@ -193,4 +193,90 @@ class PersonVariantsTest extends EventSetupTest
         $this->assertFalse($has($jan->id, $jana->id, 'typo'));
         $this->assertFalse($has($koren->id, $korec->id, 'typo'));
     }
+
+    #[Test]
+    public function two_word_name_matches_existing_three_word_person_with_middle_first_name_but_not_nickname(): void
+    {
+        $strbak = $this->person('Ambróz Martin Štrbák');
+        $kovac = $this->person('Martin Miti Kováč');
+
+        $this->assertSame($strbak->id, $this->resolve('Ambróz Štrbák'));
+        $this->assertNotSame($kovac->id, $this->resolve('Martin Kováč'));
+    }
+
+    #[Test]
+    public function couple_genitive_and_adjectival_plural_and_clipped_stems(): void
+    {
+        $registry = app(PersonRegistry::class);
+        $registry->forget();
+        $reader = new CoupleReader(registry: $registry);
+
+        $this->assertSame(
+            ['Katarína Böhmová', 'Peter Böhm'],
+            $reader->find('Kataríny a Petra Böhmovcov')[0]['names'] ?? null,
+        );
+        $this->assertSame(
+            ['Veronika Kožuchová', 'Peter Kožuch'],
+            $reader->find('Veroniky a Petra Kožuchovcov')[0]['names'] ?? null,
+        );
+        $this->person('Pavol Danko');
+        $registry->forget();
+        $this->assertSame(
+            ['Ivana Danková', 'Pavol Danko'],
+            $reader->find('Ivana a Pavol Dankovci')[0]['names'] ?? null,
+        );
+        $this->assertSame(
+            ['Veronika Husovská', 'Martin Husovský'],
+            $reader->find('Veronika a Martin Husovskí')[0]['names'] ?? null,
+        );
+
+        // Neznámy oseknutý kmeň „Juríčk“ nezaloží skomolenú osobu.
+        $this->assertSame([], $reader->find('Veronika a Patrik Juríčkovci'));
+
+        // Keď existuje správne priezvisko, pár sa rozpozná správne.
+        $this->person('Patrik Juríček');
+        $registry->forget();
+        $this->assertSame(
+            ['Veronika Juríčková', 'Patrik Juríček'],
+            $reader->find('Veronika a Patrik Juríčkovci')[0]['names'] ?? null,
+        );
+    }
+
+    #[Test]
+    public function male_honorific_declined_name_is_not_created_and_existing_declined_is_adopted(): void
+    {
+        $this->assertNull($this->resolve('o. Petra Iľka'));
+        $this->assertNull($this->resolve('don Gabriela Vecchioneho'));
+
+        $declined = $this->person('Petra Iľka');
+
+        $this->assertSame($declined->id, $this->resolve('o. Peter Iľko'));
+        $this->assertSame('Peter Iľko', $declined->refresh()->name);
+    }
+
+    #[Test]
+    public function december_cleanup_migration_merges_and_fixes_mangled_persons(): void
+    {
+        $strbak = $this->person('Ambróz Martin Štrbák');
+        $strbakDup = $this->person('Ambróz Štrbák');
+        $bohm = $this->person('Peter Böhm');
+        $bohmWrong = $this->person('Petra Böhmová');
+        $husovska = $this->person('Veronika Husovskíová');
+        $saint = $this->person('Jána Nepomuckéhová');
+
+        (require database_path('migrations/2027_01_30_120000_merge_duplicate_and_mangled_persons_of_december.php'))->up();
+
+        $this->assertModelMissing($strbakDup);
+        $this->assertDatabaseHas('person_aliases', [
+            'person_id' => $strbak->id,
+            'name' => 'Ambróz Štrbák',
+        ]);
+        $this->assertModelMissing($bohmWrong);
+        $this->assertDatabaseMissing('person_aliases', [
+            'person_id' => $bohm->id,
+            'name' => 'Petra Böhmová',
+        ]);
+        $this->assertSame('Veronika Husovská', $husovska->refresh()->name);
+        $this->assertNotNull($saint->refresh()->ignored_at);
+    }
 }
