@@ -1046,11 +1046,6 @@ const de: Messages = {
       deadline: 'Anmeldung bis:',
       registration: 'Anmeldung',
       eventPage: 'Veranstaltungsseite',
-      claim: {
-        title: 'Veranstalten Sie diese Veranstaltung?',
-        lead: 'Das Veranstalterprofil wurde aus öffentlichen Quellen erstellt. Übernehmen Sie es kostenlos: Sie können es bearbeiten, sehen, wie viele Menschen Ihre Veranstaltungen angesehen haben, und Anmeldungen sowie Nachrichten gehen direkt an Sie.',
-        cta: 'Profil kostenlos übernehmen',
-      },
       place: 'Ort',
       openingHours: 'Öffnungszeiten',
       organizer: 'Veranstalter',
