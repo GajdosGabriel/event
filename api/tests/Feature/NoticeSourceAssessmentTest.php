@@ -199,4 +199,22 @@ class NoticeSourceAssessmentTest extends TestCase
         $this->assertNotNull($assessment);
         $this->assertSame(NoticeSourceAssessment::WORTHWHILE, $assessment->verdict);
     }
+
+    public function test_next_review_at_accepts_europe_bratislava_dst_gap_datetime(): void
+    {
+        $canal = $this->canal();
+
+        $assessment = NoticeSourceAssessment::query()->create([
+            'canal_id' => $canal->id,
+            'website' => $canal->website,
+            'website_hash' => NoticeSourceAssessment::hashFor($canal->website),
+            'verdict' => NoticeSourceAssessment::UNREACHABLE,
+            'reason' => 'DST gap check',
+            'attempts' => 3,
+            'assessed_at' => '2026-12-28 02:10:04',
+            'next_review_at' => '2027-03-28 02:10:04',
+        ]);
+
+        $this->assertSame('2027-03-28 02:10:04', $assessment->fresh()->next_review_at?->format('Y-m-d H:i:s'));
+    }
 }
