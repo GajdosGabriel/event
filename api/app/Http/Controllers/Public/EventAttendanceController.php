@@ -24,7 +24,9 @@ class EventAttendanceController extends Controller
     {
         $model = $this->notice($event);
 
-        if (NoticeRsvp::of($model) === NoticeRsvp::NONE || EventTimeframe::hasEnded($model)) {
+        $requireAttendance = (bool) data_get($model->meta, 'notice.require_attendance', false);
+
+        if ((NoticeRsvp::of($model) === NoticeRsvp::NONE && ! $requireAttendance) || EventTimeframe::hasEnded($model)) {
             abort(422, __('tickets.errors.registration_disabled'));
         }
 
@@ -57,6 +59,7 @@ class EventAttendanceController extends Controller
             'status' => 'attending',
             'id' => $own ? $interest->id : null,
             'token' => $own ? $interest->cancel_token : null,
+            'stream_url' => data_get($model->meta, 'notice.stream_url') ?: ($model->website ?: null),
         ], 201);
     }
 

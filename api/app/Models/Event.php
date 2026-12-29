@@ -242,6 +242,11 @@ class Event extends Model implements HasQuestionBoard, Messageable
         return $this->hasMany(Ticket::class);
     }
 
+    public function noticeFeedback(): HasMany
+    {
+        return $this->hasMany(NoticeFeedback::class);
+    }
+
     /**
      * Séria opakovaných termínov, ak do nejakej patrí. `null` je bežný stav —
      * väčšina podujatí sa koná raz.

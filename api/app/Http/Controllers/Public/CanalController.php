@@ -283,8 +283,10 @@ class CanalController extends Controller
                         ->where(function ($withValue) {
                             $withValue
                                 ->whereNotNull('events.meta->notice->recording_url')
+                                ->orWhereNotNull('events.meta->notice->stream_url')
                                 ->orWhereHas('files', fn ($f) => $f->where('files.type', FileType::FILE->value))
-                                ->orWhereHas('questionBoard', fn ($qb) => $qb->where('question_boards.questions_count', '>', 0));
+                                ->orWhereHas('questionBoard', fn ($qb) => $qb->where('question_boards.questions_count', '>', 0))
+                                ->orWhereHas('noticeFeedback');
                         });
                 });
             })
@@ -293,6 +295,7 @@ class CanalController extends Controller
                 'files' => fn ($q) => $q->where('type', FileType::FILE->value)->orderBy('sort_order')->orderBy('id'),
                 'persons',
             ])
+            ->withCount('noticeFeedback')
             ->orderBy('start_at')
             ->orderBy('id')
             ->limit(200)
@@ -302,6 +305,7 @@ class CanalController extends Controller
 
         return response()->json($notices->map(function (Event $event) use ($now, $publicConfidence) {
             $streamUrl = data_get($event->meta, 'notice.stream_url') ?: ($event->website ?: null);
+            $requireAttendance = (bool) data_get($event->meta, 'notice.require_attendance', false);
             $recordingUrl = data_get($event->meta, 'notice.recording_url') ?: null;
             $board = $event->questionBoard;
             $isLive = $this->isNoticeLive($event, $streamUrl, $board, $now);
@@ -355,7 +359,9 @@ class CanalController extends Controller
                 'source_url' => data_get($event->meta, 'notice.source_url'),
                 'is_live' => $isLive,
                 'phase' => $phase,
-                'stream_url' => $streamUrl,
+                'stream_url' => $requireAttendance ? null : $streamUrl,
+                'has_stream' => $streamUrl !== null,
+                'require_attendance' => $requireAttendance,
                 'recording_url' => $recordingUrl,
                 'question_board' => $board ? [
                     'token' => $board->token,
@@ -366,6 +372,7 @@ class CanalController extends Controller
                 'persons' => $persons,
                 'attachments' => $attachments,
                 'has_detail' => $hasDetail,
+                'feedback_count' => (int) ($event->notice_feedback_count ?? 0),
             ];
         }));
     }

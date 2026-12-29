@@ -870,6 +870,11 @@ const sk = {
       materials: 'Materiály',
       detailLink: 'Detail programu',
       recentArchive: 'Nedávne záznamy a materiály',
+      unlockStream: 'Som tu — získať odkaz',
+      feedbackButton: 'Ohodnotiť',
+      feedbackComment: 'Krátky komentár (nepovinný)',
+      feedbackSend: 'Odoslať hodnotenie',
+      feedbackSaved: 'Ďakujeme za spätnú väzbu.',
       categories: {
         all: 'Všetko',
         service: 'Bohoslužby',
@@ -1423,6 +1428,7 @@ const sk = {
     },
     sections: {
       basic: 'Základné info',
+      webinarSection: 'Webinár a záznam',
       schedule: 'Termín',
       tickets: 'Registrácia a lístky',
       description: 'Popis akcie',
@@ -1749,6 +1755,7 @@ const sk = {
       streamUrl: 'Odkaz na webinár / vysielanie (nepovinný)',
       recordingUrl: 'Odkaz na záznam (nepovinný)',
       enableQuestions: 'Povoliť otázky z publika',
+      requireAttendance: 'Odkaz až po „Som tu“',
       category: 'Skupina',
       rsvpLabel: 'Tlačidlo pri ozname',
       rsvp: {

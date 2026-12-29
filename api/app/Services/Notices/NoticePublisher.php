@@ -47,6 +47,7 @@ class NoticePublisher
                     'source_url' => $source['url'] ?? null,
                     'stream_url' => $streamUrl,
                     'recording_url' => $recordingUrl,
+                    'require_attendance' => ! empty($item['require_attendance']),
                 ];
 
                 $event->fill([

@@ -39,6 +39,13 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
+    // Web Push (VAPID) pripomienky pred začiatkom live oznamov / webinárov.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', env('APP_URL', 'https://tixio.eu')),
+    ],
+
     // Cloudflare Turnstile pred registráciou a zabudnutým heslom
     // (App\Services\Security\Turnstile). Prázdny kľúč = vypnuté.
     'turnstile' => [

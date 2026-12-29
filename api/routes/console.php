@@ -83,6 +83,8 @@ $artisan('app:tickets-expire-unconfirmed')->everyTenMinutes();
 $artisan('app:event-reaction-summary')->everyTenMinutes();
 // Denný súhrn nových „Prídem" pri oznamoch organizátorom.
 $artisan('app:notice-attendance-digest')->dailyAt('18:00')->timezone('Europe/Bratislava');
+// Web Push pripomienky 1–20 min pred začiatkom live oznamov / webinárov.
+$artisan('app:notices-notify-starting')->everyFiveMinutes()->withoutOverlapping(4);
 // Pripomienky účastníkom. Presnosť na desať minút stačí — organizátor si volí
 // hodiny pred akciou, nie minúty.
 $artisan('app:events-send-reminders')->everyTenMinutes();

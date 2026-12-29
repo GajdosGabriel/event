@@ -92,6 +92,9 @@ class EventResource extends JsonResource
         if ($user?->can('view', $this->resource)) {
             $data['views_count'] = (int) $this->views_count;
             $data['meta'] = $this->meta;
+            $data['notice_stream_url'] = data_get($this->meta, 'notice.stream_url') ?: ($this->isNotice() ? ($this->website ?: null) : null);
+            $data['notice_recording_url'] = data_get($this->meta, 'notice.recording_url');
+            $data['notice_require_attendance'] = (bool) data_get($this->meta, 'notice.require_attendance', false);
             $data['ai_tagged_at'] = $this->ai_tagged_at;
             $data['ai_tags_hash'] = $this->ai_tags_hash;
             $data['ai_tags_attempts'] = (int) $this->ai_tags_attempts;

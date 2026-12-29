@@ -106,6 +106,10 @@
                   <input v-model="item.enableQuestions" type="checkbox" class="h-4 w-4" />
                   {{ t('canals.bulletin.enableQuestions') }}
                 </label>
+                <label class="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-700">
+                  <input v-model="item.requireAttendance" type="checkbox" class="h-4 w-4" />
+                  {{ t('canals.bulletin.requireAttendance') }}
+                </label>
               </div>
             </div>
           </div>

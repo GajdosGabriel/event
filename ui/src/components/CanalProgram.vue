@@ -46,12 +46,19 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <a
-              v-if="item.streamUrl"
-              :href="item.streamUrl"
+              v-if="resolvedStreamUrl(item)"
+              :href="resolvedStreamUrl(item)!"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-emerald-700"
             >{{ t('public.program.joinStream') }} →</a>
+            <button
+              v-else-if="item.requireAttendance && item.hasStream"
+              type="button"
+              class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              :disabled="sending"
+              @click="onAttend(item.id)"
+            >{{ t('public.program.unlockStream') }}</button>
             <RouterLink
               v-if="item.questionBoard?.isOpen"
               :to="`/q/${item.questionBoard.token}`"
@@ -94,7 +101,7 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     {{ t('public.program.liveNow') }}
                   </span>
-                  <span v-else-if="item.streamUrl" class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                  <span v-else-if="item.hasStream" class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
                     {{ t('public.program.online') }}
                   </span>
                 </span>
@@ -106,14 +113,21 @@
               </span>
             </button>
 
-            <div v-if="item.isLive && (item.streamUrl || item.questionBoard?.isOpen)" class="flex shrink-0 items-center gap-1.5">
+            <div v-if="item.isLive && (resolvedStreamUrl(item) || (item.requireAttendance && item.hasStream) || item.questionBoard?.isOpen)" class="flex shrink-0 items-center gap-1.5">
               <a
-                v-if="item.streamUrl"
-                :href="item.streamUrl"
+                v-if="resolvedStreamUrl(item)"
+                :href="resolvedStreamUrl(item)!"
                 target="_blank"
                 rel="noopener"
                 class="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white no-underline hover:bg-emerald-700"
               >{{ t('public.program.joinStream') }}</a>
+              <button
+                v-else-if="item.requireAttendance && item.hasStream"
+                type="button"
+                class="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                :disabled="sending"
+                @click="onAttend(item.id)"
+              >{{ t('public.program.unlockStream') }}</button>
               <RouterLink
                 v-else-if="item.questionBoard?.isOpen"
                 :to="`/q/${item.questionBoard.token}`"
@@ -193,7 +207,8 @@
             </div>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1">
-              <a v-if="item.isLive && item.streamUrl" :href="item.streamUrl" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">{{ t('public.program.joinStream') }} →</a>
+              <a v-if="item.isLive && resolvedStreamUrl(item)" :href="resolvedStreamUrl(item)!" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">{{ t('public.program.joinStream') }} →</a>
+              <button v-else-if="item.isLive && item.requireAttendance && item.hasStream" type="button" class="text-xs font-semibold text-emerald-700 hover:underline" @click="onAttend(item.id)">{{ t('public.program.unlockStream') }}</button>
               <RouterLink v-if="item.questionBoard?.isOpen" :to="`/q/${item.questionBoard.token}`" class="text-xs font-semibold text-blue-600 hover:underline">
                 {{ t('public.program.askQuestion') }}<span v-if="item.questionBoard.questionsCount"> ({{ item.questionBoard.questionsCount }})</span>
               </RouterLink>
@@ -254,7 +269,41 @@
               :to="publicEventPath({ id: item.id, name: item.name, slug: item.slug })"
               class="font-medium text-slate-500 hover:text-blue-600 hover:underline"
             >{{ t('public.program.detailLink') }} →</RouterLink>
+            <button
+              v-if="!feedbackSent[item.id]"
+              type="button"
+              class="font-medium text-emerald-700 hover:underline"
+              @click="openFeedback(item.id)"
+            >{{ t('public.program.feedbackButton') }}</button>
+            <span v-else class="font-medium text-emerald-700">✓ {{ t('public.program.feedbackSaved') }}</span>
           </div>
+
+          <form
+            v-if="feedbackId === item.id && !feedbackSent[item.id]"
+            class="mt-2 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
+            @submit.prevent="submitFeedback(item.id)"
+          >
+            <div class="flex items-center gap-1" role="radiogroup">
+              <button
+                v-for="star in 5"
+                :key="star"
+                type="button"
+                class="text-lg leading-none transition"
+                :class="star <= feedbackRating ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'"
+                :aria-label="`${star}/5`"
+                @click="feedbackRating = star"
+              >★</button>
+            </div>
+            <input v-model.trim="feedbackComment" type="text" maxlength="1000" class="form-input w-full text-xs" :placeholder="t('public.program.feedbackComment')" />
+            <input v-model="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+            <div class="flex items-center gap-2">
+              <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60" :disabled="feedbackSending || feedbackRating < 1">
+                {{ t('public.program.feedbackSend') }}
+              </button>
+              <button type="button" class="text-xs text-slate-500 hover:underline" @click="feedbackId = null">{{ t('common.cancel') }}</button>
+            </div>
+            <p v-if="feedbackError" class="text-xs text-red-600" role="alert">{{ feedbackError }}</p>
+          </form>
         </li>
       </ul>
     </section>
@@ -268,7 +317,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { attendNotice, cancelNoticeAttendance, noticeCalendarUrl, type NoticeAttendance, type NoticeItem } from '@/api/notices'
+import { attendNotice, cancelNoticeAttendance, noticeCalendarUrl, submitNoticeFeedback, type NoticeAttendance, type NoticeItem } from '@/api/notices'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n, type MessageKey } from '@/i18n'
 import { dayName, fmtDayMonth, fmtTime, isAllDay, toLocalInput } from '@/utils/dateFormat'
@@ -289,6 +338,7 @@ const webcalUrl = computed(() => {
 
 const PAGE = 20
 const STORAGE_KEY = 'tixio.attending'
+const FEEDBACK_KEY = 'tixio.feedback'
 const CATEGORY_ORDER = ['service', 'prayer', 'kids', 'youth', 'women', 'seniors', 'other']
 
 const { t } = useI18n()
@@ -305,6 +355,51 @@ const email = ref('')
 const website = ref('')
 // Zapamätané v prehliadači: hosť nemá účet, podľa ktorého by sme ho spoznali.
 const attending = ref<Record<number, NoticeAttendance>>(readStored())
+const feedbackSent = ref<Record<number, boolean>>(readFeedback())
+const feedbackId = ref<number | null>(null)
+const feedbackRating = ref(5)
+const feedbackComment = ref('')
+const feedbackSending = ref(false)
+const feedbackError = ref<string | null>(null)
+
+function readFeedback(): Record<number, boolean> {
+  try {
+    return (JSON.parse(localStorage.getItem(FEEDBACK_KEY) ?? '{}') as Record<number, boolean>) ?? {}
+  } catch { return {} }
+}
+
+function openFeedback(id: number) {
+  feedbackId.value = feedbackId.value === id ? null : id
+  feedbackRating.value = 5
+  feedbackComment.value = ''
+  feedbackError.value = null
+}
+
+async function submitFeedback(id: number) {
+  feedbackSending.value = true
+  feedbackError.value = null
+
+  try {
+    await submitNoticeFeedback(id, {
+      rating: feedbackRating.value,
+      comment: feedbackComment.value || undefined,
+      website: website.value || undefined,
+    })
+    const next = { ...feedbackSent.value, [id]: true }
+    feedbackSent.value = next
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(next))
+    feedbackId.value = null
+  } catch (e: unknown) {
+    const err = e as { response?: { data?: { message?: string } } }
+    feedbackError.value = err.response?.data?.message ?? t('public.program.failed')
+  } finally {
+    feedbackSending.value = false
+  }
+}
+
+function resolvedStreamUrl(item: NoticeItem): string | null {
+  return item.streamUrl || attending.value[item.id]?.streamUrl || null
+}
 
 function readStored(): Record<number, NoticeAttendance> {
   try {

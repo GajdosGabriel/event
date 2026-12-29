@@ -76,6 +76,15 @@ Oba projekty sa dajú riešiť naraz a čisto bez vytvárania monorepa alebo zdi
 
 ---
 
+## Doplnkové funkcie — ✅ Vybavené (2026-12-29)
+
+- [x] **Úprava `stream_url`, `recording_url` a ochrany odkazu na existujúcom ozname:** sekcia *Webinár a záznam* v `EventEditPage.vue` (`PUT /api/dashboard/events/{id}` + `EventResource`).
+- [x] **Voliteľná ochrana odkazu na webinár („Som tu — získať odkaz“):** pri `require_attendance = true` vráti `GET /api/canals/{canal}/notices` `stream_url: null`, `has_stream: true` a odkaz sa odomkne až v odpovedi `POST /api/events/{event}/attendance`.
+- [x] **Verejná spätná väzba po skončení oznamu:** tabuľka `notice_feedback`, `POST /api/events/{event}/feedback` a 5-hviezdičkový formulár v `CanalProgram.vue` (web aj PWA).
+- [x] **Push notifikácie pred začiatkom webinára:** tabuľka `push_subscriptions`, `POST/DELETE /api/push-subscriptions`, `WebPushSender`, cron `app:notices-notify-starting` (každých 5 min), service worker `public/sw-push.js` a lokálne live upozornenie v `pwa-event/src/stores/push.ts`. *(Pre server-side Web Push stačí doplniť `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` do produkčného `.env` a `VITE_VAPID_PUBLIC_KEY` do `pwa-event/.env.production`.)*
+
+---
+
 ## Otvorené rozhodnutia pred implementáciou
 
 - [x] **Viditeľnosť odkazu na webinár:** verejný hneď pre každého počas live okna (15 min pred začiatkom až do konca).

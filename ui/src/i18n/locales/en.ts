@@ -823,6 +823,11 @@ const en: Messages = {
       materials: 'Materials',
       detailLink: 'Programme details',
       recentArchive: 'Recent recordings & materials',
+      unlockStream: 'I\'m here — get link',
+      feedbackButton: 'Give feedback',
+      feedbackComment: 'Short comment (optional)',
+      feedbackSend: 'Send feedback',
+      feedbackSaved: 'Thank you for your feedback.',
       categories: {
         all: 'All',
         service: 'Services',
@@ -1357,6 +1362,7 @@ const en: Messages = {
     },
     sections: {
       basic: 'Basic info',
+      webinarSection: 'Webinar & recording',
       schedule: 'Date and time',
       tickets: 'Registration and tickets',
       description: 'Description',
@@ -1674,6 +1680,7 @@ const en: Messages = {
       streamUrl: 'Webinar / stream link (optional)',
       recordingUrl: 'Recording link (optional)',
       enableQuestions: 'Allow audience questions',
+      requireAttendance: 'Unlock link after check-in',
       rsvpLabel: 'Button on the notice',
       rsvp: {
         attend: 'I\'m coming',

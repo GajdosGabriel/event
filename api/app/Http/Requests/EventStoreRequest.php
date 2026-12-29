@@ -9,6 +9,7 @@ use App\Rules\EventDatetimeRule;
 use App\Rules\PhoneNumber;
 use App\Rules\WebsiteUrl;
 use App\Support\LocalDateTime;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -56,7 +57,7 @@ class EventStoreRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -85,6 +86,9 @@ class EventStoreRequest extends FormRequest
             // „publikovať", nie „naplánovať".
             'publish_at' => $this->publishAtRules(),
             'website' => ['nullable', 'string', 'max:150', new WebsiteUrl],
+            'notice_stream_url' => ['nullable', 'url:http,https', 'max:500'],
+            'notice_recording_url' => ['nullable', 'url:http,https', 'max:500'],
+            'notice_require_attendance' => ['nullable', 'boolean'],
             'email' => 'nullable|email|max:100',
             'phone' => ['nullable', 'string', 'max:30', new PhoneNumber],
             'additional_emails' => ['nullable', 'array', 'max:10'],

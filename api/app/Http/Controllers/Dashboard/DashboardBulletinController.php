@@ -68,6 +68,7 @@ class DashboardBulletinController extends Controller
             'items.*.rsvp' => ['nullable', Rule::in(NoticeRsvp::ALL)],
             'items.*.stream_url' => ['nullable', 'url:http,https', 'max:500'],
             'items.*.recording_url' => ['nullable', 'url:http,https', 'max:500'],
+            'items.*.require_attendance' => ['nullable', 'boolean'],
             'items.*.enable_questions' => ['nullable', 'boolean'],
             'items.*.existing_id' => ['nullable', 'integer'],
             'notice_source_id' => ['nullable', 'integer'],

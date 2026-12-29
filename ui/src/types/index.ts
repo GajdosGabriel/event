@@ -297,6 +297,9 @@ export interface EventItem {
   createdAt: string | null
   updatedAt: string | null
   website: string | null
+  noticeStreamUrl?: string | null
+  noticeRecordingUrl?: string | null
+  noticeRequireAttendance?: boolean
   locationName: string | null
   street: string | null
   postcode: string | null

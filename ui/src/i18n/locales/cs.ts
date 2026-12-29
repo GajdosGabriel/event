@@ -822,6 +822,11 @@ const cs: Messages = {
       materials: 'Materiály',
       detailLink: 'Detail programu',
       recentArchive: 'Nedávné záznamy a materiály',
+      unlockStream: 'Jsem tu — získat odkaz',
+      feedbackButton: 'Ohodnotit',
+      feedbackComment: 'Krátký komentář (nepovinný)',
+      feedbackSend: 'Odeslat hodnocení',
+      feedbackSaved: 'Děkujeme za zpětnou vazbu.',
       categories: {
         all: 'Vše',
         service: 'Bohoslužby',
@@ -1356,6 +1361,7 @@ const cs: Messages = {
     },
     sections: {
       basic: 'Základní info',
+      webinarSection: 'Webinář a záznam',
       schedule: 'Termín',
       tickets: 'Registrace a vstupenky',
       description: 'Popis akce',
@@ -1672,6 +1678,7 @@ const cs: Messages = {
       streamUrl: 'Odkaz na webinář / vysílání (nepovinný)',
       recordingUrl: 'Odkaz na záznam (nepovinný)',
       enableQuestions: 'Povolit otázky z publika',
+      requireAttendance: 'Odkaz až po „Jsem tu“',
       category: 'Skupina',
       rsvpLabel: 'Tlačítko u oznámení',
       rsvp: {

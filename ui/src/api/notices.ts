@@ -48,11 +48,14 @@ export interface NoticeItem {
   isLive: boolean
   phase: NoticePhase
   streamUrl: string | null
+  hasStream: boolean
+  requireAttendance: boolean
   recordingUrl: string | null
   questionBoard: NoticeQuestionBoard | null
   persons: NoticePerson[]
   attachments: NoticeAttachment[]
   hasDetail: boolean
+  feedbackCount: number
 }
 
 export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
@@ -80,6 +83,8 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
       isLive,
       phase,
       streamUrl: (r['stream_url'] as string) ?? null,
+      hasStream: Boolean(r['has_stream'] ?? r['stream_url']),
+      requireAttendance: Boolean(r['require_attendance']),
       recordingUrl: (r['recording_url'] as string) ?? null,
       questionBoard: qb
         ? {
@@ -103,6 +108,7 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
         size: (a['size'] as number) ?? null,
       })),
       hasDetail: Boolean(r['has_detail']),
+      feedbackCount: Number(r['feedback_count'] ?? 0),
     }
   })
 }
@@ -111,6 +117,7 @@ export async function listCanalNotices(canalId: number): Promise<NoticeItem[]> {
 export interface NoticeAttendance {
   id: number | null
   token: string | null
+  streamUrl?: string | null
 }
 
 /** „Prídem" / „Mám záujem" — stačí meno; prihlásenému ho doplní server z účtu. */
@@ -120,7 +127,20 @@ export async function attendNotice(
 ): Promise<NoticeAttendance> {
   const { data } = await http.post(`/events/${eventId}/attendance`, payload)
 
-  return { id: data.id ?? null, token: data.token ?? null }
+  return {
+    id: data.id ?? null,
+    token: data.token ?? null,
+    streamUrl: (data.stream_url as string) ?? null,
+  }
+}
+
+export async function submitNoticeFeedback(
+  eventId: number,
+  payload: { rating: number; comment?: string; name?: string; website?: string },
+): Promise<{ id: number; rating: number }> {
+  const { data } = await http.post(`/events/${eventId}/feedback`, payload)
+
+  return { id: data.id as number, rating: data.rating as number }
 }
 
 export async function cancelNoticeAttendance(eventId: number, attendance: NoticeAttendance): Promise<void> {

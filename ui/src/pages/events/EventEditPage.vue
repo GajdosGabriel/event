@@ -85,6 +85,17 @@
 
         <!-- Kontakt sa pri bežnej úprave neotvára, tak je zbalený. Chyba zo
              servera ho otvorí za človeka — inak by ostala neviditeľná. -->
+        <FormSection v-if="isNotice" :title="t('events.sections.webinarSection')" :note="form.notice_stream_url || form.notice_recording_url || undefined">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <FormField v-model="form.notice_stream_url" type="url" :label="t('canals.bulletin.streamUrl')" maxlength="500" :error="errors.notice_stream_url" />
+            <FormField v-model="form.notice_recording_url" type="url" :label="t('canals.bulletin.recordingUrl')" maxlength="500" :error="errors.notice_recording_url" />
+          </div>
+          <label class="mt-3 inline-flex items-center gap-2 text-sm text-slate-700">
+            <input v-model="form.notice_require_attendance" type="checkbox" class="h-4 w-4" />
+            {{ t('canals.bulletin.requireAttendance') }}
+          </label>
+        </FormSection>
+
         <FormSection v-if="!guided" :title="t('events.sections.contact')" :note="contactNote" :force-open="hasContactError">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <FormField v-model="form.website" type="url" :label="t('events.fields.website')" maxlength="150" :error="errors.website">
@@ -441,6 +452,9 @@ const form = ref({
   phone: '',
   additional_emails: [] as string[],
   additional_phones: [] as string[],
+  notice_stream_url: '',
+  notice_recording_url: '',
+  notice_require_attendance: false,
   body: '',
   // Len ručne zvolené štítky — tie od AI a odvodené z dát spravuje backend
   // a prepočítava ich, takže do formulára nepatria.
@@ -452,6 +466,7 @@ const errors = ref<Record<string, string>>({})
 // Upozornenie na neodpovedajúcu webovú adresu (overuje sa na pozadí,
 // viď App\Services\Attributes na backende).
 const { apply: applyWebsiteIssue, issue: websiteIssue } = useWebsiteIssue(() => form.value.website)
+const isNotice = ref(false)
 const serverError = ref<string | null>(null)
 const errorBanner = ref<HTMLElement | null>(null)
 const saving = ref(false)
@@ -755,11 +770,15 @@ onMounted(async () => {
         phone: ev.phone ?? '',
         additional_emails: [...ev.additionalEmails],
         additional_phones: [...ev.additionalPhones],
+        notice_stream_url: ev.noticeStreamUrl ?? '',
+        notice_recording_url: ev.noticeRecordingUrl ?? '',
+        notice_require_attendance: Boolean(ev.noticeRequireAttendance),
         body: ev.body ?? '',
         // Ručné štítky sa naďalej posielajú späť nezmenené — editor ich len
         // neukazuje, mazať ich pri uložení by bola tichá strata dát.
         tag_ids: (ev.tags ?? []).filter((tag) => (tag.source ?? 'manual') === 'manual').map((tag) => tag.id),
       }
+      isNotice.value = ev.format === 'notice'
       applyWebsiteIssue(ev)
       // Lístky sú doplnok — keď sa nenačítajú, editor musí ísť ďalej.
       if (scope.value === 'dashboard') {
@@ -796,6 +815,11 @@ async function submit(publishDependencies = false) {
       // Prázdne riadky zo zoznamu kontaktov by neprešli validáciou.
       additional_emails: form.value.additional_emails.map(v => v.trim()).filter(Boolean),
       additional_phones: form.value.additional_phones.map(v => v.trim()).filter(Boolean),
+      ...(isNotice.value ? {
+        notice_stream_url: form.value.notice_stream_url.trim() || null,
+        notice_recording_url: form.value.notice_recording_url.trim() || null,
+        notice_require_attendance: form.value.notice_require_attendance,
+      } : {}),
       ...(publishDependencies ? { publish_dependencies: true } : {}),
     }
     if (isCreate.value) {

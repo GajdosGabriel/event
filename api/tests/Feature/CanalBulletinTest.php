@@ -262,4 +262,132 @@ class CanalBulletinTest extends CanalSetupTest
         $this->assertSame('Prezentácia', $item['attachments'][0]['name']);
         $this->assertTrue($item['has_detail']);
     }
+
+    public function test_require_attendance_hides_stream_url_until_checkin(): void
+    {
+        Notification::fake();
+        config(['content_review.enabled' => false]);
+        $canal = $this->canalPrimary;
+        Sanctum::actingAs($this->user);
+
+        $started = now('Europe/Bratislava')->subMinutes(5);
+
+        $this->postJson("/api/dashboard/canals/{$canal->id}/bulletin/publish", [
+            'items' => [
+                [
+                    'name' => 'Chránený webinár',
+                    'date' => $started->format('Y-m-d'),
+                    'time' => $started->format('H:i'),
+                    'rsvp' => 'none',
+                    'stream_url' => 'https://zoom.example.com/secret',
+                    'require_attendance' => true,
+                ],
+            ],
+        ])->assertOk()->assertJsonPath('created', 1);
+
+        $notice = $this->getJson("/api/canals/{$canal->id}/notices")
+            ->assertOk()
+            ->json(0);
+
+        $this->assertNull($notice['stream_url']);
+        $this->assertTrue($notice['has_stream']);
+        $this->assertTrue($notice['require_attendance']);
+
+        $this->postJson("/api/events/{$notice['id']}/attendance", ['name' => 'Eva'])
+            ->assertCreated()
+            ->assertJsonPath('stream_url', 'https://zoom.example.com/secret');
+    }
+
+    public function test_dashboard_updates_notice_webinar_and_recording_fields(): void
+    {
+        $canal = $this->canalPrimary;
+        $event = Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'canal_id' => $canal->id,
+            'venue_id' => null,
+            'user_id' => $this->user->id,
+            'name' => 'Online hodina',
+            'status' => ModelStatus::Published,
+        ]);
+        Sanctum::actingAs($this->user);
+
+        $this->putJson("/api/dashboard/events/{$event->id}", [
+            'name' => 'Online hodina',
+            'venue_id' => null,
+            'notice_stream_url' => 'https://meet.example.com/live',
+            'notice_recording_url' => 'https://youtu.be/recording',
+            'notice_require_attendance' => true,
+        ])->assertOk()
+            ->assertJsonPath('notice_stream_url', 'https://meet.example.com/live')
+            ->assertJsonPath('notice_recording_url', 'https://youtu.be/recording')
+            ->assertJsonPath('notice_require_attendance', true);
+
+        $fresh = $event->fresh();
+        $this->assertSame('https://meet.example.com/live', data_get($fresh->meta, 'notice.stream_url'));
+        $this->assertSame('https://youtu.be/recording', data_get($fresh->meta, 'notice.recording_url'));
+        $this->assertTrue((bool) data_get($fresh->meta, 'notice.require_attendance'));
+    }
+
+    public function test_notice_feedback_and_push_subscriptions(): void
+    {
+        $canal = $this->canalPrimary;
+        $past = Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'canal_id' => $canal->id,
+            'user_id' => $this->user->id,
+            'name' => 'Skončený webinár',
+            'start_at' => now()->subDay()->subHours(2),
+            'end_at' => now()->subDay(),
+            'status' => ModelStatus::Published,
+            'published_at' => now()->subDays(2),
+        ]);
+
+        $this->postJson("/api/events/{$past->id}/feedback", [
+            'rating' => 5,
+            'comment' => 'Výborná prednáška!',
+            'name' => 'Mária',
+        ])->assertCreated()
+            ->assertJsonPath('rating', 5);
+
+        $this->assertDatabaseHas('notice_feedback', [
+            'event_id' => $past->id,
+            'rating' => 5,
+            'author_name' => 'Mária',
+        ]);
+
+        $notice = $this->getJson("/api/canals/{$canal->id}/notices")
+            ->assertOk()
+            ->json(0);
+        $this->assertSame(1, $notice['feedback_count']);
+
+        $this->postJson('/api/push-subscriptions', [
+            'endpoint' => 'https://push.example.com/sub/123',
+            'keys' => ['p256dh' => 'key-p256', 'auth' => 'key-auth'],
+            'canal_ids' => [$canal->id],
+        ])->assertOk()
+            ->assertJsonPath('status', 'subscribed');
+
+        $this->assertDatabaseHas('push_subscriptions', [
+            'endpoint' => 'https://push.example.com/sub/123',
+        ]);
+
+        $starting = Event::factory()->create([
+            'format' => Event::FORMAT_NOTICE,
+            'canal_id' => $canal->id,
+            'user_id' => $this->user->id,
+            'name' => 'Začínajúci webinár',
+            'start_at' => now()->addMinutes(10),
+            'end_at' => now()->addMinutes(70),
+            'status' => ModelStatus::Published,
+            'published_at' => now()->subHour(),
+            'meta' => ['notice' => ['stream_url' => 'https://meet.example.com/soon']],
+        ]);
+
+        $this->artisan('app:notices-notify-starting')->assertSuccessful();
+        $this->assertNotNull(data_get($starting->fresh()->meta, 'notice.starting_notified_at'));
+
+        $this->deleteJson('/api/push-subscriptions', [
+            'endpoint' => 'https://push.example.com/sub/123',
+        ])->assertNoContent();
+    }
 }

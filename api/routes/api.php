@@ -78,11 +78,13 @@ use App\Http\Controllers\Public\EventSignupController as PublicEventSignupContro
 use App\Http\Controllers\Public\MessageController as PublicMessageController;
 use App\Http\Controllers\Public\MunicipalityController as PublicMunicipalityController;
 use App\Http\Controllers\Public\MunicipalitySubscriptionController;
+use App\Http\Controllers\Public\NoticeFeedbackController as PublicNoticeFeedbackController;
 use App\Http\Controllers\Public\PaymentQrController;
 use App\Http\Controllers\Public\PersonController as PublicPersonController;
 use App\Http\Controllers\Public\PersonSubscriptionController as PublicPersonSubscriptionController;
 use App\Http\Controllers\Public\PosterController as PublicPosterController;
 use App\Http\Controllers\Public\PrerenderController;
+use App\Http\Controllers\Public\PushSubscriptionController as PublicPushSubscriptionController;
 use App\Http\Controllers\Public\QuestionBoardController as PublicQuestionBoardController;
 use App\Http\Controllers\Public\QuestionController as PublicQuestionController;
 use App\Http\Controllers\Public\QuestionnaireController as PublicQuestionnaireController;
@@ -454,6 +456,15 @@ Route::post('events/{event}/attendance', [PublicEventAttendanceController::class
 Route::delete('events/{event}/attendance/{interest}', [PublicEventAttendanceController::class, 'destroy'])
     ->whereNumber('interest')
     ->name('public.events.attendance.destroy')
+    ->middleware('throttle:public-write');
+Route::post('events/{event}/feedback', [PublicNoticeFeedbackController::class, 'store'])
+    ->name('public.events.feedback.store')
+    ->middleware('throttle:public-write');
+Route::post('push-subscriptions', [PublicPushSubscriptionController::class, 'store'])
+    ->name('public.push.store')
+    ->middleware('throttle:public-write');
+Route::delete('push-subscriptions', [PublicPushSubscriptionController::class, 'destroy'])
+    ->name('public.push.destroy')
     ->middleware('throttle:public-write');
 Route::get('canals/{id}/files', [PublicCanalController::class, 'files'])->name('public.canals.files');
 Route::get('canals/{canal}/contact/verify', [PublicCanalController::class, 'verifyContact'])

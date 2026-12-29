@@ -154,9 +154,47 @@ class EloquentEventRepository extends AbstractRepository implements EventReposit
     {
         $filePayload = $this->extractFilePayload($properties);
         $tagIds = $this->extractTagIds($properties, false);
+        $noticeKeys = ['notice_stream_url', 'notice_recording_url', 'notice_require_attendance'];
+        $noticeOverrides = [];
+
+        foreach ($noticeKeys as $key) {
+            if (array_key_exists($key, $properties)) {
+                $noticeOverrides[$key] = $properties[$key];
+                unset($properties[$key]);
+            }
+        }
 
         /** @var Event $event */
         $event = $this->model()->withTrashed()->findOrFail($id);
+
+        if ($noticeOverrides !== []) {
+            $meta = $event->meta ?? [];
+            $noticeMeta = is_array($meta['notice'] ?? null) ? $meta['notice'] : [];
+
+            if (array_key_exists('notice_stream_url', $noticeOverrides)) {
+                $streamUrl = filled($noticeOverrides['notice_stream_url'])
+                    ? trim((string) $noticeOverrides['notice_stream_url'])
+                    : null;
+                $noticeMeta['stream_url'] = $streamUrl;
+
+                if ($streamUrl !== null && empty($properties['website'])) {
+                    $properties['website'] = $streamUrl;
+                }
+            }
+
+            if (array_key_exists('notice_recording_url', $noticeOverrides)) {
+                $noticeMeta['recording_url'] = filled($noticeOverrides['notice_recording_url'])
+                    ? trim((string) $noticeOverrides['notice_recording_url'])
+                    : null;
+            }
+
+            if (array_key_exists('notice_require_attendance', $noticeOverrides)) {
+                $noticeMeta['require_attendance'] = (bool) $noticeOverrides['notice_require_attendance'];
+            }
+
+            $meta['notice'] = $noticeMeta;
+            $properties['meta'] = $meta;
+        }
 
         $canalChanged = isset($properties['canal_id']) && (int) $properties['canal_id'] !== (int) $event->canal_id;
 

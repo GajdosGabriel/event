@@ -1,1 +1,0 @@
-import{ht as e,p as t,tt as n}from"./i18n-9_jnT3Ie.js";function r(r,i=20){let a=e(1),o=t(()=>Math.max(1,Math.ceil(r.value.length/i))),s=t(()=>r.value.slice((a.value-1)*i,a.value*i));n(o,e=>{a.value>e&&(a.value=e)});function c(e){a.value=Math.min(Math.max(1,e),o.value)}return{page:a,lastPage:o,items:s,setPage:c}}export{r as t};

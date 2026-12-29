@@ -823,6 +823,11 @@ const de: Messages = {
       materials: 'Materialien',
       detailLink: 'Programmdetails',
       recentArchive: 'Aktuelle Aufzeichnungen & Materialien',
+      unlockStream: 'Ich bin da — Link erhalten',
+      feedbackButton: 'Bewerten',
+      feedbackComment: 'Kurzer Kommentar (optional)',
+      feedbackSend: 'Feedback senden',
+      feedbackSaved: 'Vielen Dank für Ihr Feedback.',
       categories: {
         all: 'Alle',
         service: 'Gottesdienste',
@@ -1357,6 +1362,7 @@ const de: Messages = {
     },
     sections: {
       basic: 'Grunddaten',
+      webinarSection: 'Webinar & Aufzeichnung',
       schedule: 'Termin',
       tickets: 'Anmeldung und Tickets',
       description: 'Beschreibung',
@@ -1674,6 +1680,7 @@ const de: Messages = {
       streamUrl: 'Webinar- / Stream-Link (optional)',
       recordingUrl: 'Aufzeichnungslink (optional)',
       enableQuestions: 'Publikumsfragen erlauben',
+      requireAttendance: 'Link erst nach Check-in',
       rsvpLabel: 'Schaltfläche bei der Mitteilung',
       rsvp: {
         attend: 'Ich komme',
