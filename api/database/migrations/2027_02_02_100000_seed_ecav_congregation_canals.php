@@ -40,6 +40,12 @@ return new class extends Migration
 
     public function up(): void
     {
+        // V testoch sa adresár 322 zborov ECAV nenapĺňa: testy očakávajú čisté
+        // tabuľky canals/attribute_checks a časť migračných testov vkladá pevné ID.
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
         if (! Schema::hasTable('canals') || ! Schema::hasTable('municipalities')) {
             return;
         }
