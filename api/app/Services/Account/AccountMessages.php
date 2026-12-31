@@ -2,12 +2,14 @@
 
 namespace App\Services\Account;
 
+use App\Jobs\ProcessNoticeEmail;
 use App\Jobs\ProcessPosterEmail;
 use App\Models\Canal;
 use App\Models\CanalEmail;
 use App\Models\CanalRelayThread;
 use App\Services\Canals\CanalEmails;
 use App\Services\Canals\CanalRelay;
+use App\Services\Notices\NoticeEmailIntake;
 use App\Services\Posters\PosterEmailIntake;
 use App\Services\SystemLog\Recorder;
 
@@ -36,10 +38,19 @@ class AccountMessages
     {
         $id = $conversation['ref']['id'] ?? null;
 
-        // Nový e-mail na kontakt mimo konverzácie — možno pozvánka na zverejnenie.
+        // Nový e-mail na kontakt mimo konverzácie — oznamy kanála alebo pozvánka na zverejnenie.
         if ($event === 'message.unassigned') {
-            if (app(PosterEmailIntake::class)->enabled()) {
+            if (app(PosterEmailIntake::class)->enabled() || app(NoticeEmailIntake::class)->enabled()) {
                 ProcessPosterEmail::dispatch('unassigned', $conversation, $message);
+            }
+
+            return;
+        }
+
+        // Odpoveď na vlákno oznamov kanála z e-mailu.
+        if (($conversation['ref']['type'] ?? null) === NoticeEmailIntake::ACCOUNT_REF) {
+            if ($event === 'message.received' && is_string($id)) {
+                ProcessNoticeEmail::dispatch($conversation, $message, $id);
             }
 
             return;

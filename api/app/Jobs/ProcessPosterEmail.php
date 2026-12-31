@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\PosterDraft;
+use App\Services\Notices\NoticeEmailIntake;
 use App\Services\Posters\PosterEmailIntake;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -33,9 +34,13 @@ class ProcessPosterEmail implements ShouldQueue
         public readonly ?string $draftId = null,
     ) {}
 
-    public function handle(PosterEmailIntake $intake): void
+    public function handle(PosterEmailIntake $intake, NoticeEmailIntake $noticeIntake): void
     {
         if ($this->kind === 'unassigned') {
+            if ($noticeIntake->unassigned($this->conversation, $this->message)) {
+                return;
+            }
+
             $intake->unassigned($this->conversation, $this->message);
 
             return;

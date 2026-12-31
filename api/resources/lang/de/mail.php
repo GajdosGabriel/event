@@ -633,4 +633,12 @@ return [
         'reason' => 'Nachricht des Veranstalters: :reason',
         'outro' => 'Das Ticket ist nicht mehr gültig. Bei Fragen antworten Sie bitte auf diese E-Mail.',
     ],
+
+    'notice_email' => [
+        'subject' => 'Mitteilungen veröffentlicht: :canal',
+        'intro' => 'Aus Ihrer E-Mail haben wir Mitteilungen für **:canal** veröffentlicht (:created neu, :updated aktualisiert):',
+        'more' => '… und :count weitere Einträge.',
+        'action' => 'Mitteilungen verwalten',
+        'reply_hint' => 'Wenn etwas korrigiert oder ergänzt werden muss, antworten Sie einfach auf diese E-Mail – diese Antwort geht nur an uns, nicht an andere Empfänger.',
+    ],
 ];

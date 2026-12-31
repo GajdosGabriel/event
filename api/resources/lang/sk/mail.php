@@ -674,4 +674,13 @@ return [
         'reason' => 'Odkaz od organizátora: :reason',
         'outro' => 'Vstupenka už neplatí. Ak máte otázky, odpovedzte na tento e-mail.',
     ],
+
+    // App\Notifications\NoticeEmailReply — potvrdenie zverejnenia oznamov z e-mailu.
+    'notice_email' => [
+        'subject' => 'Oznamy boli zverejnené: :canal',
+        'intro' => 'Z vášho e-mailu sme pre **:canal** zverejnili oznamy (:created nových, :updated aktualizovaných):',
+        'more' => '… a ďalších :count položiek.',
+        'action' => 'Spravovať oznamy',
+        'reply_hint' => 'Ak treba niečo opraviť alebo doplniť, stačí odpovedať na tento e-mail – táto odpoveď príde len nám, nie ostatným príjemcom.',
+    ],
 ];

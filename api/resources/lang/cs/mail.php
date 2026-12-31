@@ -633,4 +633,12 @@ return [
         'reason' => 'Vzkaz od pořadatele: :reason',
         'outro' => 'Vstupenka již neplatí. Máte-li dotazy, odpovězte na tento e-mail.',
     ],
+
+    'notice_email' => [
+        'subject' => 'Oznámení byla zveřejněna: :canal',
+        'intro' => 'Z vašeho e-mailu jsme pro **:canal** zveřejnili oznámení (:created nových, :updated aktualizovaných):',
+        'more' => '… a dalších :count položek.',
+        'action' => 'Spravovat oznámení',
+        'reply_hint' => 'Pokud je potřeba něco opravit nebo doplnit, stačí odpovědět na tento e-mail – tato odpověď přijde jen nám, ne ostatním příjemcům.',
+    ],
 ];

@@ -636,4 +636,13 @@ return [
         'reason' => 'Message from the organizer: :reason',
         'outro' => 'The ticket is no longer valid. If you have questions, reply to this email.',
     ],
+
+    // App\Notifications\NoticeEmailReply — confirmation of published notices from email.
+    'notice_email' => [
+        'subject' => 'Notices published: :canal',
+        'intro' => 'From your email, we published notices for **:canal** (:created new, :updated updated):',
+        'more' => '… and :count more items.',
+        'action' => 'Manage notices',
+        'reply_hint' => 'If anything needs to be corrected or added, simply reply to this email – this reply only goes to us, not to other recipients.',
+    ],
 ];
